@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from random import Random
 
 from repair_eval.ledger import CONTRACTS, HELD_OUT
+from patch_benchmark.scenarios import SCENARIOS as FULL_SCENARIOS, build_scenario
 
 
 @dataclass(frozen=True)
@@ -11,6 +12,7 @@ class Task:
     id: str
     scope: str
     accounting: str
+    family: str = "reconciliation"
 
     @property
     def cohort(self):
@@ -38,12 +40,22 @@ ACCOUNTING = {
     "subtractRefundsAndFees": ("refunds-fees", "Subtract both refunds and fees."),
 }
 SCOPES = {"global": "Global event IDs.", "perAccount": "Account-scoped event IDs."}
-TASKS = {
+CORE_TASKS = {
     f"{scope.lower()}-{ACCOUNTING[accounting][0]}": Task(
         f"{scope.lower()}-{ACCOUNTING[accounting][0]}", scope, accounting
     )
     for scope, accounting in CONTRACTS
 }
+TASKS = {
+    **CORE_TASKS,
+    **{
+        f"{family}-{task.id}": Task(f"{family}-{task.id}", task.scope, task.accounting, family)
+        for family in ("replay", "accounting", "reporting")
+        for task in CORE_TASKS.values()
+    },
+}
+SUITES = {"core": tuple(CORE_TASKS), "full": tuple(TASKS)}
+TASK_INDEX = {task_id: index for index, task_id in enumerate(TASKS)}
 SCENARIOS = {
     "public": ("mixed",),
     "development": ("mixed", "credits", "empty-events"),
@@ -129,12 +141,21 @@ def make_case(task, split, scenario, seed):
     return Case(f"{task.id}/{split}/{scenario}", task.id, split, seed, orders, events, expected)
 
 
-def cases(split, task_id=None):
-    for index, task in enumerate(TASKS.values()):
-        if task_id is not None and task_id != task.id:
-            continue
+def cases(split, task_id=None, suite="core"):
+    selected = (task_id,) if task_id is not None else SUITES[suite]
+    for task_id in selected:
+        task = TASKS[task_id]
         if split == "development" and task.cohort == "shifted":
             continue
-        for offset, scenario in enumerate(SCENARIOS[split]):
-            seed = SEED_START[split] + index * 100 + offset
-            yield make_case(task, split, scenario, seed)
+        index = TASK_INDEX[task_id]
+        if task_id in CORE_TASKS:
+            for offset, scenario in enumerate(SCENARIOS[split]):
+                seed = SEED_START[split] + index * 100 + offset
+                yield make_case(task, split, scenario, seed)
+        else:
+            for offset, scenario in enumerate(FULL_SCENARIOS[split]):
+                seed = SEED_START[split] * 10 + index * 100 + offset
+                orders, events, expected = build_scenario(task.scope, task.accounting, scenario, seed)
+                yield Case(
+                    f"{task.id}/{split}/{scenario}", task.id, split, seed, orders, events, expected,
+                )

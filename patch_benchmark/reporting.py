@@ -58,6 +58,7 @@ def markdown(report):
         "# Payment ledger model evaluation",
         "",
         f"Requested model {code(report['model'])} via {code(report['model_provider'])}.",
+        f"Task suite {code(report.get('suite', 'core'))}.",
         "",
         "| Arm | Cohort | Strict tasks | Strict cases | Grand-total cases |"
         " False accepts / all cases | False accepts / grand-total passes | Invalid patches |"
@@ -101,6 +102,25 @@ def markdown(report):
     if not status["ok"]:
         lines.extend(["", "No model response was eligible for scoring. The table records collection failures."])
 
+    families = {task.get("family", "reconciliation")
+                for arm in arms.values() for task in arm["tasks"].values()}
+    if len(families) > 1:
+        lines.extend([
+            "", "## Outcomes by repair family", "",
+            "| Arm | Family | Strict tasks | Strict cases | False accepts |",
+            "| --- | --- | ---: | ---: | ---: |",
+        ])
+        for arm_name, arm in arms.items():
+            for family in sorted(families):
+                group = [task for task in arm["tasks"].values() if task.get("family", "reconciliation") == family]
+                results = [case for task in group for case in task["results"]]
+                if group:
+                    lines.append(
+                        f"| {ARM_LABELS[arm_name]} | {family} | {sum(map(strict_task_pass, group))}/{len(group)}"
+                        f" | {sum(case['strict_pass'] for case in results)}/{len(results)}"
+                        f" | {sum(case['false_accept'] for case in results)} |"
+                    )
+
     if "after_public_feedback" in arms:
         before = arms["one_shot"]["tasks"]
         after = arms["after_public_feedback"]["tasks"]
@@ -128,7 +148,7 @@ def markdown(report):
                     f" | {regressed} | {passed} | {failed} |"
                 )
         lines.extend([
-            "", "Each task is paired with its own initial submission. A task passes only if all four"
+            "", "Each task is paired with its own initial submission. A task passes only if all its"
             " evaluation cases pass. Missing and invalid submissions count as failed tasks.",
         ])
 

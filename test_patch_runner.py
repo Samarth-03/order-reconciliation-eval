@@ -7,6 +7,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
+from patch_benchmark.artifacts import verify_run
 from patch_benchmark.bundles import PACKAGE, bundle
 from patch_benchmark.execution import DockerSandbox, InvalidPatch, apply_patch, read_limited
 from patch_benchmark.experiment import collect, extract_patch, rescore, score_patch
@@ -26,9 +27,9 @@ AUTHORED_REPAIR = STARTER.replace(
 )
 
 
-def diff(source, file="starter.py"):
+def diff(source, file="starter.py", starter=STARTER):
     return "".join(difflib.unified_diff(
-        STARTER.splitlines(keepends=True), source.splitlines(keepends=True),
+        starter.splitlines(keepends=True), source.splitlines(keepends=True),
         fromfile="a/" + file, tofile="b/" + file,
     ))
 
@@ -132,6 +133,43 @@ class RunnerTests(unittest.TestCase):
         self.assertIn("Grand-total false accept", summary)
         self.assertIn("3/4", summary)
 
+    def test_resume_reuses_completed_attempt_after_feedback_failure(self):
+        class FailingFeedback(AuthoredTestSandbox):
+            def run(self, source, inputs):
+                raise RuntimeError("feedback unavailable")
+
+        model = ScriptedTestModel()
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / "run"
+            with self.assertRaisesRegex(RuntimeError, "feedback unavailable"):
+                collect(model, root, [TASK], 2, FailingFeedback())
+            self.assertEqual(verify_run(root)["attempt_status_counts"], {"missing_attempt": 1, "ok": 1})
+            self.assertEqual(len(model.prompts), 1)
+            collect(model, root, [TASK], 2, AuthoredTestSandbox(), resume=True)
+            self.assertEqual(verify_run(root)["attempt_status_counts"], {"ok": 2})
+            self.assertEqual(len(model.prompts), 2)
+            self.assertIn("missing order", model.prompts[1])
+
+    def test_resume_counts_an_inflight_request_without_sending_it_again(self):
+        class InterruptedModel(ScriptedTestModel):
+            def request(self, prompt):
+                raise KeyboardInterrupt
+
+        tasks = [TASK, "global-refunds"]
+        model = ScriptedTestModel()
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / "run"
+            with self.assertRaises(KeyboardInterrupt):
+                collect(InterruptedModel(), root, tasks, 1, None)
+            self.assertEqual(
+                verify_run(root)["attempt_status_counts"],
+                {"interrupted_attempt": 1, "missing_attempt": 1},
+            )
+            collect(model, root, tasks, 1, None, resume=True)
+            self.assertEqual(verify_run(root)["attempt_status_counts"], {"interrupted_attempt": 1, "ok": 1})
+            self.assertEqual(len(model.prompts), 1)
+            self.assertIn("Subtract refunds and ignore fees.", model.prompts[0])
+
 
 @unittest.skipUnless(os.getenv("LEDGER_TEST_DOCKER") == "1", "Docker integration is opt-in")
 class DockerTests(unittest.TestCase):
@@ -142,6 +180,20 @@ class DockerTests(unittest.TestCase):
     def test_authored_patch_passes_in_container(self):
         report = score_patch(TASK, diff(AUTHORED_REPAIR), "evaluation", self.sandbox)
         self.assertEqual(report["summary"]["strict_pass"], 4)
+        self.assertEqual(report["summary"]["false_accept"], 0)
+
+    def test_focused_replay_patch_passes_all_extended_cases(self):
+        task_id = "replay-peraccount-refunds-fees"
+        starter = bundle(task_id)["starter.py"]
+        repaired = starter.replace(
+            "        selected.setdefault(event_identity(event), event)\n",
+            "        identity = event_identity(event)\n"
+            "        previous = selected.get(identity)\n"
+            '        if previous is None or event["sequence"] < previous["sequence"]:\n'
+            "            selected[identity] = event\n",
+        )
+        report = score_patch(task_id, diff(repaired, starter=starter), "evaluation", self.sandbox)
+        self.assertEqual(report["summary"]["strict_pass"], 8)
         self.assertEqual(report["summary"]["false_accept"], 0)
 
     def test_timeout_and_execution_error_are_distinct(self):

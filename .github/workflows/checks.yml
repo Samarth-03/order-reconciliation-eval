@@ -20,6 +20,14 @@ jobs:
           python -m repair_eval.audit --seed 100 | diff -u results/baseline-verifier-audit.json -
           python -m repair_eval.reward_study | diff -u results/baseline-reward-study.json -
           python -m patch_benchmark.audit | diff -u results/patch-verifier-audit.json -
+          python -m patch_benchmark validate --suite full | diff -u results/full-suite-validation.json -
+      - name: Verify the installed command
+        run: |
+          set -o pipefail
+          python -m pip install --no-deps .
+          package_check_dir="$(mktemp -d)"
+          cd "$package_check_dir"
+          ledger-benchmark validate --suite full | diff -u "$GITHUB_WORKSPACE/results/full-suite-validation.json" -
       - name: Exercise Docker grading with authored test patches
         run: |
           docker pull python:3.12-slim

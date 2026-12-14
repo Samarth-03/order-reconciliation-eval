@@ -3,34 +3,22 @@
 from datetime import datetime, timezone
 import hashlib
 import json
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import tempfile
 
-from patch_benchmark.bundles import PACKAGE, bundle, task_digest, write_bundle
+from patch_benchmark.artifacts import (
+    load_manifest, read_attempt, run_lock, text_digest, verify_bundle, write_json, write_text,
+)
+from patch_benchmark.bundles import PACKAGE, bundle, task_digest
 from patch_benchmark.execution import InvalidPatch, apply_patch
-from patch_benchmark.fixtures import TASKS, cases
+from patch_benchmark.fixtures import SUITES, TASKS, cases
 from patch_benchmark.grading import grade_case, summarize
 
 
 MODEL_TIMEOUT = 180
 PATCH_FENCE = re.compile(r"```(?:diff|patch)?\s*\n(.*?)\n```", re.DOTALL)
-
-
-def write_json(path, data):
-    with tempfile.NamedTemporaryFile(
-        mode="w", encoding="utf-8", dir=path.parent, delete=False
-    ) as stream:
-        temporary = Path(stream.name)
-        try:
-            json.dump(data, stream, indent=2)
-            stream.write("\n")
-            stream.flush()
-            temporary.replace(path)
-        finally:
-            temporary.unlink(missing_ok=True)
 
 
 def score_patch(task_id, patch, split, sandbox, model_status="ok"):
@@ -133,11 +121,28 @@ class CodexModel:
         return {"status": "ok", **metadata}, reply
 
 
-def collect(model, root, task_ids, attempts, sandbox):
-    root.mkdir(parents=True, exist_ok=False)
-    manifest = {
-        "schema_version": 1,
-        "started_at": datetime.now(timezone.utc).isoformat(),
+def scorer_digest():
+    scorer = hashlib.sha256()
+    for name in ("execution.py", "grading.py", "worker.py"):
+        scorer.update((PACKAGE / name).read_bytes())
+    return scorer.hexdigest()
+
+
+def collect(model, root, task_ids, attempts, sandbox, *, suite="core", resume=False):
+    task_ids = tuple(dict.fromkeys(task_ids))
+    if not task_ids or set(task_ids) - set(SUITES[suite]):
+        raise ValueError("Select tasks in the chosen suite")
+    if attempts not in {1, 2} or (attempts == 2 and sandbox is None):
+        raise ValueError("A paired run needs two attempts and a sandbox for public feedback")
+    if resume:
+        if not root.is_dir():
+            raise ValueError(f"No run directory to resume: {root}")
+    else:
+        root.mkdir(parents=True, exist_ok=False)
+
+    configuration = {
+        "schema_version": 2,
+        "suite": suite,
         "model": model.model,
         "model_provider": model.provider,
         "model_settings": model.settings,
@@ -147,52 +152,83 @@ def collect(model, root, task_ids, attempts, sandbox):
         "attempts_per_task": attempts,
         "public_feedback_image_id": sandbox.image_id if sandbox else None,
         "public_feedback_timeout_seconds": sandbox.timeout if sandbox else None,
+        "public_feedback_scorer_sha256": scorer_digest() if sandbox else None,
         "tasks": {task_id: {"cohort": TASKS[task_id].cohort, "digest": task_digest(task_id)}
                   for task_id in task_ids},
     }
-    write_json(root / "manifest.json", manifest)
-    for task_id in task_ids:
-        directory = root / task_id
-        write_bundle(task_id, directory / "bundle")
-        prompt = initial_prompt(bundle(task_id))
-        for attempt in range(1, attempts + 1):
-            prefix = directory / f"attempt-{attempt}"
-            prefix.mkdir()
-            (prefix / "prompt.txt").write_text(prompt, encoding="utf-8")
-            metadata, reply = model.request(prompt)
-            patch = extract_patch(reply)
-            (prefix / "response.txt").write_text(reply, encoding="utf-8")
-            (prefix / "patch.diff").write_text(patch, encoding="utf-8")
-            write_json(prefix / "request.json", {
-                **metadata, "patch_sha256": hashlib.sha256(patch.encode("utf-8")).hexdigest(),
-            })
-            if metadata["status"] == "model_http_error" and metadata.get("http_status") in {401, 403, 404}:
-                raise RuntimeError(f"Model endpoint returned HTTP {metadata['http_status']}. See {prefix / 'request.json'}.")
-            if attempt < attempts:
-                feedback = score_patch(task_id, patch, "public", sandbox, metadata["status"])
-                write_json(prefix / "public-feedback.json", feedback)
-                prompt = revision_prompt(prompt, reply, feedback)
+    with run_lock(root, exclusive=True):
+        if resume:
+            manifest = load_manifest(root)
+            differences = [key for key, value in configuration.items() if manifest.get(key) != value]
+            if differences:
+                raise ValueError("Cannot resume with changed settings: " + ", ".join(differences))
+        else:
+            manifest = {"started_at": datetime.now(timezone.utc).isoformat(), **configuration}
+            write_json(root / "manifest.json", manifest)
+        for task_id in manifest["tasks"]:
+            collect_task(model, root, task_id, attempts, sandbox)
     return manifest
 
 
+def collect_task(model, root, task_id, attempts, sandbox):
+    directory = root / task_id
+    bundle_dir = directory / "bundle"
+    files = bundle(task_id)
+    verify_bundle(bundle_dir, task_id, required=False)
+    bundle_dir.mkdir(parents=True, exist_ok=True)
+    for name, content in files.items():
+        if not (bundle_dir / name).exists():
+            write_text(bundle_dir / name, content)
+    prompt = initial_prompt(files)
+    for attempt in range(1, attempts + 1):
+        prefix = directory / f"attempt-{attempt}"
+        metadata, patch, reply = read_attempt(root, task_id, attempt, schema=2)
+        prompt_hash = text_digest(prompt)
+        if metadata["status"] == "missing_attempt":
+            prefix.mkdir(exist_ok=True)
+            write_text(prefix / "prompt.txt", prompt)
+            write_json(prefix / "request.json", {"status": "in_progress", "prompt_sha256": prompt_hash})
+            metadata, reply = model.request(prompt)
+            patch = extract_patch(reply)
+            write_text(prefix / "response.txt", reply)
+            write_text(prefix / "patch.diff", patch)
+            write_json(prefix / "request.json", {
+                **metadata, "prompt_sha256": prompt_hash, "response_sha256": text_digest(reply),
+                "patch_sha256": text_digest(patch),
+            })
+            if metadata["status"] == "model_http_error" and metadata.get("http_status") in {401, 403, 404}:
+                raise RuntimeError(f"Model endpoint returned HTTP {metadata['http_status']}. See {prefix / 'request.json'}.")
+        elif metadata.get("prompt_sha256") != prompt_hash:
+            raise ValueError(f"stored prompt does not match the collection protocol for {task_id}, attempt {attempt}")
+        elif metadata["status"] == "interrupted_attempt":
+            # A request might have reached the model before collection stopped.
+            write_json(prefix / "request.json", metadata)
+
+        if attempt < attempts:
+            feedback_path = prefix / "public-feedback.json"
+            if feedback_path.is_file():
+                feedback = json.loads(feedback_path.read_text(encoding="utf-8"))
+            else:
+                feedback = score_patch(task_id, patch, "public", sandbox, metadata["status"])
+                write_json(feedback_path, feedback)
+            prompt = revision_prompt(prompt, reply, feedback)
+
+
 def rescore(root, sandbox):
-    manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
-    if manifest.get("schema_version") != 1:
-        raise ValueError("unsupported run schema")
-    for task_id, metadata in manifest["tasks"].items():
-        if task_id not in TASKS or metadata["digest"] != task_digest(task_id):
-            raise ValueError(f"task bundle or evaluation cases changed for {task_id}")
-    scorer = hashlib.sha256()
-    for name in ("execution.py", "grading.py", "worker.py"):
-        scorer.update((PACKAGE / name).read_bytes())
+    with run_lock(root, exclusive=False):
+        return score_run(root, load_manifest(root), sandbox)
+
+
+def score_run(root, manifest, sandbox):
     report = {
         "model": manifest["model"],
+        "suite": manifest.get("suite", "core"),
         "model_provider": manifest.get("model_provider", "codex-cli"),
         "model_settings": manifest.get("model_settings", {}),
         "model_timeout_seconds": manifest["model_timeout_seconds"],
         "public_feedback_image_id": manifest["public_feedback_image_id"],
         "public_feedback_timeout_seconds": manifest["public_feedback_timeout_seconds"],
-        "scorer_sha256": scorer.hexdigest(),
+        "scorer_sha256": scorer_digest(),
         "scoring_image_id": sandbox.image_id,
         "scoring_timeout_seconds": sandbox.timeout,
         "arms": {},
@@ -200,18 +236,12 @@ def rescore(root, sandbox):
     for attempt in range(1, manifest["attempts_per_task"] + 1):
         tasks = {}
         for task_id in manifest["tasks"]:
-            prefix = root / task_id / f"attempt-{attempt}"
-            metadata_path = prefix / "request.json"
-            if metadata_path.is_file():
-                request = json.loads(metadata_path.read_text(encoding="utf-8"))
-                patch = (prefix / "patch.diff").read_text(encoding="utf-8")
-                digest = hashlib.sha256(patch.encode("utf-8")).hexdigest()
-                if request.get("patch_sha256", digest) != digest:
-                    raise ValueError(f"stored patch changed for {task_id}, attempt {attempt}")
-            else:
-                request, patch = {"status": "missing_attempt"}, ""
+            request, patch, _ = read_attempt(root, task_id, attempt, manifest["schema_version"])
+            if request["status"] not in {"missing_attempt", "interrupted_attempt"}:
+                verify_bundle(root / task_id / "bundle", task_id, required=True)
             tasks[task_id] = {
                 "cohort": TASKS[task_id].cohort,
+                "family": TASKS[task_id].family,
                 "model_request": request,
                 **score_patch(task_id, patch, "evaluation", sandbox, request["status"]),
             }

@@ -1,8 +1,10 @@
 import unittest
 
 from patch_benchmark.audit import REFERENCES, run_audit
+from patch_benchmark.bundles import bundle, task_digest
 from patch_benchmark.fixtures import TASKS, cases
 from patch_benchmark.grading import strict_issues, total
+from patch_benchmark.validation import validate_suite
 
 
 class PatchBenchmarkTests(unittest.TestCase):
@@ -33,6 +35,26 @@ class PatchBenchmarkTests(unittest.TestCase):
         replay_only = audit["first_arrival"]["first_false_accept"]
         self.assertFalse(replay_only["strict_issues"])
         self.assertTrue(replay_only["replay_issues"])
+
+    def test_full_suite_validates_every_starter_and_reference(self):
+        validation = validate_suite("full")
+        self.assertEqual(validation["tasks"], 24)
+        self.assertEqual(validation["splits"], {
+            "public": {"familiar": 28, "shifted": 14},
+            "development": {"familiar": 60},
+            "evaluation": {"familiar": 112, "shifted": 56},
+        })
+        reporting = validation["unchanged_starters"]["reporting-global-captures"]
+        self.assertEqual(reporting["aggregate_pass"], 8)
+        self.assertEqual(reporting["false_accept"], 6)
+        self.assertEqual(len(list(cases("public", "reporting-global-captures"))), 2)
+        self.assertIn("if cents != 0", bundle("reporting-global-captures")["starter.py"])
+
+    def test_original_pilot_task_keeps_its_fingerprint(self):
+        self.assertEqual(
+            task_digest("global-refunds-fees"),
+            "6ad2f23b7a9892eb92f21effb8069308c19006061a0e69be0191867cfb62ed03",
+        )
 
     def test_strict_output_format_and_integer_cents(self):
         row = {"order_id": "a", "paid_cents": 0, "status": "unpaid"}

@@ -1,0 +1,115 @@
+"""Read and verify the on-disk model run protocol."""
+
+from collections import Counter
+from contextlib import contextmanager
+import fcntl
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+
+from patch_benchmark.bundles import bundle, task_digest
+from patch_benchmark.fixtures import TASKS
+
+
+@contextmanager
+def run_lock(root, exclusive):
+    lock_path = root / ".lock"
+    if not exclusive and not lock_path.is_file():
+        yield
+        return
+    with lock_path.open("a+b" if exclusive else "rb") as lock:
+        try:
+            mode = fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH
+            fcntl.flock(lock, mode | fcntl.LOCK_NB)
+        except BlockingIOError as error:
+            raise RuntimeError(f"Run directory is in use: {root}") from error
+        yield
+
+
+def write_text(path, text):
+    with tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", dir=path.parent, delete=False,
+    ) as stream:
+        temporary = Path(stream.name)
+        try:
+            stream.write(text)
+            stream.flush()
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def write_json(path, data):
+    write_text(path, json.dumps(data, indent=2) + "\n")
+
+
+def text_digest(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def load_manifest(root):
+    manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+    if manifest.get("schema_version") not in {1, 2}:
+        raise ValueError("unsupported run schema")
+    attempts = manifest.get("attempts_per_task")
+    if type(attempts) is not int or attempts not in {1, 2} or not manifest.get("tasks"):
+        raise ValueError("run manifest must have tasks and one or two attempts per task")
+    for task_id, metadata in manifest["tasks"].items():
+        if task_id not in TASKS or metadata["digest"] != task_digest(task_id):
+            raise ValueError(f"task bundle or evaluation cases changed for {task_id}")
+    return manifest
+
+
+def verify_bundle(path, task_id, required):
+    for name, content in bundle(task_id).items():
+        file = path / name
+        if not file.exists() and not required:
+            continue
+        if not file.is_file() or file.read_text(encoding="utf-8") != content:
+            raise ValueError(f"stored bundle changed for {task_id}: {name}")
+
+
+def read_attempt(root, task_id, attempt, schema):
+    prefix = root / task_id / f"attempt-{attempt}"
+    metadata_path = prefix / "request.json"
+    if not metadata_path.is_file():
+        return {"status": "missing_attempt"}, "", ""
+    request = json.loads(metadata_path.read_text(encoding="utf-8"))
+    if request["status"] in {"in_progress", "interrupted_attempt"}:
+        prompt = (prefix / "prompt.txt").read_text(encoding="utf-8")
+        if request.get("prompt_sha256") != text_digest(prompt):
+            raise ValueError(f"stored prompt changed for {task_id}, attempt {attempt}")
+        return {**request, "status": "interrupted_attempt"}, "", ""
+
+    patch = (prefix / "patch.diff").read_text(encoding="utf-8")
+    if (schema >= 2 or "patch_sha256" in request) and request.get("patch_sha256") != text_digest(patch):
+        raise ValueError(f"stored patch changed for {task_id}, attempt {attempt}")
+    reply = ""
+    if schema >= 2:
+        prompt = (prefix / "prompt.txt").read_text(encoding="utf-8")
+        reply = (prefix / "response.txt").read_text(encoding="utf-8")
+        if request.get("prompt_sha256") != text_digest(prompt):
+            raise ValueError(f"stored prompt changed for {task_id}, attempt {attempt}")
+        if request.get("response_sha256") != text_digest(reply):
+            raise ValueError(f"stored response changed for {task_id}, attempt {attempt}")
+    return request, patch, reply
+
+
+def verify_run(root):
+    with run_lock(root, exclusive=False):
+        manifest = load_manifest(root)
+        counts = Counter()
+        for task_id in manifest["tasks"]:
+            bundle_dir = root / task_id / "bundle"
+            for attempt in range(1, manifest["attempts_per_task"] + 1):
+                request, _, _ = read_attempt(root, task_id, attempt, manifest["schema_version"])
+                counts[request["status"]] += 1
+                if request["status"] not in {"missing_attempt", "interrupted_attempt"}:
+                    verify_bundle(bundle_dir, task_id, required=True)
+        return {
+            "model": manifest["model"],
+            "suite": manifest.get("suite", "core"),
+            "planned_attempts": sum(counts.values()),
+            "attempt_status_counts": dict(sorted(counts.items())),
+        }

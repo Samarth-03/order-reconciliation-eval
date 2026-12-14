@@ -9,9 +9,16 @@ on:
         type: string
         required: true
       paired_study:
-        description: Run both arms on all six tasks instead of the one-task pilot
+        description: Run both arms on the selected suite instead of the one-task pilot
         default: false
         type: boolean
+      suite:
+        description: Task suite for a paired study
+        default: core
+        type: choice
+        options:
+          - core
+          - full
 
 permissions:
   contents: read
@@ -19,7 +26,7 @@ permissions:
 jobs:
   experiment:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,14 +43,16 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           LEDGER_MODEL_ID: ${{ inputs.model }}
           LEDGER_PAIRED_STUDY: ${{ inputs.paired_study }}
+          LEDGER_SUITE: ${{ inputs.suite }}
         run: |
           if [[ "$LEDGER_PAIRED_STUDY" == "true" ]]; then
-            python -m patch_benchmark collect --provider openai --model "$LEDGER_MODEL_ID" --attempts 2 runs/experiment
+            python -m patch_benchmark collect --provider openai --model "$LEDGER_MODEL_ID" --suite "$LEDGER_SUITE" --attempts 2 runs/experiment
           else
             python -m patch_benchmark collect --provider openai --model "$LEDGER_MODEL_ID" --task global-refunds-fees runs/experiment
           fi
       - name: Rescore and summarize
         run: |
+          python -m patch_benchmark verify-run runs/experiment
           python -m patch_benchmark rescore runs/experiment > /dev/null
           python -m patch_benchmark report runs/experiment > runs/experiment/summary.md
           cat runs/experiment/summary.md >> "$GITHUB_STEP_SUMMARY"

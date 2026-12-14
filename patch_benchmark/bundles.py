@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from patch_benchmark.fixtures import ACCOUNTING, SCOPES, TASKS, cases
+from patch_benchmark.starters import focused_starter
 
 
 PACKAGE = Path(__file__).parent
@@ -17,9 +18,12 @@ def bundle(task_id):
         {"case_id": case.id, **case.inputs(), "expected": case.expected}
         for case in cases("public", task_id)
     ]
+    starter = (PACKAGE / "starter.py").read_text(encoding="utf-8")
+    if task.family != "reconciliation":
+        starter = focused_starter(task)
     return {
         "TASK.md": (PACKAGE / "TASK.md").read_text(encoding="utf-8") + contract,
-        "starter.py": (PACKAGE / "starter.py").read_text(encoding="utf-8"),
+        "starter.py": starter,
         "examples.json": json.dumps(public_examples, indent=2) + "\n",
     }
 
@@ -30,15 +34,16 @@ def write_bundle(task_id, path):
         (path / name).write_text(content, encoding="utf-8")
 
 
+def case_data(case):
+    return {
+        "id": case.id, "seed": case.seed, "original": case.inputs(),
+        "replay": case.inputs(replay=True), "expected": case.expected,
+    }
+
+
 def task_digest(task_id):
     data = {
         "bundle": bundle(task_id),
-        "evaluation": [
-            {
-                "id": case.id, "seed": case.seed, "original": case.inputs(),
-                "replay": case.inputs(replay=True), "expected": case.expected,
-            }
-            for case in cases("evaluation", task_id)
-        ],
+        "evaluation": [case_data(case) for case in cases("evaluation", task_id)],
     }
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode("utf-8")).hexdigest()
