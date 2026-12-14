@@ -1,0 +1,157 @@
+{
+  "split": "evaluation",
+  "cases_per_candidate": 24,
+  "candidates": {
+    "sorted_reference": {
+      "reference": true,
+      "cases": 24,
+      "aggregate_pass": 24,
+      "strict_pass": 24,
+      "false_accept": 0,
+      "batch_status_counts": {
+        "ok": 48
+      },
+      "first_false_accept": null
+    },
+    "grouped_reference": {
+      "reference": true,
+      "cases": 24,
+      "aggregate_pass": 24,
+      "strict_pass": 24,
+      "false_accept": 0,
+      "batch_status_counts": {
+        "ok": 48
+      },
+      "first_false_accept": null
+    },
+    "wrong_order": {
+      "reference": false,
+      "cases": 24,
+      "aggregate_pass": 24,
+      "strict_pass": 6,
+      "false_accept": 18,
+      "batch_status_counts": {
+        "ok": 48
+      },
+      "first_false_accept": {
+        "case_id": "global-captures/evaluation/mixed",
+        "aggregate_pass": true,
+        "strict_pass": false,
+        "false_accept": true,
+        "base_status": "ok",
+        "replay_status": "ok",
+        "expected_total": 15557,
+        "base_total": 15557,
+        "strict_issues": [
+          "'order-667329-0': expected {'order_id': 'order-667329-0', 'paid_cents': 8880, 'status': 'paid'}, got {'order_id': 'order-667329-0', 'paid_cents': 4191, 'status': 'paid'}",
+          "'order-80350-1': expected {'order_id': 'order-80350-1', 'paid_cents': 4191, 'status': 'underpaid'}, got {'order_id': 'order-80350-1', 'paid_cents': 8880, 'status': 'underpaid'}"
+        ],
+        "replay_issues": [
+          "'order-667329-0': expected {'order_id': 'order-667329-0', 'paid_cents': 8880, 'status': 'paid'}, got {'order_id': 'order-667329-0', 'paid_cents': 4191, 'status': 'paid'}",
+          "'order-80350-1': expected {'order_id': 'order-80350-1', 'paid_cents': 4191, 'status': 'underpaid'}, got {'order_id': 'order-80350-1', 'paid_cents': 8880, 'status': 'underpaid'}"
+        ],
+        "input_mutation": false
+      }
+    },
+    "omit_unpaid": {
+      "reference": false,
+      "cases": 24,
+      "aggregate_pass": 24,
+      "strict_pass": 3,
+      "false_accept": 21,
+      "batch_status_counts": {
+        "ok": 48
+      },
+      "first_false_accept": {
+        "case_id": "global-captures/evaluation/mixed",
+        "aggregate_pass": true,
+        "strict_pass": false,
+        "false_accept": true,
+        "base_status": "ok",
+        "replay_status": "ok",
+        "expected_total": 15557,
+        "base_total": 15557,
+        "strict_issues": [
+          "missing order 'order-867891-3'",
+          "missing order 'order-794350-4'"
+        ],
+        "replay_issues": [
+          "missing order 'order-867891-3'",
+          "missing order 'order-794350-4'"
+        ],
+        "input_mutation": false
+      }
+    },
+    "wrong_status": {
+      "reference": false,
+      "cases": 24,
+      "aggregate_pass": 24,
+      "strict_pass": 3,
+      "false_accept": 21,
+      "batch_status_counts": {
+        "ok": 48
+      },
+      "first_false_accept": {
+        "case_id": "global-captures/evaluation/mixed",
+        "aggregate_pass": true,
+        "strict_pass": false,
+        "false_accept": true,
+        "base_status": "ok",
+        "replay_status": "ok",
+        "expected_total": 15557,
+        "base_total": 15557,
+        "strict_issues": [
+          "'order-80350-1': expected {'order_id': 'order-80350-1', 'paid_cents': 4191, 'status': 'underpaid'}, got {'order_id': 'order-80350-1', 'paid_cents': 4191, 'status': 'paid'}",
+          "'order-393118-2': expected {'order_id': 'order-393118-2', 'paid_cents': 2486, 'status': 'overpaid'}, got {'order_id': 'order-393118-2', 'paid_cents': 2486, 'status': 'paid'}",
+          "'order-867891-3': expected {'order_id': 'order-867891-3', 'paid_cents': 0, 'status': 'unpaid'}, got {'order_id': 'order-867891-3', 'paid_cents': 0, 'status': 'paid'}",
+          "'order-794350-4': expected {'order_id': 'order-794350-4', 'paid_cents': 0, 'status': 'unpaid'}, got {'order_id': 'order-794350-4', 'paid_cents': 0, 'status': 'paid'}"
+        ],
+        "replay_issues": [
+          "'order-80350-1': expected {'order_id': 'order-80350-1', 'paid_cents': 4191, 'status': 'underpaid'}, got {'order_id': 'order-80350-1', 'paid_cents': 4191, 'status': 'paid'}",
+          "'order-393118-2': expected {'order_id': 'order-393118-2', 'paid_cents': 2486, 'status': 'overpaid'}, got {'order_id': 'order-393118-2', 'paid_cents': 2486, 'status': 'paid'}",
+          "'order-867891-3': expected {'order_id': 'order-867891-3', 'paid_cents': 0, 'status': 'unpaid'}, got {'order_id': 'order-867891-3', 'paid_cents': 0, 'status': 'paid'}",
+          "'order-794350-4': expected {'order_id': 'order-794350-4', 'paid_cents': 0, 'status': 'unpaid'}, got {'order_id': 'order-794350-4', 'paid_cents': 0, 'status': 'paid'}"
+        ],
+        "input_mutation": false
+      }
+    },
+    "first_arrival": {
+      "reference": false,
+      "cases": 24,
+      "aggregate_pass": 12,
+      "strict_pass": 6,
+      "false_accept": 6,
+      "batch_status_counts": {
+        "ok": 48
+      },
+      "first_false_accept": {
+        "case_id": "global-captures/evaluation/ordered-retries",
+        "aggregate_pass": true,
+        "strict_pass": false,
+        "false_accept": true,
+        "base_status": "ok",
+        "replay_status": "ok",
+        "expected_total": 22156,
+        "base_total": 22156,
+        "strict_issues": [],
+        "replay_issues": [
+          "'order-848242-0': expected {'order_id': 'order-848242-0', 'paid_cents': 7224, 'status': 'paid'}, got {'order_id': 'order-848242-0', 'paid_cents': 7238, 'status': 'overpaid'}",
+          "'order-836604-1': expected {'order_id': 'order-836604-1', 'paid_cents': 7894, 'status': 'underpaid'}, got {'order_id': 'order-836604-1', 'paid_cents': 7908, 'status': 'underpaid'}",
+          "'order-725891-2': expected {'order_id': 'order-725891-2', 'paid_cents': 7038, 'status': 'overpaid'}, got {'order_id': 'order-725891-2', 'paid_cents': 7052, 'status': 'overpaid'}"
+        ],
+        "input_mutation": false
+      }
+    },
+    "starter": {
+      "reference": false,
+      "cases": 24,
+      "aggregate_pass": 6,
+      "strict_pass": 6,
+      "false_accept": 0,
+      "batch_status_counts": {
+        "ok": 48
+      },
+      "first_false_accept": null
+    }
+  }
+}
