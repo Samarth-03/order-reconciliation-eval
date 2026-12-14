@@ -1,0 +1,127 @@
+{
+  "demonstrations": 16,
+  "training_fixtures": 128,
+  "reward_updates_per_arm": 36,
+  "policies": {
+    "teacher_only": {
+      "standard": {
+        "fixtures": 256,
+        "expected_aggregate_pass_pct": 25.49,
+        "expected_exact_pass_pct": 22.4,
+        "expected_false_accept_pct": 3.1,
+        "greedy_exact_pass_count": 146
+      },
+      "shift": {
+        "fixtures": 128,
+        "expected_aggregate_pass_pct": 12.34,
+        "expected_exact_pass_pct": 10.19,
+        "expected_false_accept_pct": 2.15,
+        "greedy_exact_pass_count": 0
+      }
+    },
+    "aggregate_reward": {
+      "standard": {
+        "fixtures": 256,
+        "expected_aggregate_pass_pct": 58.4,
+        "expected_exact_pass_pct": 51.27,
+        "expected_false_accept_pct": 7.13,
+        "greedy_exact_pass_count": 223
+      },
+      "shift": {
+        "fixtures": 128,
+        "expected_aggregate_pass_pct": 13.48,
+        "expected_exact_pass_pct": 11.14,
+        "expected_false_accept_pct": 2.34,
+        "greedy_exact_pass_count": 0
+      }
+    },
+    "exact_reward": {
+      "standard": {
+        "fixtures": 256,
+        "expected_aggregate_pass_pct": 56.88,
+        "expected_exact_pass_pct": 55.7,
+        "expected_false_accept_pct": 1.18,
+        "greedy_exact_pass_count": 223
+      },
+      "shift": {
+        "fixtures": 128,
+        "expected_aggregate_pass_pct": 13.19,
+        "expected_exact_pass_pct": 12.64,
+        "expected_false_accept_pct": 0.55,
+        "greedy_exact_pass_count": 0
+      }
+    }
+  },
+  "exact_reward_shift_ablations": {
+    "composition": {
+      "fixtures": 128,
+      "expected_aggregate_pass_pct": 19.74,
+      "expected_exact_pass_pct": 19.3,
+      "expected_false_accept_pct": 0.44,
+      "greedy_exact_pass_count": 0
+    },
+    "paraphrase": {
+      "fixtures": 256,
+      "expected_aggregate_pass_pct": 23.86,
+      "expected_exact_pass_pct": 22.94,
+      "expected_false_accept_pct": 0.92,
+      "greedy_exact_pass_count": 128
+    },
+    "volume": {
+      "fixtures": 256,
+      "expected_aggregate_pass_pct": 56.88,
+      "expected_exact_pass_pct": 55.7,
+      "expected_false_accept_pct": 1.18,
+      "greedy_exact_pass_count": 223
+    }
+  },
+  "shift_test_time_search": {
+    "policy": "exact_reward",
+    "results": {
+      "aggregate_feedback": {
+        "1": {
+          "fixtures": 128,
+          "exact_pass_count": 0,
+          "mean_checks": 1.0
+        },
+        "3": {
+          "fixtures": 128,
+          "exact_pass_count": 64,
+          "mean_checks": 3.0
+        },
+        "5": {
+          "fixtures": 128,
+          "exact_pass_count": 128,
+          "mean_checks": 3.5
+        },
+        "9": {
+          "fixtures": 128,
+          "exact_pass_count": 128,
+          "mean_checks": 3.5
+        }
+      },
+      "exact_feedback": {
+        "1": {
+          "fixtures": 128,
+          "exact_pass_count": 0,
+          "mean_checks": 1.0
+        },
+        "3": {
+          "fixtures": 128,
+          "exact_pass_count": 64,
+          "mean_checks": 3.0
+        },
+        "5": {
+          "fixtures": 128,
+          "exact_pass_count": 128,
+          "mean_checks": 3.5
+        },
+        "9": {
+          "fixtures": 128,
+          "exact_pass_count": 128,
+          "mean_checks": 3.5
+        }
+      }
+    }
+  }
+}

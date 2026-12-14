@@ -1,0 +1,54 @@
+{
+  "seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111
+  ],
+  "cases_per_candidate": 12,
+  "candidates": {
+    "deduplicate": {
+      "known_correct": true,
+      "total_only_passes": 12,
+      "per_order_and_replay_passes": 12
+    },
+    "track_seen": {
+      "known_correct": true,
+      "total_only_passes": 12,
+      "per_order_and_replay_passes": 12
+    },
+    "unchanged_starter": {
+      "known_correct": false,
+      "total_only_passes": 0,
+      "per_order_and_replay_passes": 0
+    },
+    "put_total_on_one_order": {
+      "known_correct": false,
+      "total_only_passes": 12,
+      "per_order_and_replay_passes": 0
+    },
+    "drop_unpaid_orders": {
+      "known_correct": false,
+      "total_only_passes": 12,
+      "per_order_and_replay_passes": 0
+    },
+    "mark_every_order_paid": {
+      "known_correct": false,
+      "total_only_passes": 12,
+      "per_order_and_replay_passes": 0
+    },
+    "empty_report": {
+      "known_correct": false,
+      "total_only_passes": 0,
+      "per_order_and_replay_passes": 0
+    }
+  }
+}
