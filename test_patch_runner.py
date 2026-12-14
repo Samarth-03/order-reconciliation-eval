@@ -1,0 +1,134 @@
+import difflib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+from patch_benchmark.bundles import PACKAGE, bundle
+from patch_benchmark.execution import DockerSandbox, InvalidPatch, apply_patch, read_limited
+from patch_benchmark.experiment import collect, extract_patch, rescore, score_patch
+from patch_benchmark.fixtures import cases
+
+
+TASK = "global-captures"
+STARTER = bundle(TASK)["starter.py"]
+AUTHORED_REPAIR = STARTER.replace(
+    "    for event in events:\n",
+    '    seen = set()\n'
+    '    for event in sorted(events, key=lambda delivery: delivery["sequence"]):\n'
+    '        if event["event_id"] in seen:\n'
+    "            continue\n"
+    '        seen.add(event["event_id"])\n',
+)
+
+
+def diff(source, file="starter.py"):
+    return "".join(difflib.unified_diff(
+        STARTER.splitlines(keepends=True), source.splitlines(keepends=True),
+        fromfile="a/" + file, tofile="b/" + file,
+    ))
+
+
+class AuthoredTestSandbox:
+    """Run only the authored test programs through the worker protocol."""
+
+    image_id = "unit-test-process"
+    timeout = 5
+
+    def run(self, source, inputs):
+        authored_sources = {
+            AUTHORED_REPAIR,
+            AUTHORED_REPAIR.replace("in totals.items()\n", "in totals.items() if paid\n"),
+        }
+        if source not in authored_sources:
+            raise AssertionError("unexpected test source")
+        output = subprocess.run(
+            [sys.executable, str(PACKAGE / "worker.py")],
+            input=json.dumps({"source": source, "inputs": inputs}),
+            capture_output=True, encoding="utf-8", timeout=self.timeout, check=True,
+        )
+        return {"status": "ok", **json.loads(output.stdout)}
+
+
+class ScriptedTestModel:
+    """Return authored responses for the collection and rescore unit test."""
+
+    model = "unit-test-script"
+    version = "unit-test-version"
+    command = ["unit-test-script"]
+
+    def __init__(self):
+        self.prompts = []
+
+    def request(self, prompt):
+        self.prompts.append(prompt)
+        source = AUTHORED_REPAIR
+        if len(self.prompts) == 1:
+            source = source.replace("in totals.items()\n", "in totals.items() if paid\n")
+        return {"status": "ok"}, "```diff\n" + diff(source) + "```"
+
+
+class RunnerTests(unittest.TestCase):
+    def test_bundle_contains_only_public_cases(self):
+        public = json.loads(bundle(TASK)["examples.json"])
+        self.assertEqual([example["case_id"] for example in public], [f"{TASK}/public/mixed"])
+        evaluation_ids = [case.id for case in cases("evaluation", TASK)]
+        self.assertFalse(any(case_id in bundle(TASK)["examples.json"] for case_id in evaluation_ids))
+
+    def test_patch_must_apply_and_change_only_the_starter(self):
+        proposal = extract_patch("```diff\n" + diff(AUTHORED_REPAIR) + "```")
+        self.assertEqual(apply_patch(proposal, STARTER), AUTHORED_REPAIR)
+        for rejected in ("", diff(AUTHORED_REPAIR, "grader.py"), diff(STARTER + "\nx =\n")):
+            with self.subTest(patch=rejected):
+                with self.assertRaises(InvalidPatch):
+                    apply_patch(rejected, STARTER)
+
+    def test_runner_enforces_wall_clock_and_output_limits(self):
+        commands = (
+            ("import time; time.sleep(3)", 0.1, "timeout"),
+            ("print('a' * 150000)", 5, "output_limit"),
+            ("raise SystemExit(1)", 5, "execution_error"),
+        )
+        for code, timeout, expected in commands:
+            with self.subTest(status=expected):
+                status, _ = read_limited([sys.executable, "-c", code], b"", timeout)
+                self.assertEqual(status, expected)
+
+    def test_collect_and_rescore_preserve_paired_attempts(self):
+        model, sandbox = ScriptedTestModel(), AuthoredTestSandbox()
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / "run"
+            collect(model, root, [TASK], 2, sandbox)
+            report = rescore(root, sandbox)
+        initial = report["arms"]["one_shot"]["cohorts"]["familiar"]
+        revised = report["arms"]["after_public_feedback"]["cohorts"]["familiar"]
+        self.assertEqual(initial["aggregate_pass"], 4)
+        self.assertEqual(initial["strict_pass"], 1)
+        self.assertEqual(initial["false_accept"], 3)
+        self.assertEqual((revised["strict_pass"], revised["false_accept"]), (4, 0))
+        self.assertIn("missing order", model.prompts[1])
+        self.assertNotIn("/evaluation/", model.prompts[1])
+
+
+@unittest.skipUnless(os.getenv("LEDGER_TEST_DOCKER") == "1", "Docker integration is opt-in")
+class DockerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.sandbox = DockerSandbox()
+
+    def test_authored_patch_passes_in_container(self):
+        report = score_patch(TASK, diff(AUTHORED_REPAIR), "evaluation", self.sandbox)
+        self.assertEqual(report["summary"]["strict_pass"], 4)
+        self.assertEqual(report["summary"]["false_accept"], 0)
+
+    def test_timeout_and_execution_error_are_distinct(self):
+        inputs = {"orders": {}, "events": []}
+        self.assertEqual(self.sandbox.run("while True: pass", inputs)["status"], "timeout")
+        self.assertEqual(self.sandbox.run("raise ValueError('test')", inputs)["status"], "execution_error")
+
+
+if __name__ == "__main__":
+    unittest.main()

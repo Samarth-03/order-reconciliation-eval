@@ -1,0 +1,26 @@
+name: Benchmark checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify unit tests and saved results
+        run: |
+          set -o pipefail
+          python -m unittest -v
+          python -m repair_eval.audit --seed 100 | diff -u results/baseline-verifier-audit.json -
+          python -m repair_eval.reward_study | diff -u results/baseline-reward-study.json -
+          python -m patch_benchmark.audit | diff -u results/patch-verifier-audit.json -
+      - name: Exercise Docker grading with authored test patches
+        run: |
+          docker pull python:3.12-slim
+          LEDGER_TEST_DOCKER=1 python -m unittest -v test_patch_runner.DockerTests
