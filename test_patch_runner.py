@@ -11,6 +11,7 @@ from patch_benchmark.bundles import PACKAGE, bundle
 from patch_benchmark.execution import DockerSandbox, InvalidPatch, apply_patch, read_limited
 from patch_benchmark.experiment import collect, extract_patch, rescore, score_patch
 from patch_benchmark.fixtures import cases
+from patch_benchmark.reporting import markdown
 
 
 TASK = "global-captures"
@@ -56,6 +57,8 @@ class AuthoredTestSandbox:
 class ScriptedTestModel:
     """Return authored responses for the collection and rescore unit test."""
 
+    provider = "authored-test"
+    settings = {}
     model = "unit-test-script"
     version = "unit-test-version"
     command = ["unit-test-script"]
@@ -86,6 +89,15 @@ class RunnerTests(unittest.TestCase):
                 with self.assertRaises(InvalidPatch):
                     apply_patch(rejected, STARTER)
 
+    def test_patch_extraction_preserves_blank_context_rows(self):
+        before, after = "amount = 1\n\n", "amount = 2\n\n"
+        patch = "".join(difflib.unified_diff(
+            before.splitlines(keepends=True), after.splitlines(keepends=True),
+            fromfile="a/starter.py", tofile="b/starter.py",
+        ))
+        self.assertTrue(patch.endswith(" \n"))
+        self.assertEqual(apply_patch(extract_patch(patch), before), after)
+
     def test_runner_enforces_wall_clock_and_output_limits(self):
         commands = (
             ("import time; time.sleep(3)", 0.1, "timeout"),
@@ -103,6 +115,10 @@ class RunnerTests(unittest.TestCase):
             root = Path(temp) / "run"
             collect(model, root, [TASK], 2, sandbox)
             report = rescore(root, sandbox)
+            patch_path = root / TASK / "attempt-1" / "patch.diff"
+            patch_path.write_text(diff(AUTHORED_REPAIR), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "stored patch changed"):
+                rescore(root, sandbox)
         initial = report["arms"]["one_shot"]["cohorts"]["familiar"]
         revised = report["arms"]["after_public_feedback"]["cohorts"]["familiar"]
         self.assertEqual(initial["aggregate_pass"], 4)
@@ -111,6 +127,10 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual((revised["strict_pass"], revised["false_accept"]), (4, 0))
         self.assertIn("missing order", model.prompts[1])
         self.assertNotIn("/evaluation/", model.prompts[1])
+        summary = markdown(report)
+        self.assertIn("| familiar | 1 | 1 | 1 | 0 | 0 | 0 |", summary)
+        self.assertIn("Grand-total false accept", summary)
+        self.assertIn("3/4", summary)
 
 
 @unittest.skipUnless(os.getenv("LEDGER_TEST_DOCKER") == "1", "Docker integration is opt-in")

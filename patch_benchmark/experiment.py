@@ -75,14 +75,19 @@ def revision_prompt(prompt, patch, feedback):
 
 
 def extract_patch(reply):
-    text = reply.strip()
-    match = PATCH_FENCE.fullmatch(text)
+    if not reply.strip():
+        return ""
+    text = reply.strip("\r\n")
+    match = PATCH_FENCE.fullmatch(text.strip())
     if match:
         text = match.group(1)
-    return text + "\n" if text else ""
+    return text + "\n"
 
 
 class CodexModel:
+    provider = "codex-cli"
+    settings = {}
+
     def __init__(self, model):
         if shutil.which("codex") is None:
             raise RuntimeError("Codex CLI is required for collect")
@@ -134,6 +139,8 @@ def collect(model, root, task_ids, attempts, sandbox):
         "schema_version": 1,
         "started_at": datetime.now(timezone.utc).isoformat(),
         "model": model.model,
+        "model_provider": model.provider,
+        "model_settings": model.settings,
         "model_cli": model.version,
         "model_command": model.command,
         "model_timeout_seconds": MODEL_TIMEOUT,
@@ -156,7 +163,11 @@ def collect(model, root, task_ids, attempts, sandbox):
             patch = extract_patch(reply)
             (prefix / "response.txt").write_text(reply, encoding="utf-8")
             (prefix / "patch.diff").write_text(patch, encoding="utf-8")
-            write_json(prefix / "request.json", metadata)
+            write_json(prefix / "request.json", {
+                **metadata, "patch_sha256": hashlib.sha256(patch.encode("utf-8")).hexdigest(),
+            })
+            if metadata["status"] == "model_http_error" and metadata.get("http_status") in {401, 403, 404}:
+                raise RuntimeError(f"Model endpoint returned HTTP {metadata['http_status']}. See {prefix / 'request.json'}.")
             if attempt < attempts:
                 feedback = score_patch(task_id, patch, "public", sandbox, metadata["status"])
                 write_json(prefix / "public-feedback.json", feedback)
@@ -176,6 +187,11 @@ def rescore(root, sandbox):
         scorer.update((PACKAGE / name).read_bytes())
     report = {
         "model": manifest["model"],
+        "model_provider": manifest.get("model_provider", "codex-cli"),
+        "model_settings": manifest.get("model_settings", {}),
+        "model_timeout_seconds": manifest["model_timeout_seconds"],
+        "public_feedback_image_id": manifest["public_feedback_image_id"],
+        "public_feedback_timeout_seconds": manifest["public_feedback_timeout_seconds"],
         "scorer_sha256": scorer.hexdigest(),
         "scoring_image_id": sandbox.image_id,
         "scoring_timeout_seconds": sandbox.timeout,
@@ -189,10 +205,14 @@ def rescore(root, sandbox):
             if metadata_path.is_file():
                 request = json.loads(metadata_path.read_text(encoding="utf-8"))
                 patch = (prefix / "patch.diff").read_text(encoding="utf-8")
+                digest = hashlib.sha256(patch.encode("utf-8")).hexdigest()
+                if request.get("patch_sha256", digest) != digest:
+                    raise ValueError(f"stored patch changed for {task_id}, attempt {attempt}")
             else:
                 request, patch = {"status": "missing_attempt"}, ""
             tasks[task_id] = {
                 "cohort": TASKS[task_id].cohort,
+                "model_request": request,
                 **score_patch(task_id, patch, "evaluation", sandbox, request["status"]),
             }
         cohorts = {}

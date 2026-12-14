@@ -7,8 +7,10 @@ import subprocess
 
 from patch_benchmark.bundles import write_bundle
 from patch_benchmark.execution import BATCH_TIMEOUT, IMAGE, DockerSandbox
-from patch_benchmark.experiment import CodexModel, collect, rescore, score_patch, write_json
+from patch_benchmark.experiment import MODEL_TIMEOUT, CodexModel, collect, rescore, score_patch, write_json
 from patch_benchmark.fixtures import TASKS
+from patch_benchmark.openai_model import OpenAIModel
+from patch_benchmark.reporting import markdown
 
 
 def sandbox_options(command):
@@ -28,8 +30,9 @@ def main():
     score.add_argument("patch", type=Path)
     score.add_argument("--split", choices=("public", "development", "evaluation"), default="evaluation")
     sandbox_options(score)
-    run = subcommands.add_parser("collect", help="collect patches with Codex CLI")
+    run = subcommands.add_parser("collect", help="collect model patches")
     run.add_argument("--model", required=True)
+    run.add_argument("--provider", choices=("codex", "openai"), default="codex")
     run.add_argument("--task", action="append", choices=TASKS, help="may repeat, defaults to all")
     run.add_argument("--attempts", type=int, choices=(1, 2), default=1)
     run.add_argument("directory", type=Path)
@@ -37,6 +40,8 @@ def main():
     rerun = subcommands.add_parser("rescore", help="score stored model patches without a model call")
     rerun.add_argument("directory", type=Path)
     sandbox_options(rerun)
+    report = subcommands.add_parser("report", help="render a Markdown summary from report.json")
+    report.add_argument("directory", type=Path)
     args = parser.parse_args()
     try:
         if args.command == "list":
@@ -52,13 +57,17 @@ def main():
         elif args.command == "collect":
             sandbox = DockerSandbox(args.image, args.batch_timeout) if args.attempts == 2 else None
             tasks = list(dict.fromkeys(args.task or TASKS))
-            manifest = collect(CodexModel(args.model), args.directory, tasks, args.attempts, sandbox)
+            model = OpenAIModel(args.model, MODEL_TIMEOUT) if args.provider == "openai" else CodexModel(args.model)
+            manifest = collect(model, args.directory, tasks, args.attempts, sandbox)
             print(json.dumps(manifest, indent=2))
             if not any(
                 json.loads(path.read_text(encoding="utf-8"))["status"] == "ok"
                 for path in args.directory.glob("*/attempt-*/request.json")
             ):
                 parser.exit(1, f"No model responses collected. See request metadata in {args.directory}.\n")
+        elif args.command == "report":
+            report_data = json.loads((args.directory / "report.json").read_text(encoding="utf-8"))
+            print(markdown(report_data), end="")
         else:
             sandbox = DockerSandbox(args.image, args.batch_timeout)
             report = rescore(args.directory, sandbox)

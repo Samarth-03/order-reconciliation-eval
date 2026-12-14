@@ -1,0 +1,56 @@
+name: Model patch experiment
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: OpenAI API model ID or snapshot
+        default: gpt-5.4-mini-2026-03-17
+        type: string
+        required: true
+      paired_study:
+        description: Run both arms on all six tasks instead of the one-task pilot
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify the grader's Docker execution
+        run: |
+          docker pull python:3.12-slim
+          LEDGER_TEST_DOCKER=1 python -m unittest -v test_patch_runner.DockerTests
+      - name: Collect patches
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          LEDGER_MODEL_ID: ${{ inputs.model }}
+          LEDGER_PAIRED_STUDY: ${{ inputs.paired_study }}
+        run: |
+          if [[ "$LEDGER_PAIRED_STUDY" == "true" ]]; then
+            python -m patch_benchmark collect --provider openai --model "$LEDGER_MODEL_ID" --attempts 2 runs/experiment
+          else
+            python -m patch_benchmark collect --provider openai --model "$LEDGER_MODEL_ID" --task global-refunds-fees runs/experiment
+          fi
+      - name: Rescore and summarize
+        run: |
+          python -m patch_benchmark rescore runs/experiment > /dev/null
+          python -m patch_benchmark report runs/experiment > runs/experiment/summary.md
+          cat runs/experiment/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Save the run artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: payment-ledger-experiment-${{ github.run_id }}-${{ github.run_attempt }}
+          path: runs/experiment/
+          if-no-files-found: ignore
