@@ -54,6 +54,18 @@ def grade_case(run, case):
         base["status"] == replay["status"] == "ok" and not base_issues and not replay_issues
         and not base.get("mutated_inputs", False) and not replay.get("mutated_inputs", False)
     )
+    probes = {}
+    for name, inputs in case.probes().items():
+        output = run(deepcopy(inputs))
+        issues = strict_issues(output["report"], case.expected) if output["status"] == "ok" else []
+        probes[name] = {
+            "status": output["status"], "issues": issues,
+            "input_mutation": output.get("mutated_inputs", False),
+        }
+    strict_pass = strict_pass and all(
+        probe["status"] == "ok" and not probe["issues"] and not probe["input_mutation"]
+        for probe in probes.values()
+    )
     return {
         "case_id": case.id,
         "aggregate_pass": aggregate_pass,
@@ -65,12 +77,17 @@ def grade_case(run, case):
         "base_total": total(base["report"]) if base["status"] == "ok" else None,
         "strict_issues": base_issues,
         "replay_issues": replay_issues,
-        "input_mutation": base.get("mutated_inputs", False) or replay.get("mutated_inputs", False),
+        "input_mutation": (
+            base.get("mutated_inputs", False) or replay.get("mutated_inputs", False)
+            or any(probe["input_mutation"] for probe in probes.values())
+        ),
+        **({"probes": probes} if probes else {}),
     }
 
 
 def summarize(results):
     counts = Counter(result[key] for result in results for key in ("base_status", "replay_status"))
+    counts.update(probe["status"] for result in results for probe in result.get("probes", {}).values())
     return {
         "cases": len(results),
         **{key: sum(result[key] for result in results) for key in (

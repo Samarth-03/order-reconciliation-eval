@@ -41,9 +41,10 @@ Every public or held-out test is a **fixture** (inputs plus the expected result)
 | --- | ---: | ---: | ---: | ---: |
 | Core | 6 | 6 | 12 | 24 |
 | V1, including core | 24 | 42 | 60 | 168 |
-| Full, including V1 | 100 | 194 | 260 | 1,080 |
+| V2, the first 100-task suite | 100 | 194 | 260 | 1,080 |
+| Full, advanced | 100 | 200 | 340 | 1,800 |
 
-The first 24 tasks have four repair families. One fixes the whole reconciliation function. The others focus on choosing the right retry, applying refunds and fees, or keeping zero-balance orders in the report. The full suite adds **72 tasks with one focused bug** and **four tasks with two bugs working together**. The original tasks and cases keep their IDs and data.
+The first 24 tasks have four repair families. One fixes the whole reconciliation function. The others focus on choosing the right retry, applying refunds and fees, or keeping zero-balance orders in the report. The full suite adds **72 tasks with one focused bug** and **four tasks with two bugs working together**. That first 100-task suite is still available as V2. The advanced suite has 100 new task bundles. Each requires a repair across three different stages. A qualification loop (code that runs and ranks candidate tasks) considered 810 combinations and kept 100 after checking each fault separately and then checking the whole broken starter.
 
 | What can go wrong | What the new tests do |
 | --- | --- |
@@ -54,7 +55,7 @@ The first 24 tasks have four repair families. One fixes the whole reconciliation
 | A repair turns large integer cents into approximate numbers. | Check balances beyond the range where a floating-point number (an approximate numeric representation) can keep every integer exact. |
 | The report gets exact or zero balances wrong, includes extra fields, or sorts the input list itself. | Check the status boundaries, exact output shape, and whether the original inputs changed. |
 
-The full evaluation includes **712 familiar cases and 368 shifted cases**. A shifted case uses a rule combination left out of development. Each added task has eight general checks and four focused checks. For example, a precision task gets general tests for retries and empty input plus focused tests that exercise large amounts. Validation also checks each deliberately introduced bug on its own and requires two or more focused examples that expose it. Each fixture has a **seed** (a number that lets us generate that case again).
+The advanced evaluation includes **1,224 familiar cases and 576 shifted cases**. A shifted case uses a rule combination left out of development. Each advanced task has nine general cases and nine focused cases, with three cases aimed at each of its three faults. For example, a precision task gets general tests for retries and empty input plus focused tests that exercise large amounts. Validation also checks each deliberately introduced bug on its own and requires three distinct held-out examples that expose it. Each fixture has a **seed** (a number that lets us generate that case again).
 
 ## 4. How the pieces fit together
 
@@ -114,9 +115,9 @@ The full study is 100 tasks with two model calls each, or **200 calls**, plus a 
 ## 6. What we know so far
 
 - In the original offline audit, the grand-total grader accepted **3 of 5** deliberately faulty implementations. The strict grader caught all five.
-- In the full suite's offline fault audit, the grand-total grader accepted **643 of 1,080** case outputs from the broken starters. The strict grader rejected **342** of those accepted outputs. The weak grader gave full task credit to 36 broken starters, while the strict grader rejected every broken starter on at least one case.
-- Both reference programs matched the expected answers on **all 1,534 fixtures** in the full suite. Known repairs also passed all 12 evaluation cases for each of the 76 added tasks.
-- **31 local tests passed** and all five saved offline outputs reproduced. The ten-shard dry run verified 200 attempt records using authored patches and combined both reports. Four Docker integration tests and the real-model study still need verification.
+- In the advanced offline fault audit, the grand-total grader accepted **588 of 1,800** outputs from the broken starters. The strict grader rejected **426** of those accepted outputs.
+- The independent grader audit checked **2,340 fixtures** on four delivery variants and compared **3,600 grader decisions** with a separately calculated verdict. It also checked 38 known outcomes and four worker process behaviors.
+- Every advanced task has three distinct faults, and each of the 300 faults has three targeted held-out witnesses. A known repair passed all 1,800 evaluation cases.
 - The code and release preview are saved locally. Publishing to GitHub awaits review and approval.
 
 If you want to see the first idea in action, run this from the project folder. It uses the hand-written implementations and runs without Docker or a model account.
@@ -133,7 +134,7 @@ Look for `wrong_order`. The grand-total grader accepted **24/24** cases. The str
 2. **Build the correct answer.** The generator records the real payments in a fictional ledger first. It calculates expected balances from that ledger, then adds duplicate, conflicting, or reordered deliveries. The correct answer comes from the clean ledger. The raw deliveries become the puzzle.
 3. **Make a task bundle.** The bundle (the files sent to the model) contains the contract, broken starter, and the public example file. The model prompt (the text the model sees) tells it to edit only `starter.py` and return a diff. Development and evaluation cases stay outside that prompt.
 4. **Collect a patch.** The runner sends a model request and saves the response verbatim. It extracts a diff, checks that it edits only the starter file, applies it in a temporary directory, and checks that the resulting Python code compiles (can be read as valid Python syntax). An invalid patch has its own recorded status.
-5. **Execute twice.** A worker (small program that runs the candidate function) gets the patched source and one batch. It runs once on the original deliveries and once on the reversed deliveries followed by a full repeat. Each batch runs in its own container. The worker also checks for input mutation (whether the candidate changed its input data).
+5. **Execute twice.** A worker (small program that runs the candidate function) gets the patched source and one batch. On an advanced task, it runs four times. It sees the original deliveries, just the same deliveries in reverse, a full replay, and a replay with copies interleaved. Each batch runs in its own container. The worker also checks for input mutation (whether the candidate changed its input data).
 6. **Grade outside the container.** The graders compare the results with the oracle. The container gets the input batch. The grader keeps the expected answer on the host side, where the benchmark runner is running.
 7. **Save and compare.** The report gives each case a grand-total verdict and strict verdict. A task clears a grader only when its patch clears every evaluation case for that task. The study reports counts by task, repair family, and familiar or shifted group.
 
@@ -144,7 +145,9 @@ Look for `wrong_order`. The grand-total grader accepted **24/24** cases. The str
 | [`repair_eval/`](repair_eval/) | Original duplicate-payment audit and the separate 27-plan reward study. |
 | [`benchmark.py`](benchmark.py) and [`cases.json`](cases.json) | Earlier exercise that scores JSON answers to five CSV payment cases. Its three example answers were hand-written. |
 | [`patch_benchmark/fixtures.py`](patch_benchmark/fixtures.py), [`scenarios.py`](patch_benchmark/scenarios.py), and [`challenge_cases.py`](patch_benchmark/challenge_cases.py) | Task IDs, contracts, case splits, seeded orders, and expected answers. |
-| [`patch_benchmark/challenges.py`](patch_benchmark/challenges.py) and [`challenge_starters.py`](patch_benchmark/challenge_starters.py) | Which bugs a task contains, which focused cases should catch them, and how the broken code is made. |
+| [`patch_benchmark/calibration.py`](patch_benchmark/calibration.py) and [`advanced_tasks.json`](patch_benchmark/advanced_tasks.json) | The selection loop and the 100 tasks it qualified. |
+| [`patch_benchmark/advanced_cases.py`](patch_benchmark/advanced_cases.py) and [`challenge_starters.py`](patch_benchmark/challenge_starters.py) | Stress scenarios, canonical records (the original true events), and deliberately broken code. |
+| [`patch_benchmark/verifier_audit.py`](patch_benchmark/verifier_audit.py) | Independent checks of input shape, true deliveries, accounting, statuses, alternate batches, and both grader verdicts. |
 | [`patch_benchmark/starters.py`](patch_benchmark/starters.py) and [`bundles.py`](patch_benchmark/bundles.py) | The broken starter code and the files visible to the model. |
 | [`patch_benchmark/audit.py`](patch_benchmark/audit.py), [`validation.py`](patch_benchmark/validation.py), and [`grading.py`](patch_benchmark/grading.py) | Trusted reconcilers, deliberately faulty examples, fixture checks, and the two graders. |
 | [`patch_benchmark/experiment.py`](patch_benchmark/experiment.py) and [`openai_model.py`](patch_benchmark/openai_model.py) | Model requests, prompt construction, collection, revision, and rescoring. |
@@ -165,7 +168,8 @@ With 100 tasks, collection can be split into ten **shards** (disjoint groups of 
 
 | Problem | What we did or what remains |
 | --- | --- |
-| A large benchmark could repeat the same test with different numbers. | We kept the first 24 tasks frozen. The added tasks target specific faulty assumptions, and each new fault must fail focused tests on its own. |
+| A large benchmark could repeat the same test with different numbers. | We preserved the earlier suites. The advanced suite uses a qualification loop that keeps 100 runnable tasks with three separately checked fault stages each. |
+| A large-integer test could hide two rounding errors that canceled out. | The held-out witness check caught the problem. We rebuilt the installment case so the deliberately incorrect floating-point conversions lose cents in the same direction, then reran qualification and validation. |
 | A full model study grew to 200 calls. | We split collection into independently resumable shards and added a merger so a single long job is no longer required. |
 | A correct total hid incorrect orders. | Authored faulty submissions made the problem concrete. The strict grader now checks the per-order result and replay. |
 | A plain diff could end with a blank context line (an unchanged line Git needs to locate the edit). | Stripping whitespace could remove that line and reject a valid patch. We preserved the diff and added a regression test (a test that catches the bug if it comes back). |
@@ -186,3 +190,14 @@ The test responses used to verify collection are authored fixtures. The offline 
 - **The 27-plan study measures a policy learning which strategy to choose.** The live study measures a hosted coding model writing its own patch. Each result belongs to its experiment.
 
 Start with the two-order example, then run the authored audit. Once the difference between the two graders is clear, read the [experiment guide](PATCH_EXPERIMENT.md) for the practical commands and the [reward study](REWARD_STUDY.md) for the training details.
+
+
+## 11. Reproduce the harder tasks and check the judge
+
+```sh
+python3 -m patch_benchmark calibrate
+python3 -m patch_benchmark validate --suite full
+python3 -m patch_benchmark verify-grader
+```
+
+Calibration builds and ranks candidate task combinations on separate fixtures. Validation checks that each chosen task has a known correct repair and that each deliberately broken stage is caught. The verifier audit starts with the original ledger records, independently recovers them from the noisy deliveries, recalculates the amounts and report, checks four delivery schedules, and compares its own verdict to the production grader. These operations run locally on authored fixtures. The Docker integration and live coding-model study are separate checks. [Saved verifier audit](results/verifier-audit.json)

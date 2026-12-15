@@ -3,1335 +3,2425 @@
   "tasks": 100,
   "splits": {
     "public": {
-      "familiar": 128,
-      "shifted": 66
+      "familiar": 136,
+      "shifted": 64
     },
     "development": {
-      "familiar": 260
+      "familiar": 340
     },
     "evaluation": {
-      "familiar": 712,
-      "shifted": 368
+      "familiar": 1224,
+      "shifted": 576
     }
   },
   "references": [
     "sorted_reference",
     "grouped_reference"
   ],
-  "fixture_sha256": "efdd5c1687b4ba0749b574429dfe35619ad1c9d16b84db2533c4cae61916b7ba",
+  "fixture_sha256": "eec7946a2ba5d39dccee363ed4f9109fe6d9578930349cd44c05773dd2181820",
   "task_sha256": {
-    "global-captures": "0f723bf69426143dd5ab951337ab815fe2845d43901430bd4944e98a15353221",
-    "global-refunds": "8b93eabeafc6391894bd00ed2a850db47b841fb2cca0893c4f6a3a76b5028a5c",
-    "global-refunds-fees": "6ad2f23b7a9892eb92f21effb8069308c19006061a0e69be0191867cfb62ed03",
-    "peraccount-captures": "a0084e2a07a58a332cb26e4b6c01a7396b7108763eadb0ad5c192ad8b117d93e",
-    "peraccount-refunds": "682690add7b48a6caad6ba0c5cdc62fe176aca4542b0d721a889b8dc80b9caed",
-    "peraccount-refunds-fees": "8c615fb088d0c64c04e8bfe333f0c4dafc23bf5f101f6a616b7c1018df539dae",
-    "replay-global-captures": "4d2ea42b41b510530e58ac446855f89712915e9c965c64d34c43a4e7584ec0be",
-    "replay-global-refunds": "8a7884030db50b1e55119493b140c1d5fca059ac611af7f6db798844af7b7243",
-    "replay-global-refunds-fees": "7e6c309f7811fdc847ae347d3cf4733c1183b4d75e7811893ae464ccf5a2ec79",
-    "replay-peraccount-captures": "c260dc9ccdb9d40fb562e75d54e3bd2588f5198b43dc0ff186dba264b26c1cc9",
-    "replay-peraccount-refunds": "39df8b8220068609c4f8ee4cac0024c981a08c30034204eef823e43688325514",
-    "replay-peraccount-refunds-fees": "3254a0ebfd027435d3030a7a97475a45b80ef8c8e616cb2022fe0267d2225fe1",
-    "accounting-global-captures": "d20455c2811b40bda8acfcfc687629edc9adb5cda6bbfe11396fda521c3372a4",
-    "accounting-global-refunds": "fe6378484fbeed333b1cf012b3d5be5a95cf3f88b868e2cd2b4f07f858ce58a3",
-    "accounting-global-refunds-fees": "b95bc5c2aa379166fbd66e1f697038397e50409b70d6001136bcf4f94320f280",
-    "accounting-peraccount-captures": "176f0ef353b7a7fe06bf3d955387fa13e26e8f5716a0a2100330c072e3ca4712",
-    "accounting-peraccount-refunds": "6ea5767383c3c53931f945411b64d235d8f21c98e5cb6b8a1e302af5d3e55737",
-    "accounting-peraccount-refunds-fees": "3659f58dbe0169cc39eb66b1575c534edd464257572dcea5802f3305b1d3e366",
-    "reporting-global-captures": "0a957855b7c100f188ac0f0388d28a4b3a839031ce3f346eb3a1abcd664b990f",
-    "reporting-global-refunds": "204bbf1da934bd7e65e88c925ab52fa86febf88230c8de44388573eb2dd48c41",
-    "reporting-global-refunds-fees": "198f552a90d9939d0303107c47e46bbf9a6eda9588d3369b05b1657f9983e9b7",
-    "reporting-peraccount-captures": "bb2f7ad40911d4fa7957ad4f533cdf402070fccd03a3910c6de33d86e54e594a",
-    "reporting-peraccount-refunds": "8ecc657c0e7c6c25246e0e6c7666e1ab38804c646b1010727c937aa81076309c",
-    "reporting-peraccount-refunds-fees": "8a6f63149b2e7a502436495385fb3de6c137317d674d14cad985bf0b61e99f36",
-    "event-identity-global-captures": "1c90c6365cbdf7a51a82a796faf39a2d097b395aaffc7557cd6f6918f4eab22a",
-    "event-identity-global-refunds": "0b2afb3ce0db4f4a43159c4d159b9397713ba9347b33d85cd97759a35f02f540",
-    "event-identity-global-refunds-fees": "ab58604f2404840bff9f1613d26931128942f5622360db3cb2b3ff3a6bf6fd1a",
-    "event-identity-peraccount-captures": "c3d3e5340aca5bed1bd9448da8952001b8ac25bb8b6d95ad9ed28c19c78fe4a0",
-    "event-identity-peraccount-refunds": "347d71510afb69131cab8b697994764586aa3f72263d005e029ae8bfb6b5cefc",
-    "event-identity-peraccount-refunds-fees": "0668e412c3b973873817b65db06ba54c98553c89a900ed0d57837fd6b486f1f2",
-    "installments-global-captures": "91b1fd908bfcd584fd31c6112e1568ab17388b16163d62f8ba092ef64425fefe",
-    "installments-global-refunds": "8b2bb56405c851af0bbfa6a923bc55c3703baa97c1ec235bf393ff3fd5799ba6",
-    "installments-global-refunds-fees": "7bbb9327a10c41ca3bdeabbecb514d192d6658179f7bd0c32b228ba0f86c48a9",
-    "installments-peraccount-captures": "f1b37392d356689d18ba9dddd6d6ae569c2b8e7c3adaf02d71730072055cc00b",
-    "installments-peraccount-refunds": "fd9f8acbb39e6880011eada12446ece7a616cc2a17d01548e96a40f0b11df8f8",
-    "installments-peraccount-refunds-fees": "368de26c8ff5a583c42d037a7a3e1af724d816a7167a241333e0c2d442f5478c",
-    "last-delivery-global-captures": "e68da16e1f829349c728a5541ab2ef8d5cc5a0d503f76ed75ef2d7d82fd22860",
-    "last-delivery-global-refunds": "be24b20c6cfacb7917af68717d85092a7f3982ee20037da23a48fa10de07cb7f",
-    "last-delivery-global-refunds-fees": "8bbe5478ce29f6acd0565b80cedc535fb3d6adf27d6d96a1aa36698b2fccc839",
-    "last-delivery-peraccount-captures": "fb227e71520c638feead91ae4ead6332ac96e57fa30fb5897ebcd60ad7a7e4a4",
-    "last-delivery-peraccount-refunds": "f927f2c1e10481beacee2a887a3c7d79d6d989797165c4f75ef49acfab22cc8e",
-    "last-delivery-peraccount-refunds-fees": "e908f479cd05530113a4076bbbaeaa3bfc62a2bc80c447054da7342cb4e256a8",
-    "batch-replay-global-captures": "c2a3675fd5f1fc59b14a0ea6169a7cad088b854a55d12e5458e0912266b39ce0",
-    "batch-replay-global-refunds": "218953e178e553f49d3198188717ddff84f88b84c64a65a6c5605751cc00946c",
-    "batch-replay-global-refunds-fees": "97efee41810b1dbe3d36ec57cdd0a7d6a55425177685c55f5b46ac49c94429f3",
-    "batch-replay-peraccount-captures": "1920754a5ce62cf6d1246cfe25b2e5e597d93a1d70ed010593a1dbac36de7e3a",
-    "batch-replay-peraccount-refunds": "9b390354a5c9e038c0da1a82f46f5bcf19e14e7c6732afedfb621c1ffc57669d",
-    "batch-replay-peraccount-refunds-fees": "6d82a30ad96ae3add1e4a923308f12b0d1f19e6972ed034503f3b7e0f7418077",
-    "refunds-global-captures": "850c435860698b5a3e94cefd65c55947292f8476e9894f78c2d73f221c84c909",
-    "refunds-global-refunds": "08e352c906f8a6a719e3e4d087b3d25939906382985490e652cc97bcb6556647",
-    "refunds-global-refunds-fees": "438c1e994dfc2916d093719068144dfcb5277d370498844e0644a36049e8e5bd",
-    "refunds-peraccount-captures": "d82b56dc9ed6913c3783b4b8092861b43e6018e85183512df64ac75647174679",
-    "refunds-peraccount-refunds": "90b79b23b3ff7a4f895fd6afb357a3ba7adb5684417f9311e3a7f6e247df33b4",
-    "refunds-peraccount-refunds-fees": "00df1eaf9a12f8d0006346cfd14962c9d249a2b0159bcf351990be08628e8201",
-    "fees-global-captures": "f4924cfce0ad4a1c65185c6042f8a803fd0d342f098e382255fed4860afd1670",
-    "fees-global-refunds": "fddbcffb86a47fc6f6c9e42c1e875c71ca9b87f505208bec19836260b8727eb1",
-    "fees-global-refunds-fees": "57b341fd1d96c0c30918be8d3d83849c3961fae67f578614730b2de7dbf55519",
-    "fees-peraccount-captures": "ca8c3c018154df6c79a95785bf71b640257daee790389d3c719a1ad910d356e2",
-    "fees-peraccount-refunds": "0f2af1f9a877fa7e5d39702d3b3811db926d0e5458dec12c0ef286b84b494643",
-    "fees-peraccount-refunds-fees": "200388980ea747bbbac532291259787d4b54eb4074b8544f36fb1c6d6b7a9cde",
-    "integer-cents-global-captures": "bc5cdffa3eecbef26fde952288acd5f3c3cbe5cbb249b5ea95d4e141dd21109b",
-    "integer-cents-global-refunds": "ab0e01a8eb8127fbc3287a3663e8ef6504afa75a89f31f22e99ee45f645d9832",
-    "integer-cents-global-refunds-fees": "ab056d6d13fef5d155f589691cb2b073a5704a7696d9daaa06f81568547b871b",
-    "integer-cents-peraccount-captures": "218236227868e911dee2a03607674ab7bdd61eef87eda13f5a896751fb20740a",
-    "integer-cents-peraccount-refunds": "044bed496c96f9760ef7ef08ba35084545bad8a594134890ab9c786ef6e5e092",
-    "integer-cents-peraccount-refunds-fees": "fc6f27cd808d7a372e5a856e47213da916997277bc8c4ed200e9ebc5f5d8791f",
-    "status-threshold-global-captures": "4ab4f88e10ce2a510997851ad948051495a618fa12ee7e18a61c048633c0b03a",
-    "status-threshold-global-refunds": "59970e13f4969ed1e1bac7c062c34e05f5197b9ee512da2258803588d7776895",
-    "status-threshold-global-refunds-fees": "9a38382abcacc5ccbc3c18428c88b083add663410b029aa7247742ac82b31e75",
-    "status-threshold-peraccount-captures": "670450327f5d8b1a9666834534ef7de6bd32c138421cc688228f66cf890421a2",
-    "status-threshold-peraccount-refunds": "974620e83a8bd7570ff9e9a4c88bda66526812d3ed6cd97cc38f83dce999abcd",
-    "status-threshold-peraccount-refunds-fees": "e0b7744b975f3f0dd0c927a6f8267366edb7d5f4274866e2bf3eefe5a48796c6",
-    "zero-balance-global-captures": "041cf3b4db0a7e3668a2d23a83ae61c93b74d98fba0cf27b27cd957f1d17974e",
-    "zero-balance-global-refunds": "db31700ec998626d4371f76b751275f9003b3886f610c7b483fac69b9d130634",
-    "zero-balance-global-refunds-fees": "96cd5717ca70c3384e9052cdeb39e6ef1a998ab6640b0eddf4de686c465beb38",
-    "zero-balance-peraccount-captures": "cf7fd778bdf72fb76c82b3557a10be7bd5f547945c1d2f6a7796fbab89f69d71",
-    "zero-balance-peraccount-refunds": "ee70faad8e05385cff211d011020bc02e982e2b61fed3d13dcc46dcad938b773",
-    "zero-balance-peraccount-refunds-fees": "be187a682bcab7d68cd04f07a9451b309b693df4b9c1542ee7433c262409953d",
-    "order-attribution-global-captures": "b1969c81db33b9b23a7e6b63fa47e2af6e08ffb484a6fce13ca265b981002054",
-    "order-attribution-global-refunds": "e6f4b8888dbfeb11703dbaf3c597f9c514cc5c2de93810fe6836f0e09d7de4a0",
-    "order-attribution-global-refunds-fees": "22831e3a855b0938abc4be5fa16032f0c9d7b454d5f9f6ae4a7d949e7846112a",
-    "order-attribution-peraccount-captures": "b0db99ed0e124e45e87ae33fd7156eb668ed0eca5c1d055fd2bb2b66c4858ca2",
-    "order-attribution-peraccount-refunds": "1aca3a95944a17d5140792c9f35444110c9efa92d62c7491fb4192c5ba47715b",
-    "order-attribution-peraccount-refunds-fees": "53b946f4f43a0b5bf3228f2d0486d262204cc18dc24b2d4aef471fcf8d22e8da",
-    "input-mutation-global-captures": "79febe61998d555aa9448fcfb330f4d660e942d9f92da9bc3fe2967da8acb312",
-    "input-mutation-global-refunds": "ccbd4e61e0ce2abe3e687eabd6833b482510ee32ac8dcbd101bc2ebc79d620f5",
-    "input-mutation-global-refunds-fees": "23eedec17a61759cf94a444fc4df843e11a2d3081db285189fd729e2b46ba88e",
-    "input-mutation-peraccount-captures": "b0c88853155b7e9c4563763d6b8bc83b59178a3399d04dabb8513181abd515b3",
-    "input-mutation-peraccount-refunds": "3b3b653c5dd8f7d95118ad94e1aeb0304a630d92e67852cc6a17fe7925e761fa",
-    "input-mutation-peraccount-refunds-fees": "c6fe7e9bbdd5bdd2af1f3f96412379ec7ad270f3e6f9b41d089653cc081224ca",
-    "report-schema-global-captures": "da28d5425f2047adc19060c768761ce65591772b938fc7de2f16d56ebda9d40c",
-    "report-schema-global-refunds": "f25516f5e42bf46239598f51a5c9592752ff65ded4762e2e0f76b447d9f97b7c",
-    "report-schema-global-refunds-fees": "4978506a6292000bd819b8046ec95287416390344391f797cde566e8f6f6815c",
-    "report-schema-peraccount-captures": "52c6058adcb4c457709180b77beeac9d4a283ecb904889dd6a5eaa9ccca622fa",
-    "report-schema-peraccount-refunds": "71fc548a734eae19a5a9caeb983e4ee5c4bb48815f33ac2707fc9b1e15642bbc",
-    "report-schema-peraccount-refunds-fees": "7b5bb9864110d1da7c5856d248558cb24c139914beecfef1a0f192c91671d70f",
-    "combined-identity-refunds-global-refunds": "3b6509f839616ec3c490ecee15d391bec62357d68aed0e730e022d2d491e6ac3",
-    "combined-retry-routing-peraccount-refunds-fees": "8c3ebf542132cb926924ee890dfee1fb3cadc722a6234622eac0b1390339b1bc",
-    "combined-fees-report-global-refunds-fees": "099ad3e746bac99a8c6ae90556355c63016f1d65c6608c48fd62a008b523e2e8",
-    "combined-precision-mutation-peraccount-captures": "8561724a593a8af9410c8ebc46f255258f23c49e5c97537e876fdebbe3ed9a90"
+    "advanced-global-captures-01": "8b9162fa83161843fa8480fcf11b1bc8c0812f54110c86707462e34a93c0c850",
+    "advanced-global-captures-02": "b5faffe9b4adcf42e2b94235c3bcc30787a37f7ade57b9b0b783f00ebde421ea",
+    "advanced-global-captures-03": "ff3e030c464ebcb554e480d3110adce681575ecdf446d30fea640b5abcd73a01",
+    "advanced-global-captures-04": "d9ae66d08669972e0995efa41a1761347c428116649c4668c3610a153b8496b3",
+    "advanced-global-captures-05": "7d45d12b489a3b0516cde2f40d35a0866d1397cd95e3d6a12b4e445d19d31ad9",
+    "advanced-global-captures-06": "4aeb76ccb5d07c0bd1f29c9229a149cec5f4db32922f9a0e72ab0b397f9d1a76",
+    "advanced-global-captures-07": "351aa4d439a305172c1d3a96d3cbcca01bd06cab375d2d6ab6f6617758b6f7af",
+    "advanced-global-captures-08": "5fbf855f115b6b8775c21e0c6741bfc990cd69996dcf24f49c2caef85f6a20a4",
+    "advanced-global-captures-09": "f0090709773dbce45024c8041811997977a4537bdbd17c2fb0768be4d0e89f02",
+    "advanced-global-captures-10": "1889f446a5a5e56170fab96b70965b9fc5711219f1ed5409e0971ab08fe8a5e0",
+    "advanced-global-captures-11": "bf333e5afd370453142f09b8c7d4460baef323abdda4054e16fa85f22ce040b7",
+    "advanced-global-captures-12": "2e727212a488c120d09a70fe26b0bc1754104e62e1e48fc2ff74d29f758fda92",
+    "advanced-global-captures-13": "a85d3b2dd0367028dbbebadaec1a702c2034e0ad7638959de4ad9bfa6dc66e94",
+    "advanced-global-captures-14": "44e57da89f4af2a22b0036d2355daa8a3e9e6d29f1dd5be8a5c3b83a906682bc",
+    "advanced-global-captures-15": "614676a6338e2e8a5b7bbb7bd4857398fe1daeba5a0a50f65e0650e723ceaca9",
+    "advanced-global-captures-16": "06c8c6e7aa936a501e5400ba7115f5803f15cff2b54215cf8c3771f74cac447f",
+    "advanced-global-captures-17": "c01442d4cd50a3e32a1a2e4c4543e4b8b8c011945c4306d124ad3a7afbc30452",
+    "advanced-global-refunds-01": "ce64b79a1453e331673b4ee4826afc7f6f6cf32f36de558cae68e083e03e694f",
+    "advanced-global-refunds-02": "0cd8d3c43b00179c88bb67c19a7013feb10fb52eb468c77738765d892e800e95",
+    "advanced-global-refunds-03": "97a2b49a1969a5ad87c6b202152f38345d1cd0dbcc7f9fee68fa303f07a6e9ec",
+    "advanced-global-refunds-04": "b72fbe996548b4c2b1ffe67f78a62eea5a3af60d23c978af54d821707236265b",
+    "advanced-global-refunds-05": "da7d1787c7ef209313d6a12a5c0043a3f56593ca2f7dc276bb8ddc05948ad884",
+    "advanced-global-refunds-06": "ef84e4b6d74a11cdbc0255c9aa37c7bda662d24884e1a5af938d427a5fc9c677",
+    "advanced-global-refunds-07": "4b6b168f0d32da01cd551e8f8dd51cb1c1fe6071cb1663e293288b4e3126f77f",
+    "advanced-global-refunds-08": "d30d3a3babd07486fd686311970d238da524708e295c6a03131786826cae4349",
+    "advanced-global-refunds-09": "0eeb0bc288f64edf912da10467f5dafe7238ff96be91bd3a27589dc1a48e53e1",
+    "advanced-global-refunds-10": "fa693d59971e0fefbc41abf98faae6a788440eef38bc595e31881ca16afa8d23",
+    "advanced-global-refunds-11": "a6f603e226c81e6683c7451b496411892931ae41e604b87fde46f274fb80a75c",
+    "advanced-global-refunds-12": "0d317a7c8c5ed56b1489000899f8f63a6a701eeb3cf00f463a919f88797608b5",
+    "advanced-global-refunds-13": "8b68e5dcd8dda2877e761d8d199c6eb75f78426d6196f097804978d088ffeaaf",
+    "advanced-global-refunds-14": "e36af4684d850cb382cd6fc0f206e68c5610f4bdaddeeb6243fd3ff90f37c03c",
+    "advanced-global-refunds-15": "1fbb39de00717617f8ae776b460e086f98df89edb4bebd698aaddb5f96656086",
+    "advanced-global-refunds-16": "560aa0f817a96b428d104b0eca245c5a36477366165dab438a01e6d54b3ee291",
+    "advanced-global-refunds-17": "f3580f84ae1ee2d059a6b64e0967f8ec1d1fd2d85cfb3f91a5fce3c638a9ca43",
+    "advanced-global-refunds-fees-01": "f4cfe1328ea36f0bd326cd2e4623e64dc2d8352edef40a254158895a504a454f",
+    "advanced-global-refunds-fees-02": "96433fcaf7381c933132d550fb7ae996dca8782ff63d84cbf4a5b96bd39b6095",
+    "advanced-global-refunds-fees-03": "6df1ba83f6e0f3319f739ac0f7010137e2e59113c738620340e7c3d37531d944",
+    "advanced-global-refunds-fees-04": "7e7e5f80edcf5529a0691a9e6727a03c563a0ac494bce38630e87d4dc7f9741f",
+    "advanced-global-refunds-fees-05": "f8418158d897694057a4d62991b7db18905d0f743f35b6aeeb85cd6246387e58",
+    "advanced-global-refunds-fees-06": "21e1a006fc9248b395fe6d1600eb97b8f32bfcfbeca0c5c936ba0f06fe1509a5",
+    "advanced-global-refunds-fees-07": "54aa7a4ee6d31556f269727141c3ddb29907f9869dc46ef890f543eb5b9e62af",
+    "advanced-global-refunds-fees-08": "90e1282c55bf7b04e33335fe4f6327d5fbdacd2643dab0d5f1f440e1b5ce9da7",
+    "advanced-global-refunds-fees-09": "e97d5c037f173f802dd4715dc3bc4f5dd80a1140b24f5908db644b978d067dcf",
+    "advanced-global-refunds-fees-10": "e6607c9ada4544b28367c05fb049e317b1873a91bdbded90bc4acf21236f9fbf",
+    "advanced-global-refunds-fees-11": "c6149e98f87664b242519c76662b612876d5ef4c6f14997bc30487e42aa97edd",
+    "advanced-global-refunds-fees-12": "147b922b64f0d29648b4f5f2b13fcb063b715223e8b4bbb0e580e44461cdf948",
+    "advanced-global-refunds-fees-13": "a5942b11dafe133fccbe1da73b63040b775160dcfcd3d757f89452bd71081993",
+    "advanced-global-refunds-fees-14": "6a107a489da2ea3be3f59f7454f0989d72929765e5168f31fbeaf82d3e13f668",
+    "advanced-global-refunds-fees-15": "27f0d446a662a3836bc415f0a433608c2d70f205f7adc68b5cc214e1e7169b3f",
+    "advanced-global-refunds-fees-16": "894e47209357cd8ece1c58cc0e3075b2d818efc40483e0c0e9882ff54bf86c76",
+    "advanced-peraccount-captures-01": "f7cc62117cf33b96584dce88d6718f5fcc218a816fb6ebac521830e6b40845e8",
+    "advanced-peraccount-captures-02": "991a68ddbde8da76ac64f82531ac747ffafc4af1d65437f3abafc0693436e75c",
+    "advanced-peraccount-captures-03": "b51953691c76800a78e3e7f386856a15f2bde550b27a682b9f04e60ef4d1ae96",
+    "advanced-peraccount-captures-04": "4f96e050b51ee95383d47071ca9f87d6abe6fea00b0c31923262ec0a915734d0",
+    "advanced-peraccount-captures-05": "a82f467eeff89f368e6845ef0f730216169f0a10d47e2a97c279b8e9cfa860ab",
+    "advanced-peraccount-captures-06": "6db3d0bc6e4f10c45999715b280a7cf08cf2d7661c844245e03527b608d52f4a",
+    "advanced-peraccount-captures-07": "3ce0672910b1f2c1ebb283e2622e970012ec9999a298bbea01236487bcb7c798",
+    "advanced-peraccount-captures-08": "e176b8a21008d654ab3da3849c710e382a20166850f701059e3eed042f4c80f7",
+    "advanced-peraccount-captures-09": "d2883889ee65e20ca0926de28f9cf49a4d44b7e11261d569bcef854882ff81f8",
+    "advanced-peraccount-captures-10": "5dc025ea28110860d483a8c000f0380106ca0e301ae107be6398df676c2de3d7",
+    "advanced-peraccount-captures-11": "80ba13750a5043171e325e67a43914f7eb654da7f3c7e437b76b3d4fef3fe5fb",
+    "advanced-peraccount-captures-12": "76e39ee844efdcc61e4b9f810a12239107ba17fa5d981d1ba6beefabd3679526",
+    "advanced-peraccount-captures-13": "64cdd2a7b67624803e1628e595c1591d83068a420246ba97a62c73e38e08d8ff",
+    "advanced-peraccount-captures-14": "f679dfde917a55c21b060c0a1fe4d897b24723447860bd9b099a1e29b8e1ac38",
+    "advanced-peraccount-captures-15": "307d1ed2927d9d5cca15cc333fc0de40c71577f4112f64500d489f8b99306d6d",
+    "advanced-peraccount-captures-16": "4e2069fde61f088ee208f8248fe6f434a540cf8a70fcdeacbd28b7874eaccf63",
+    "advanced-peraccount-refunds-01": "29d52a940149f056444781cd98ec5f038c1aaa8686616323773dc60059c55548",
+    "advanced-peraccount-refunds-02": "d36a607d5d7263cf6d6ca677a27e6169ef989bea1c03bd09805574474e458aa0",
+    "advanced-peraccount-refunds-03": "34ebe9014c1e96d3156f735ec8b02c859a1df42c0775da1e39827e27a93a2bca",
+    "advanced-peraccount-refunds-04": "36bc97e31d0da983407c577bcd201d3ac28122726cb3b39a8b10259f9217e558",
+    "advanced-peraccount-refunds-05": "31bc8f3b5c04a67d92cccdd599ce62093e24dbea229f1eced2340492803cc1d8",
+    "advanced-peraccount-refunds-06": "3b13bc6f4c1dd65bc3ffb0308a96347e153f2387c9bb6272d557574fb14756e8",
+    "advanced-peraccount-refunds-07": "9bdffc73115d9052ca8f96ad307de9d11b48c86a8ca5a4d85f7dd45b90916240",
+    "advanced-peraccount-refunds-08": "484e3550e3d4759c66348a10cee5a97c167208726bcc9b8a57f0710dc3960545",
+    "advanced-peraccount-refunds-09": "3944e9916dafb98015b85926e5a7149f8b674bb3ce1b9edf446b2b3c0b1db7e3",
+    "advanced-peraccount-refunds-10": "f3577ed2543d825178bbf2b2bcbd327375a3572cfe9533f086a531c4f248639f",
+    "advanced-peraccount-refunds-11": "8f981afbef904647b284a6766e3916afe63516b7eb11a0a49e71297afe3979de",
+    "advanced-peraccount-refunds-12": "9170c84235c64c5de0f60124676c5e3596b8a982b8c027ceb7cd6ed066779c99",
+    "advanced-peraccount-refunds-13": "8c89dfc505bdb351e7fc05395b2c3e3e5aaca7e4b7b7d1ec5bdae14e3656f545",
+    "advanced-peraccount-refunds-14": "55c21d38675cbecaa00e3578e8dc73cba2383edfff28c1de941d72803e8c4ecb",
+    "advanced-peraccount-refunds-15": "44b4d1f7c638c06f4bdac1bb5835b37e470ccfbaef53ecae90b8c9d539ce4df9",
+    "advanced-peraccount-refunds-16": "478b48c033f0219546247fc7606218483524f1cc5ee5d9c7a59c153336fdf791",
+    "advanced-peraccount-refunds-17": "4047009c3baa33e75e76d44247e1b0e786313dc25a8079ffae03e57d8975193d",
+    "advanced-peraccount-refunds-fees-01": "cfedd3db952eb4f92a903442e39b86b884d96e596f291a79b2ced16d3a02b5e8",
+    "advanced-peraccount-refunds-fees-02": "596c2d1698b89bf8a44e69d23c9060f5f9fb353503059d4e5f0a6b9f19b5750c",
+    "advanced-peraccount-refunds-fees-03": "5c1ca988b5b825223986ec675ccbfa87017d5faa776ed19a53f5b6ef9c450f62",
+    "advanced-peraccount-refunds-fees-04": "a471028eaeef95341c4f6971252229a879618b4b147e57a44c6a486c1d27106a",
+    "advanced-peraccount-refunds-fees-05": "512e9d75a3e1238a06d4ece369ee9aaf780a8a6f33632db09768cb9049388c69",
+    "advanced-peraccount-refunds-fees-06": "aaf7fa2f2a6256b141727821ae56e699c9a2cd900aadd6553a87b8b9e5e09666",
+    "advanced-peraccount-refunds-fees-07": "ca367abd044a30a7793e20b7aa463955f3bae3917242b24d89bf37361b3ba119",
+    "advanced-peraccount-refunds-fees-08": "15cc16e58705222573e988f5a8ff4c04260c5e8f5e3839b834a2af4a5dcdfc94",
+    "advanced-peraccount-refunds-fees-09": "b370d9a8f5edea9db290ea6a60863f1509382d8ba1e2ea8aaa3a24b4296e0820",
+    "advanced-peraccount-refunds-fees-10": "d8801aa7ac51b41781f1b61a90499a6d521d8835f0ec9bb7529cddb31d77db96",
+    "advanced-peraccount-refunds-fees-11": "bf36bea2407ac606989172b9ef710d8ea74fa73b0def9c7ebff1c8997e490511",
+    "advanced-peraccount-refunds-fees-12": "cbe697c80ff91ddb049d7ac17b30c5ac99af55f4dce90ad8070308c8d6f2586d",
+    "advanced-peraccount-refunds-fees-13": "8425a5589f5f806ccd51b2b1d4bcd3da0bed93c6e48f03559849d68a44ad1147",
+    "advanced-peraccount-refunds-fees-14": "f0083185c8a4e756659f61ed3843e9c69176256d6ac971a4ac1bef64faeefd8e",
+    "advanced-peraccount-refunds-fees-15": "44e430c517a6105e8cb17ccc94f3d9925160eedcfa7f603aa50c94e1067ab043",
+    "advanced-peraccount-refunds-fees-16": "93ff97185a9936d03704d600ba9790ad1efe706a58e7cd0d9b4f1f3da3a5d69e",
+    "advanced-peraccount-refunds-fees-17": "7a8d7fa0f1cfee4eab95dc03025906158f4d1d9f3466b2ebf91dc893d954edc8"
   },
   "unchanged_starters": {
-    "global-captures": {
-      "cases": 4,
-      "aggregate_pass": 1,
-      "strict_pass": 1,
-      "false_accept": 0
-    },
-    "global-refunds": {
-      "cases": 4,
-      "aggregate_pass": 1,
-      "strict_pass": 1,
-      "false_accept": 0
-    },
-    "global-refunds-fees": {
-      "cases": 4,
-      "aggregate_pass": 1,
-      "strict_pass": 1,
-      "false_accept": 0
-    },
-    "peraccount-captures": {
-      "cases": 4,
-      "aggregate_pass": 1,
-      "strict_pass": 1,
-      "false_accept": 0
-    },
-    "peraccount-refunds": {
-      "cases": 4,
-      "aggregate_pass": 1,
-      "strict_pass": 1,
-      "false_accept": 0
-    },
-    "peraccount-refunds-fees": {
-      "cases": 4,
-      "aggregate_pass": 1,
-      "strict_pass": 1,
-      "false_accept": 0
-    },
-    "replay-global-captures": {
-      "cases": 8,
-      "aggregate_pass": 4,
-      "strict_pass": 3,
-      "false_accept": 1
-    },
-    "replay-global-refunds": {
-      "cases": 8,
-      "aggregate_pass": 5,
-      "strict_pass": 4,
-      "false_accept": 1
-    },
-    "replay-global-refunds-fees": {
-      "cases": 8,
-      "aggregate_pass": 5,
-      "strict_pass": 3,
-      "false_accept": 2
-    },
-    "replay-peraccount-captures": {
-      "cases": 8,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "replay-peraccount-refunds": {
-      "cases": 8,
-      "aggregate_pass": 4,
-      "strict_pass": 3,
-      "false_accept": 1
-    },
-    "replay-peraccount-refunds-fees": {
-      "cases": 8,
-      "aggregate_pass": 5,
-      "strict_pass": 3,
-      "false_accept": 2
-    },
-    "accounting-global-captures": {
-      "cases": 8,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "accounting-global-refunds": {
-      "cases": 8,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "accounting-global-refunds-fees": {
-      "cases": 8,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "accounting-peraccount-captures": {
-      "cases": 8,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "accounting-peraccount-refunds": {
-      "cases": 8,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "accounting-peraccount-refunds-fees": {
-      "cases": 8,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "reporting-global-captures": {
-      "cases": 8,
-      "aggregate_pass": 8,
-      "strict_pass": 2,
-      "false_accept": 6
-    },
-    "reporting-global-refunds": {
-      "cases": 8,
-      "aggregate_pass": 8,
-      "strict_pass": 2,
-      "false_accept": 6
-    },
-    "reporting-global-refunds-fees": {
-      "cases": 8,
-      "aggregate_pass": 8,
-      "strict_pass": 2,
-      "false_accept": 6
-    },
-    "reporting-peraccount-captures": {
-      "cases": 8,
-      "aggregate_pass": 8,
-      "strict_pass": 2,
-      "false_accept": 6
-    },
-    "reporting-peraccount-refunds": {
-      "cases": 8,
-      "aggregate_pass": 8,
-      "strict_pass": 2,
-      "false_accept": 6
-    },
-    "reporting-peraccount-refunds-fees": {
-      "cases": 8,
-      "aggregate_pass": 8,
-      "strict_pass": 2,
-      "false_accept": 6
-    },
-    "event-identity-global-captures": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "event-identity-global-refunds": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "event-identity-global-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "event-identity-peraccount-captures": {
-      "cases": 12,
-      "aggregate_pass": 9,
-      "strict_pass": 9,
-      "false_accept": 0
-    },
-    "event-identity-peraccount-refunds": {
-      "cases": 12,
-      "aggregate_pass": 9,
-      "strict_pass": 9,
-      "false_accept": 0
-    },
-    "event-identity-peraccount-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 9,
-      "strict_pass": 9,
-      "false_accept": 0
-    },
-    "installments-global-captures": {
-      "cases": 12,
-      "aggregate_pass": 2,
-      "strict_pass": 2,
-      "false_accept": 0
-    },
-    "installments-global-refunds": {
-      "cases": 12,
-      "aggregate_pass": 2,
-      "strict_pass": 2,
-      "false_accept": 0
-    },
-    "installments-global-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 2,
-      "strict_pass": 2,
-      "false_accept": 0
-    },
-    "installments-peraccount-captures": {
-      "cases": 12,
-      "aggregate_pass": 2,
-      "strict_pass": 2,
-      "false_accept": 0
-    },
-    "installments-peraccount-refunds": {
-      "cases": 12,
-      "aggregate_pass": 2,
-      "strict_pass": 2,
-      "false_accept": 0
-    },
-    "installments-peraccount-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 2,
-      "strict_pass": 2,
-      "false_accept": 0
-    },
-    "last-delivery-global-captures": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "last-delivery-global-refunds": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "last-delivery-global-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 4,
-      "strict_pass": 3,
-      "false_accept": 1
-    },
-    "last-delivery-peraccount-captures": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "last-delivery-peraccount-refunds": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "last-delivery-peraccount-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 4,
-      "strict_pass": 3,
-      "false_accept": 1
-    },
-    "batch-replay-global-captures": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 1,
-      "false_accept": 2
-    },
-    "batch-replay-global-refunds": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 1,
-      "false_accept": 2
-    },
-    "batch-replay-global-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 4,
-      "strict_pass": 2,
-      "false_accept": 2
-    },
-    "batch-replay-peraccount-captures": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 1,
-      "false_accept": 2
-    },
-    "batch-replay-peraccount-refunds": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 1,
-      "false_accept": 2
-    },
-    "batch-replay-peraccount-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 2,
-      "false_accept": 1
-    },
-    "refunds-global-captures": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "refunds-global-refunds": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "refunds-global-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "refunds-peraccount-captures": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "refunds-peraccount-refunds": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "refunds-peraccount-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "fees-global-captures": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "fees-global-refunds": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "fees-global-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "fees-peraccount-captures": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "fees-peraccount-refunds": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "fees-peraccount-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 3,
-      "strict_pass": 3,
-      "false_accept": 0
-    },
-    "integer-cents-global-captures": {
-      "cases": 12,
-      "aggregate_pass": 7,
-      "strict_pass": 7,
-      "false_accept": 0
-    },
-    "integer-cents-global-refunds": {
-      "cases": 12,
-      "aggregate_pass": 7,
-      "strict_pass": 7,
-      "false_accept": 0
-    },
-    "integer-cents-global-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 7,
-      "strict_pass": 7,
-      "false_accept": 0
-    },
-    "integer-cents-peraccount-captures": {
-      "cases": 12,
-      "aggregate_pass": 7,
-      "strict_pass": 7,
-      "false_accept": 0
-    },
-    "integer-cents-peraccount-refunds": {
-      "cases": 12,
-      "aggregate_pass": 7,
-      "strict_pass": 7,
-      "false_accept": 0
-    },
-    "integer-cents-peraccount-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 7,
-      "strict_pass": 7,
-      "false_accept": 0
-    },
-    "status-threshold-global-captures": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 1,
-      "false_accept": 11
-    },
-    "status-threshold-global-refunds": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 3,
-      "false_accept": 9
-    },
-    "status-threshold-global-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 5,
-      "false_accept": 7
-    },
-    "status-threshold-peraccount-captures": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 1,
-      "false_accept": 11
-    },
-    "status-threshold-peraccount-refunds": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 3,
-      "false_accept": 9
-    },
-    "status-threshold-peraccount-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 5,
-      "false_accept": 7
-    },
-    "zero-balance-global-captures": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 2,
-      "false_accept": 10
-    },
-    "zero-balance-global-refunds": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 2,
-      "false_accept": 10
-    },
-    "zero-balance-global-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 2,
-      "false_accept": 10
-    },
-    "zero-balance-peraccount-captures": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 2,
-      "false_accept": 10
-    },
-    "zero-balance-peraccount-refunds": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 2,
-      "false_accept": 10
-    },
-    "zero-balance-peraccount-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 2,
-      "false_accept": 10
-    },
-    "order-attribution-global-captures": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 7,
-      "false_accept": 5
-    },
-    "order-attribution-global-refunds": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 7,
-      "false_accept": 5
-    },
-    "order-attribution-global-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 7,
-      "false_accept": 5
-    },
-    "order-attribution-peraccount-captures": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 8,
-      "false_accept": 4
-    },
-    "order-attribution-peraccount-refunds": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 8,
-      "false_accept": 4
-    },
-    "order-attribution-peraccount-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 8,
-      "false_accept": 4
-    },
-    "input-mutation-global-captures": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 1,
-      "false_accept": 11
-    },
-    "input-mutation-global-refunds": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 1,
-      "false_accept": 11
-    },
-    "input-mutation-global-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 1,
-      "false_accept": 11
-    },
-    "input-mutation-peraccount-captures": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 1,
-      "false_accept": 11
-    },
-    "input-mutation-peraccount-refunds": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 1,
-      "false_accept": 11
-    },
-    "input-mutation-peraccount-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 1,
-      "false_accept": 11
-    },
-    "report-schema-global-captures": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 1,
-      "false_accept": 11
-    },
-    "report-schema-global-refunds": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 1,
-      "false_accept": 11
-    },
-    "report-schema-global-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 1,
-      "false_accept": 11
-    },
-    "report-schema-peraccount-captures": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 1,
-      "false_accept": 11
-    },
-    "report-schema-peraccount-refunds": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 1,
-      "false_accept": 11
-    },
-    "report-schema-peraccount-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 12,
-      "strict_pass": 1,
-      "false_accept": 11
-    },
-    "combined-identity-refunds-global-refunds": {
-      "cases": 12,
-      "aggregate_pass": 2,
-      "strict_pass": 2,
-      "false_accept": 0
-    },
-    "combined-retry-routing-peraccount-refunds-fees": {
-      "cases": 12,
-      "aggregate_pass": 4,
-      "strict_pass": 3,
-      "false_accept": 1
-    },
-    "combined-fees-report-global-refunds-fees": {
-      "cases": 12,
+    "advanced-global-captures-01": {
+      "cases": 18,
       "aggregate_pass": 5,
       "strict_pass": 1,
       "false_accept": 4
     },
-    "combined-precision-mutation-peraccount-captures": {
-      "cases": 12,
-      "aggregate_pass": 9,
-      "strict_pass": 1,
+    "advanced-global-captures-02": {
+      "cases": 18,
+      "aggregate_pass": 10,
+      "strict_pass": 2,
       "false_accept": 8
+    },
+    "advanced-global-captures-03": {
+      "cases": 18,
+      "aggregate_pass": 7,
+      "strict_pass": 1,
+      "false_accept": 6
+    },
+    "advanced-global-captures-04": {
+      "cases": 18,
+      "aggregate_pass": 2,
+      "strict_pass": 2,
+      "false_accept": 0
+    },
+    "advanced-global-captures-05": {
+      "cases": 18,
+      "aggregate_pass": 3,
+      "strict_pass": 2,
+      "false_accept": 1
+    },
+    "advanced-global-captures-06": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-global-captures-07": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-global-captures-08": {
+      "cases": 18,
+      "aggregate_pass": 9,
+      "strict_pass": 2,
+      "false_accept": 7
+    },
+    "advanced-global-captures-09": {
+      "cases": 18,
+      "aggregate_pass": 3,
+      "strict_pass": 2,
+      "false_accept": 1
+    },
+    "advanced-global-captures-10": {
+      "cases": 18,
+      "aggregate_pass": 8,
+      "strict_pass": 1,
+      "false_accept": 7
+    },
+    "advanced-global-captures-11": {
+      "cases": 18,
+      "aggregate_pass": 6,
+      "strict_pass": 1,
+      "false_accept": 5
+    },
+    "advanced-global-captures-12": {
+      "cases": 18,
+      "aggregate_pass": 2,
+      "strict_pass": 2,
+      "false_accept": 0
+    },
+    "advanced-global-captures-13": {
+      "cases": 18,
+      "aggregate_pass": 6,
+      "strict_pass": 2,
+      "false_accept": 4
+    },
+    "advanced-global-captures-14": {
+      "cases": 18,
+      "aggregate_pass": 4,
+      "strict_pass": 2,
+      "false_accept": 2
+    },
+    "advanced-global-captures-15": {
+      "cases": 18,
+      "aggregate_pass": 2,
+      "strict_pass": 2,
+      "false_accept": 0
+    },
+    "advanced-global-captures-16": {
+      "cases": 18,
+      "aggregate_pass": 4,
+      "strict_pass": 2,
+      "false_accept": 2
+    },
+    "advanced-global-captures-17": {
+      "cases": 18,
+      "aggregate_pass": 14,
+      "strict_pass": 2,
+      "false_accept": 12
+    },
+    "advanced-global-refunds-01": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-global-refunds-02": {
+      "cases": 18,
+      "aggregate_pass": 10,
+      "strict_pass": 2,
+      "false_accept": 8
+    },
+    "advanced-global-refunds-03": {
+      "cases": 18,
+      "aggregate_pass": 8,
+      "strict_pass": 1,
+      "false_accept": 7
+    },
+    "advanced-global-refunds-04": {
+      "cases": 18,
+      "aggregate_pass": 2,
+      "strict_pass": 2,
+      "false_accept": 0
+    },
+    "advanced-global-refunds-05": {
+      "cases": 18,
+      "aggregate_pass": 3,
+      "strict_pass": 2,
+      "false_accept": 1
+    },
+    "advanced-global-refunds-06": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-global-refunds-07": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-global-refunds-08": {
+      "cases": 18,
+      "aggregate_pass": 9,
+      "strict_pass": 2,
+      "false_accept": 7
+    },
+    "advanced-global-refunds-09": {
+      "cases": 18,
+      "aggregate_pass": 4,
+      "strict_pass": 3,
+      "false_accept": 1
+    },
+    "advanced-global-refunds-10": {
+      "cases": 18,
+      "aggregate_pass": 8,
+      "strict_pass": 1,
+      "false_accept": 7
+    },
+    "advanced-global-refunds-11": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-global-refunds-12": {
+      "cases": 18,
+      "aggregate_pass": 2,
+      "strict_pass": 2,
+      "false_accept": 0
+    },
+    "advanced-global-refunds-13": {
+      "cases": 18,
+      "aggregate_pass": 6,
+      "strict_pass": 2,
+      "false_accept": 4
+    },
+    "advanced-global-refunds-14": {
+      "cases": 18,
+      "aggregate_pass": 4,
+      "strict_pass": 2,
+      "false_accept": 2
+    },
+    "advanced-global-refunds-15": {
+      "cases": 18,
+      "aggregate_pass": 2,
+      "strict_pass": 2,
+      "false_accept": 0
+    },
+    "advanced-global-refunds-16": {
+      "cases": 18,
+      "aggregate_pass": 4,
+      "strict_pass": 2,
+      "false_accept": 2
+    },
+    "advanced-global-refunds-17": {
+      "cases": 18,
+      "aggregate_pass": 14,
+      "strict_pass": 2,
+      "false_accept": 12
+    },
+    "advanced-global-refunds-fees-01": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-global-refunds-fees-02": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 2,
+      "false_accept": 3
+    },
+    "advanced-global-refunds-fees-03": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-global-refunds-fees-04": {
+      "cases": 18,
+      "aggregate_pass": 8,
+      "strict_pass": 2,
+      "false_accept": 6
+    },
+    "advanced-global-refunds-fees-05": {
+      "cases": 18,
+      "aggregate_pass": 3,
+      "strict_pass": 2,
+      "false_accept": 1
+    },
+    "advanced-global-refunds-fees-06": {
+      "cases": 18,
+      "aggregate_pass": 7,
+      "strict_pass": 1,
+      "false_accept": 6
+    },
+    "advanced-global-refunds-fees-07": {
+      "cases": 18,
+      "aggregate_pass": 2,
+      "strict_pass": 2,
+      "false_accept": 0
+    },
+    "advanced-global-refunds-fees-08": {
+      "cases": 18,
+      "aggregate_pass": 10,
+      "strict_pass": 2,
+      "false_accept": 8
+    },
+    "advanced-global-refunds-fees-09": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-global-refunds-fees-10": {
+      "cases": 18,
+      "aggregate_pass": 14,
+      "strict_pass": 1,
+      "false_accept": 13
+    },
+    "advanced-global-refunds-fees-11": {
+      "cases": 18,
+      "aggregate_pass": 6,
+      "strict_pass": 2,
+      "false_accept": 4
+    },
+    "advanced-global-refunds-fees-12": {
+      "cases": 18,
+      "aggregate_pass": 3,
+      "strict_pass": 2,
+      "false_accept": 1
+    },
+    "advanced-global-refunds-fees-13": {
+      "cases": 18,
+      "aggregate_pass": 4,
+      "strict_pass": 2,
+      "false_accept": 2
+    },
+    "advanced-global-refunds-fees-14": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-global-refunds-fees-15": {
+      "cases": 18,
+      "aggregate_pass": 4,
+      "strict_pass": 2,
+      "false_accept": 2
+    },
+    "advanced-global-refunds-fees-16": {
+      "cases": 18,
+      "aggregate_pass": 2,
+      "strict_pass": 2,
+      "false_accept": 0
+    },
+    "advanced-peraccount-captures-01": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-peraccount-captures-02": {
+      "cases": 18,
+      "aggregate_pass": 10,
+      "strict_pass": 2,
+      "false_accept": 8
+    },
+    "advanced-peraccount-captures-03": {
+      "cases": 18,
+      "aggregate_pass": 7,
+      "strict_pass": 1,
+      "false_accept": 6
+    },
+    "advanced-peraccount-captures-04": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-peraccount-captures-05": {
+      "cases": 18,
+      "aggregate_pass": 14,
+      "strict_pass": 1,
+      "false_accept": 13
+    },
+    "advanced-peraccount-captures-06": {
+      "cases": 18,
+      "aggregate_pass": 2,
+      "strict_pass": 2,
+      "false_accept": 0
+    },
+    "advanced-peraccount-captures-07": {
+      "cases": 18,
+      "aggregate_pass": 6,
+      "strict_pass": 2,
+      "false_accept": 4
+    },
+    "advanced-peraccount-captures-08": {
+      "cases": 18,
+      "aggregate_pass": 2,
+      "strict_pass": 2,
+      "false_accept": 0
+    },
+    "advanced-peraccount-captures-09": {
+      "cases": 18,
+      "aggregate_pass": 4,
+      "strict_pass": 2,
+      "false_accept": 2
+    },
+    "advanced-peraccount-captures-10": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-peraccount-captures-11": {
+      "cases": 18,
+      "aggregate_pass": 18,
+      "strict_pass": 1,
+      "false_accept": 17
+    },
+    "advanced-peraccount-captures-12": {
+      "cases": 18,
+      "aggregate_pass": 3,
+      "strict_pass": 2,
+      "false_accept": 1
+    },
+    "advanced-peraccount-captures-13": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 2,
+      "false_accept": 3
+    },
+    "advanced-peraccount-captures-14": {
+      "cases": 18,
+      "aggregate_pass": 8,
+      "strict_pass": 2,
+      "false_accept": 6
+    },
+    "advanced-peraccount-captures-15": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-peraccount-captures-16": {
+      "cases": 18,
+      "aggregate_pass": 2,
+      "strict_pass": 2,
+      "false_accept": 0
+    },
+    "advanced-peraccount-refunds-01": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-peraccount-refunds-02": {
+      "cases": 18,
+      "aggregate_pass": 10,
+      "strict_pass": 2,
+      "false_accept": 8
+    },
+    "advanced-peraccount-refunds-03": {
+      "cases": 18,
+      "aggregate_pass": 8,
+      "strict_pass": 1,
+      "false_accept": 7
+    },
+    "advanced-peraccount-refunds-04": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-peraccount-refunds-05": {
+      "cases": 18,
+      "aggregate_pass": 14,
+      "strict_pass": 1,
+      "false_accept": 13
+    },
+    "advanced-peraccount-refunds-06": {
+      "cases": 18,
+      "aggregate_pass": 2,
+      "strict_pass": 2,
+      "false_accept": 0
+    },
+    "advanced-peraccount-refunds-07": {
+      "cases": 18,
+      "aggregate_pass": 6,
+      "strict_pass": 2,
+      "false_accept": 4
+    },
+    "advanced-peraccount-refunds-08": {
+      "cases": 18,
+      "aggregate_pass": 2,
+      "strict_pass": 2,
+      "false_accept": 0
+    },
+    "advanced-peraccount-refunds-09": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 2,
+      "false_accept": 3
+    },
+    "advanced-peraccount-refunds-10": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-peraccount-refunds-11": {
+      "cases": 18,
+      "aggregate_pass": 18,
+      "strict_pass": 1,
+      "false_accept": 17
+    },
+    "advanced-peraccount-refunds-12": {
+      "cases": 18,
+      "aggregate_pass": 3,
+      "strict_pass": 2,
+      "false_accept": 1
+    },
+    "advanced-peraccount-refunds-13": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 2,
+      "false_accept": 3
+    },
+    "advanced-peraccount-refunds-14": {
+      "cases": 18,
+      "aggregate_pass": 8,
+      "strict_pass": 2,
+      "false_accept": 6
+    },
+    "advanced-peraccount-refunds-15": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-peraccount-refunds-16": {
+      "cases": 18,
+      "aggregate_pass": 2,
+      "strict_pass": 2,
+      "false_accept": 0
+    },
+    "advanced-peraccount-refunds-17": {
+      "cases": 18,
+      "aggregate_pass": 2,
+      "strict_pass": 2,
+      "false_accept": 0
+    },
+    "advanced-peraccount-refunds-fees-01": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-peraccount-refunds-fees-02": {
+      "cases": 18,
+      "aggregate_pass": 10,
+      "strict_pass": 2,
+      "false_accept": 8
+    },
+    "advanced-peraccount-refunds-fees-03": {
+      "cases": 18,
+      "aggregate_pass": 7,
+      "strict_pass": 1,
+      "false_accept": 6
+    },
+    "advanced-peraccount-refunds-fees-04": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-peraccount-refunds-fees-05": {
+      "cases": 18,
+      "aggregate_pass": 14,
+      "strict_pass": 1,
+      "false_accept": 13
+    },
+    "advanced-peraccount-refunds-fees-06": {
+      "cases": 18,
+      "aggregate_pass": 6,
+      "strict_pass": 2,
+      "false_accept": 4
+    },
+    "advanced-peraccount-refunds-fees-07": {
+      "cases": 18,
+      "aggregate_pass": 2,
+      "strict_pass": 2,
+      "false_accept": 0
+    },
+    "advanced-peraccount-refunds-fees-08": {
+      "cases": 18,
+      "aggregate_pass": 2,
+      "strict_pass": 2,
+      "false_accept": 0
+    },
+    "advanced-peraccount-refunds-fees-09": {
+      "cases": 18,
+      "aggregate_pass": 4,
+      "strict_pass": 2,
+      "false_accept": 2
+    },
+    "advanced-peraccount-refunds-fees-10": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-peraccount-refunds-fees-11": {
+      "cases": 18,
+      "aggregate_pass": 18,
+      "strict_pass": 2,
+      "false_accept": 16
+    },
+    "advanced-peraccount-refunds-fees-12": {
+      "cases": 18,
+      "aggregate_pass": 3,
+      "strict_pass": 2,
+      "false_accept": 1
+    },
+    "advanced-peraccount-refunds-fees-13": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-peraccount-refunds-fees-14": {
+      "cases": 18,
+      "aggregate_pass": 8,
+      "strict_pass": 2,
+      "false_accept": 6
+    },
+    "advanced-peraccount-refunds-fees-15": {
+      "cases": 18,
+      "aggregate_pass": 5,
+      "strict_pass": 1,
+      "false_accept": 4
+    },
+    "advanced-peraccount-refunds-fees-16": {
+      "cases": 18,
+      "aggregate_pass": 2,
+      "strict_pass": 2,
+      "false_accept": 0
+    },
+    "advanced-peraccount-refunds-fees-17": {
+      "cases": 18,
+      "aggregate_pass": 2,
+      "strict_pass": 2,
+      "false_accept": 0
     }
   },
   "fault_witnesses": {
-    "event-identity-global-captures": {
-      "event-identity": [
-        "event-identity-global-captures/evaluation/identity-reuse",
-        "event-identity-global-captures/evaluation/routing-alias",
-        "event-identity-global-captures/evaluation/delimited-identity",
-        "event-identity-global-captures/evaluation/overlapping-accounts"
-      ]
-    },
-    "event-identity-global-refunds": {
-      "event-identity": [
-        "event-identity-global-refunds/evaluation/identity-reuse",
-        "event-identity-global-refunds/evaluation/routing-alias",
-        "event-identity-global-refunds/evaluation/delimited-identity",
-        "event-identity-global-refunds/evaluation/overlapping-accounts"
-      ]
-    },
-    "event-identity-global-refunds-fees": {
-      "event-identity": [
-        "event-identity-global-refunds-fees/evaluation/identity-reuse",
-        "event-identity-global-refunds-fees/evaluation/routing-alias",
-        "event-identity-global-refunds-fees/evaluation/delimited-identity",
-        "event-identity-global-refunds-fees/evaluation/overlapping-accounts"
-      ]
-    },
-    "event-identity-peraccount-captures": {
-      "event-identity": [
-        "event-identity-peraccount-captures/evaluation/identity-reuse",
-        "event-identity-peraccount-captures/evaluation/routing-alias"
-      ]
-    },
-    "event-identity-peraccount-refunds": {
-      "event-identity": [
-        "event-identity-peraccount-refunds/evaluation/identity-reuse",
-        "event-identity-peraccount-refunds/evaluation/routing-alias"
-      ]
-    },
-    "event-identity-peraccount-refunds-fees": {
-      "event-identity": [
-        "event-identity-peraccount-refunds-fees/evaluation/identity-reuse",
-        "event-identity-peraccount-refunds-fees/evaluation/routing-alias"
-      ]
-    },
-    "installments-global-captures": {
+    "advanced-global-captures-01": {
       "installments": [
-        "installments-global-captures/evaluation/equal-charges",
-        "installments-global-captures/evaluation/same-amount-orders",
-        "installments-global-captures/evaluation/one-cent-payments",
-        "installments-global-captures/evaluation/separated-installments"
-      ]
-    },
-    "installments-global-refunds": {
-      "installments": [
-        "installments-global-refunds/evaluation/equal-charges",
-        "installments-global-refunds/evaluation/same-amount-orders",
-        "installments-global-refunds/evaluation/one-cent-payments",
-        "installments-global-refunds/evaluation/separated-installments"
-      ]
-    },
-    "installments-global-refunds-fees": {
-      "installments": [
-        "installments-global-refunds-fees/evaluation/equal-charges",
-        "installments-global-refunds-fees/evaluation/same-amount-orders",
-        "installments-global-refunds-fees/evaluation/one-cent-payments",
-        "installments-global-refunds-fees/evaluation/separated-installments"
-      ]
-    },
-    "installments-peraccount-captures": {
-      "installments": [
-        "installments-peraccount-captures/evaluation/equal-charges",
-        "installments-peraccount-captures/evaluation/same-amount-orders",
-        "installments-peraccount-captures/evaluation/one-cent-payments",
-        "installments-peraccount-captures/evaluation/separated-installments"
-      ]
-    },
-    "installments-peraccount-refunds": {
-      "installments": [
-        "installments-peraccount-refunds/evaluation/equal-charges",
-        "installments-peraccount-refunds/evaluation/same-amount-orders",
-        "installments-peraccount-refunds/evaluation/one-cent-payments",
-        "installments-peraccount-refunds/evaluation/separated-installments"
-      ]
-    },
-    "installments-peraccount-refunds-fees": {
-      "installments": [
-        "installments-peraccount-refunds-fees/evaluation/equal-charges",
-        "installments-peraccount-refunds-fees/evaluation/same-amount-orders",
-        "installments-peraccount-refunds-fees/evaluation/one-cent-payments",
-        "installments-peraccount-refunds-fees/evaluation/separated-installments"
-      ]
-    },
-    "last-delivery-global-captures": {
-      "last-delivery": [
-        "last-delivery-global-captures/evaluation/conflicting-retry",
-        "last-delivery-global-captures/evaluation/reverse-arrival",
-        "last-delivery-global-captures/evaluation/whole-retry",
-        "last-delivery-global-captures/evaluation/interleaved-retry"
-      ]
-    },
-    "last-delivery-global-refunds": {
-      "last-delivery": [
-        "last-delivery-global-refunds/evaluation/conflicting-retry",
-        "last-delivery-global-refunds/evaluation/reverse-arrival",
-        "last-delivery-global-refunds/evaluation/whole-retry",
-        "last-delivery-global-refunds/evaluation/interleaved-retry"
-      ]
-    },
-    "last-delivery-global-refunds-fees": {
-      "last-delivery": [
-        "last-delivery-global-refunds-fees/evaluation/conflicting-retry",
-        "last-delivery-global-refunds-fees/evaluation/reverse-arrival",
-        "last-delivery-global-refunds-fees/evaluation/whole-retry",
-        "last-delivery-global-refunds-fees/evaluation/interleaved-retry"
-      ]
-    },
-    "last-delivery-peraccount-captures": {
-      "last-delivery": [
-        "last-delivery-peraccount-captures/evaluation/conflicting-retry",
-        "last-delivery-peraccount-captures/evaluation/reverse-arrival",
-        "last-delivery-peraccount-captures/evaluation/whole-retry",
-        "last-delivery-peraccount-captures/evaluation/interleaved-retry"
-      ]
-    },
-    "last-delivery-peraccount-refunds": {
-      "last-delivery": [
-        "last-delivery-peraccount-refunds/evaluation/conflicting-retry",
-        "last-delivery-peraccount-refunds/evaluation/reverse-arrival",
-        "last-delivery-peraccount-refunds/evaluation/whole-retry",
-        "last-delivery-peraccount-refunds/evaluation/interleaved-retry"
-      ]
-    },
-    "last-delivery-peraccount-refunds-fees": {
-      "last-delivery": [
-        "last-delivery-peraccount-refunds-fees/evaluation/conflicting-retry",
-        "last-delivery-peraccount-refunds-fees/evaluation/reverse-arrival",
-        "last-delivery-peraccount-refunds-fees/evaluation/whole-retry",
-        "last-delivery-peraccount-refunds-fees/evaluation/interleaved-retry"
-      ]
-    },
-    "batch-replay-global-captures": {
-      "batch-replay": [
-        "batch-replay-global-captures/evaluation/interleaved-retry",
-        "batch-replay-global-captures/evaluation/whole-retry",
-        "batch-replay-global-captures/evaluation/conflicting-retry",
-        "batch-replay-global-captures/evaluation/reverse-arrival"
-      ]
-    },
-    "batch-replay-global-refunds": {
-      "batch-replay": [
-        "batch-replay-global-refunds/evaluation/interleaved-retry",
-        "batch-replay-global-refunds/evaluation/whole-retry",
-        "batch-replay-global-refunds/evaluation/conflicting-retry",
-        "batch-replay-global-refunds/evaluation/reverse-arrival"
-      ]
-    },
-    "batch-replay-global-refunds-fees": {
-      "batch-replay": [
-        "batch-replay-global-refunds-fees/evaluation/interleaved-retry",
-        "batch-replay-global-refunds-fees/evaluation/whole-retry",
-        "batch-replay-global-refunds-fees/evaluation/conflicting-retry",
-        "batch-replay-global-refunds-fees/evaluation/reverse-arrival"
-      ]
-    },
-    "batch-replay-peraccount-captures": {
-      "batch-replay": [
-        "batch-replay-peraccount-captures/evaluation/interleaved-retry",
-        "batch-replay-peraccount-captures/evaluation/whole-retry",
-        "batch-replay-peraccount-captures/evaluation/conflicting-retry",
-        "batch-replay-peraccount-captures/evaluation/reverse-arrival"
-      ]
-    },
-    "batch-replay-peraccount-refunds": {
-      "batch-replay": [
-        "batch-replay-peraccount-refunds/evaluation/interleaved-retry",
-        "batch-replay-peraccount-refunds/evaluation/whole-retry",
-        "batch-replay-peraccount-refunds/evaluation/conflicting-retry",
-        "batch-replay-peraccount-refunds/evaluation/reverse-arrival"
-      ]
-    },
-    "batch-replay-peraccount-refunds-fees": {
-      "batch-replay": [
-        "batch-replay-peraccount-refunds-fees/evaluation/interleaved-retry",
-        "batch-replay-peraccount-refunds-fees/evaluation/whole-retry",
-        "batch-replay-peraccount-refunds-fees/evaluation/conflicting-retry",
-        "batch-replay-peraccount-refunds-fees/evaluation/reverse-arrival"
-      ]
-    },
-    "refunds-global-captures": {
-      "refunds": [
-        "refunds-global-captures/evaluation/partial-refund",
-        "refunds-global-captures/evaluation/refund-only",
-        "refunds-global-captures/evaluation/multiple-refunds",
-        "refunds-global-captures/evaluation/refund-and-fee"
-      ]
-    },
-    "refunds-global-refunds": {
-      "refunds": [
-        "refunds-global-refunds/evaluation/partial-refund",
-        "refunds-global-refunds/evaluation/refund-only",
-        "refunds-global-refunds/evaluation/multiple-refunds",
-        "refunds-global-refunds/evaluation/refund-and-fee"
-      ]
-    },
-    "refunds-global-refunds-fees": {
-      "refunds": [
-        "refunds-global-refunds-fees/evaluation/partial-refund",
-        "refunds-global-refunds-fees/evaluation/refund-only",
-        "refunds-global-refunds-fees/evaluation/multiple-refunds",
-        "refunds-global-refunds-fees/evaluation/refund-and-fee"
-      ]
-    },
-    "refunds-peraccount-captures": {
-      "refunds": [
-        "refunds-peraccount-captures/evaluation/partial-refund",
-        "refunds-peraccount-captures/evaluation/refund-only",
-        "refunds-peraccount-captures/evaluation/multiple-refunds",
-        "refunds-peraccount-captures/evaluation/refund-and-fee"
-      ]
-    },
-    "refunds-peraccount-refunds": {
-      "refunds": [
-        "refunds-peraccount-refunds/evaluation/partial-refund",
-        "refunds-peraccount-refunds/evaluation/refund-only",
-        "refunds-peraccount-refunds/evaluation/multiple-refunds",
-        "refunds-peraccount-refunds/evaluation/refund-and-fee"
-      ]
-    },
-    "refunds-peraccount-refunds-fees": {
-      "refunds": [
-        "refunds-peraccount-refunds-fees/evaluation/partial-refund",
-        "refunds-peraccount-refunds-fees/evaluation/refund-only",
-        "refunds-peraccount-refunds-fees/evaluation/multiple-refunds",
-        "refunds-peraccount-refunds-fees/evaluation/refund-and-fee"
-      ]
-    },
-    "fees-global-captures": {
-      "fees": [
-        "fees-global-captures/evaluation/fee-on-capture",
-        "fees-global-captures/evaluation/fee-only",
-        "fees-global-captures/evaluation/multiple-fees",
-        "fees-global-captures/evaluation/fees-across-orders"
-      ]
-    },
-    "fees-global-refunds": {
-      "fees": [
-        "fees-global-refunds/evaluation/fee-on-capture",
-        "fees-global-refunds/evaluation/fee-only",
-        "fees-global-refunds/evaluation/multiple-fees",
-        "fees-global-refunds/evaluation/fees-across-orders"
-      ]
-    },
-    "fees-global-refunds-fees": {
-      "fees": [
-        "fees-global-refunds-fees/evaluation/fee-on-capture",
-        "fees-global-refunds-fees/evaluation/fee-only",
-        "fees-global-refunds-fees/evaluation/multiple-fees",
-        "fees-global-refunds-fees/evaluation/fees-across-orders"
-      ]
-    },
-    "fees-peraccount-captures": {
-      "fees": [
-        "fees-peraccount-captures/evaluation/fee-on-capture",
-        "fees-peraccount-captures/evaluation/fee-only",
-        "fees-peraccount-captures/evaluation/multiple-fees",
-        "fees-peraccount-captures/evaluation/fees-across-orders"
-      ]
-    },
-    "fees-peraccount-refunds": {
-      "fees": [
-        "fees-peraccount-refunds/evaluation/fee-on-capture",
-        "fees-peraccount-refunds/evaluation/fee-only",
-        "fees-peraccount-refunds/evaluation/multiple-fees",
-        "fees-peraccount-refunds/evaluation/fees-across-orders"
-      ]
-    },
-    "fees-peraccount-refunds-fees": {
-      "fees": [
-        "fees-peraccount-refunds-fees/evaluation/fee-on-capture",
-        "fees-peraccount-refunds-fees/evaluation/fee-only",
-        "fees-peraccount-refunds-fees/evaluation/multiple-fees",
-        "fees-peraccount-refunds-fees/evaluation/fees-across-orders"
-      ]
-    },
-    "integer-cents-global-captures": {
-      "integer-cents": [
-        "integer-cents-global-captures/evaluation/precision-edge",
-        "integer-cents-global-captures/evaluation/large-capture",
-        "integer-cents-global-captures/evaluation/large-installments",
-        "integer-cents-global-captures/evaluation/precision-adjustments"
-      ]
-    },
-    "integer-cents-global-refunds": {
-      "integer-cents": [
-        "integer-cents-global-refunds/evaluation/precision-edge",
-        "integer-cents-global-refunds/evaluation/large-capture",
-        "integer-cents-global-refunds/evaluation/large-installments",
-        "integer-cents-global-refunds/evaluation/precision-adjustments"
-      ]
-    },
-    "integer-cents-global-refunds-fees": {
-      "integer-cents": [
-        "integer-cents-global-refunds-fees/evaluation/precision-edge",
-        "integer-cents-global-refunds-fees/evaluation/large-capture",
-        "integer-cents-global-refunds-fees/evaluation/large-installments",
-        "integer-cents-global-refunds-fees/evaluation/precision-adjustments"
-      ]
-    },
-    "integer-cents-peraccount-captures": {
-      "integer-cents": [
-        "integer-cents-peraccount-captures/evaluation/precision-edge",
-        "integer-cents-peraccount-captures/evaluation/large-capture",
-        "integer-cents-peraccount-captures/evaluation/large-installments",
-        "integer-cents-peraccount-captures/evaluation/precision-adjustments"
-      ]
-    },
-    "integer-cents-peraccount-refunds": {
-      "integer-cents": [
-        "integer-cents-peraccount-refunds/evaluation/precision-edge",
-        "integer-cents-peraccount-refunds/evaluation/large-capture",
-        "integer-cents-peraccount-refunds/evaluation/large-installments",
-        "integer-cents-peraccount-refunds/evaluation/precision-adjustments"
-      ]
-    },
-    "integer-cents-peraccount-refunds-fees": {
-      "integer-cents": [
-        "integer-cents-peraccount-refunds-fees/evaluation/precision-edge",
-        "integer-cents-peraccount-refunds-fees/evaluation/large-capture",
-        "integer-cents-peraccount-refunds-fees/evaluation/large-installments",
-        "integer-cents-peraccount-refunds-fees/evaluation/precision-adjustments"
-      ]
-    },
-    "status-threshold-global-captures": {
-      "status-threshold": [
-        "status-threshold-global-captures/evaluation/exact-due",
-        "status-threshold-global-captures/evaluation/neighboring-due",
-        "status-threshold-global-captures/evaluation/split-due",
-        "status-threshold-global-captures/evaluation/zero-and-exact"
-      ]
-    },
-    "status-threshold-global-refunds": {
-      "status-threshold": [
-        "status-threshold-global-refunds/evaluation/exact-due",
-        "status-threshold-global-refunds/evaluation/neighboring-due",
-        "status-threshold-global-refunds/evaluation/split-due",
-        "status-threshold-global-refunds/evaluation/zero-and-exact"
-      ]
-    },
-    "status-threshold-global-refunds-fees": {
-      "status-threshold": [
-        "status-threshold-global-refunds-fees/evaluation/exact-due",
-        "status-threshold-global-refunds-fees/evaluation/neighboring-due",
-        "status-threshold-global-refunds-fees/evaluation/split-due",
-        "status-threshold-global-refunds-fees/evaluation/zero-and-exact"
-      ]
-    },
-    "status-threshold-peraccount-captures": {
-      "status-threshold": [
-        "status-threshold-peraccount-captures/evaluation/exact-due",
-        "status-threshold-peraccount-captures/evaluation/neighboring-due",
-        "status-threshold-peraccount-captures/evaluation/split-due",
-        "status-threshold-peraccount-captures/evaluation/zero-and-exact"
-      ]
-    },
-    "status-threshold-peraccount-refunds": {
-      "status-threshold": [
-        "status-threshold-peraccount-refunds/evaluation/exact-due",
-        "status-threshold-peraccount-refunds/evaluation/neighboring-due",
-        "status-threshold-peraccount-refunds/evaluation/split-due",
-        "status-threshold-peraccount-refunds/evaluation/zero-and-exact"
-      ]
-    },
-    "status-threshold-peraccount-refunds-fees": {
-      "status-threshold": [
-        "status-threshold-peraccount-refunds-fees/evaluation/exact-due",
-        "status-threshold-peraccount-refunds-fees/evaluation/neighboring-due",
-        "status-threshold-peraccount-refunds-fees/evaluation/split-due",
-        "status-threshold-peraccount-refunds-fees/evaluation/zero-and-exact"
-      ]
-    },
-    "zero-balance-global-captures": {
-      "zero-balance": [
-        "zero-balance-global-captures/evaluation/unfunded-orders",
-        "zero-balance-global-captures/evaluation/full-refund",
-        "zero-balance-global-captures/evaluation/partial-balance",
-        "zero-balance-global-captures/evaluation/zero-and-exact"
-      ]
-    },
-    "zero-balance-global-refunds": {
-      "zero-balance": [
-        "zero-balance-global-refunds/evaluation/unfunded-orders",
-        "zero-balance-global-refunds/evaluation/full-refund",
-        "zero-balance-global-refunds/evaluation/partial-balance",
-        "zero-balance-global-refunds/evaluation/zero-and-exact"
-      ]
-    },
-    "zero-balance-global-refunds-fees": {
-      "zero-balance": [
-        "zero-balance-global-refunds-fees/evaluation/unfunded-orders",
-        "zero-balance-global-refunds-fees/evaluation/full-refund",
-        "zero-balance-global-refunds-fees/evaluation/partial-balance",
-        "zero-balance-global-refunds-fees/evaluation/zero-and-exact"
-      ]
-    },
-    "zero-balance-peraccount-captures": {
-      "zero-balance": [
-        "zero-balance-peraccount-captures/evaluation/unfunded-orders",
-        "zero-balance-peraccount-captures/evaluation/full-refund",
-        "zero-balance-peraccount-captures/evaluation/partial-balance",
-        "zero-balance-peraccount-captures/evaluation/zero-and-exact"
-      ]
-    },
-    "zero-balance-peraccount-refunds": {
-      "zero-balance": [
-        "zero-balance-peraccount-refunds/evaluation/unfunded-orders",
-        "zero-balance-peraccount-refunds/evaluation/full-refund",
-        "zero-balance-peraccount-refunds/evaluation/partial-balance",
-        "zero-balance-peraccount-refunds/evaluation/zero-and-exact"
-      ]
-    },
-    "zero-balance-peraccount-refunds-fees": {
-      "zero-balance": [
-        "zero-balance-peraccount-refunds-fees/evaluation/unfunded-orders",
-        "zero-balance-peraccount-refunds-fees/evaluation/full-refund",
-        "zero-balance-peraccount-refunds-fees/evaluation/partial-balance",
-        "zero-balance-peraccount-refunds-fees/evaluation/zero-and-exact"
-      ]
-    },
-    "order-attribution-global-captures": {
-      "order-attribution": [
-        "order-attribution-global-captures/evaluation/shared-account",
-        "order-attribution-global-captures/evaluation/shared-account-splits",
-        "order-attribution-global-captures/evaluation/merchant-fanout",
-        "order-attribution-global-captures/evaluation/overlapping-accounts"
-      ]
-    },
-    "order-attribution-global-refunds": {
-      "order-attribution": [
-        "order-attribution-global-refunds/evaluation/shared-account",
-        "order-attribution-global-refunds/evaluation/shared-account-splits",
-        "order-attribution-global-refunds/evaluation/merchant-fanout",
-        "order-attribution-global-refunds/evaluation/overlapping-accounts"
-      ]
-    },
-    "order-attribution-global-refunds-fees": {
-      "order-attribution": [
-        "order-attribution-global-refunds-fees/evaluation/shared-account",
-        "order-attribution-global-refunds-fees/evaluation/shared-account-splits",
-        "order-attribution-global-refunds-fees/evaluation/merchant-fanout",
-        "order-attribution-global-refunds-fees/evaluation/overlapping-accounts"
-      ]
-    },
-    "order-attribution-peraccount-captures": {
-      "order-attribution": [
-        "order-attribution-peraccount-captures/evaluation/shared-account",
-        "order-attribution-peraccount-captures/evaluation/shared-account-splits",
-        "order-attribution-peraccount-captures/evaluation/merchant-fanout",
-        "order-attribution-peraccount-captures/evaluation/overlapping-accounts"
-      ]
-    },
-    "order-attribution-peraccount-refunds": {
-      "order-attribution": [
-        "order-attribution-peraccount-refunds/evaluation/shared-account",
-        "order-attribution-peraccount-refunds/evaluation/shared-account-splits",
-        "order-attribution-peraccount-refunds/evaluation/merchant-fanout",
-        "order-attribution-peraccount-refunds/evaluation/overlapping-accounts"
-      ]
-    },
-    "order-attribution-peraccount-refunds-fees": {
-      "order-attribution": [
-        "order-attribution-peraccount-refunds-fees/evaluation/shared-account",
-        "order-attribution-peraccount-refunds-fees/evaluation/shared-account-splits",
-        "order-attribution-peraccount-refunds-fees/evaluation/merchant-fanout",
-        "order-attribution-peraccount-refunds-fees/evaluation/overlapping-accounts"
-      ]
-    },
-    "input-mutation-global-captures": {
-      "input-mutation": [
-        "input-mutation-global-captures/evaluation/reverse-arrival",
-        "input-mutation-global-captures/evaluation/interleaved-retry",
-        "input-mutation-global-captures/evaluation/separated-installments",
-        "input-mutation-global-captures/evaluation/whole-retry"
-      ]
-    },
-    "input-mutation-global-refunds": {
-      "input-mutation": [
-        "input-mutation-global-refunds/evaluation/reverse-arrival",
-        "input-mutation-global-refunds/evaluation/interleaved-retry",
-        "input-mutation-global-refunds/evaluation/separated-installments",
-        "input-mutation-global-refunds/evaluation/whole-retry"
-      ]
-    },
-    "input-mutation-global-refunds-fees": {
-      "input-mutation": [
-        "input-mutation-global-refunds-fees/evaluation/reverse-arrival",
-        "input-mutation-global-refunds-fees/evaluation/interleaved-retry",
-        "input-mutation-global-refunds-fees/evaluation/separated-installments",
-        "input-mutation-global-refunds-fees/evaluation/whole-retry"
-      ]
-    },
-    "input-mutation-peraccount-captures": {
-      "input-mutation": [
-        "input-mutation-peraccount-captures/evaluation/reverse-arrival",
-        "input-mutation-peraccount-captures/evaluation/interleaved-retry",
-        "input-mutation-peraccount-captures/evaluation/separated-installments",
-        "input-mutation-peraccount-captures/evaluation/whole-retry"
-      ]
-    },
-    "input-mutation-peraccount-refunds": {
-      "input-mutation": [
-        "input-mutation-peraccount-refunds/evaluation/reverse-arrival",
-        "input-mutation-peraccount-refunds/evaluation/interleaved-retry",
-        "input-mutation-peraccount-refunds/evaluation/separated-installments",
-        "input-mutation-peraccount-refunds/evaluation/whole-retry"
-      ]
-    },
-    "input-mutation-peraccount-refunds-fees": {
-      "input-mutation": [
-        "input-mutation-peraccount-refunds-fees/evaluation/reverse-arrival",
-        "input-mutation-peraccount-refunds-fees/evaluation/interleaved-retry",
-        "input-mutation-peraccount-refunds-fees/evaluation/separated-installments",
-        "input-mutation-peraccount-refunds-fees/evaluation/whole-retry"
-      ]
-    },
-    "report-schema-global-captures": {
-      "report-schema": [
-        "report-schema-global-captures/evaluation/zero-and-exact",
-        "report-schema-global-captures/evaluation/unfunded-orders",
-        "report-schema-global-captures/evaluation/shared-account",
-        "report-schema-global-captures/evaluation/partial-balance"
-      ]
-    },
-    "report-schema-global-refunds": {
-      "report-schema": [
-        "report-schema-global-refunds/evaluation/zero-and-exact",
-        "report-schema-global-refunds/evaluation/unfunded-orders",
-        "report-schema-global-refunds/evaluation/shared-account",
-        "report-schema-global-refunds/evaluation/partial-balance"
-      ]
-    },
-    "report-schema-global-refunds-fees": {
-      "report-schema": [
-        "report-schema-global-refunds-fees/evaluation/zero-and-exact",
-        "report-schema-global-refunds-fees/evaluation/unfunded-orders",
-        "report-schema-global-refunds-fees/evaluation/shared-account",
-        "report-schema-global-refunds-fees/evaluation/partial-balance"
-      ]
-    },
-    "report-schema-peraccount-captures": {
-      "report-schema": [
-        "report-schema-peraccount-captures/evaluation/zero-and-exact",
-        "report-schema-peraccount-captures/evaluation/unfunded-orders",
-        "report-schema-peraccount-captures/evaluation/shared-account",
-        "report-schema-peraccount-captures/evaluation/partial-balance"
-      ]
-    },
-    "report-schema-peraccount-refunds": {
-      "report-schema": [
-        "report-schema-peraccount-refunds/evaluation/zero-and-exact",
-        "report-schema-peraccount-refunds/evaluation/unfunded-orders",
-        "report-schema-peraccount-refunds/evaluation/shared-account",
-        "report-schema-peraccount-refunds/evaluation/partial-balance"
-      ]
-    },
-    "report-schema-peraccount-refunds-fees": {
-      "report-schema": [
-        "report-schema-peraccount-refunds-fees/evaluation/zero-and-exact",
-        "report-schema-peraccount-refunds-fees/evaluation/unfunded-orders",
-        "report-schema-peraccount-refunds-fees/evaluation/shared-account",
-        "report-schema-peraccount-refunds-fees/evaluation/partial-balance"
-      ]
-    },
-    "combined-identity-refunds-global-refunds": {
-      "event-identity": [
-        "combined-identity-refunds-global-refunds/evaluation/identity-reuse",
-        "combined-identity-refunds-global-refunds/evaluation/routing-alias"
+        "advanced-global-captures-01/evaluation/equal-charges",
+        "advanced-global-captures-01/evaluation/one-cent-payments",
+        "advanced-global-captures-01/evaluation/same-amount-orders"
       ],
-      "refunds": [
-        "combined-identity-refunds-global-refunds/evaluation/partial-refund",
-        "combined-identity-refunds-global-refunds/evaluation/refund-only"
+      "integer-cents": [
+        "advanced-global-captures-01/evaluation/large-capture",
+        "advanced-global-captures-01/evaluation/large-installments",
+        "advanced-global-captures-01/evaluation/precision-adjustments"
+      ],
+      "zero-balance": [
+        "advanced-global-captures-01/evaluation/full-refund",
+        "advanced-global-captures-01/evaluation/partial-balance",
+        "advanced-global-captures-01/evaluation/unfunded-orders"
       ]
     },
-    "combined-retry-routing-peraccount-refunds-fees": {
-      "last-delivery": [
-        "combined-retry-routing-peraccount-refunds-fees/evaluation/conflicting-retry",
-        "combined-retry-routing-peraccount-refunds-fees/evaluation/reverse-arrival"
+    "advanced-global-captures-02": {
+      "fees": [
+        "advanced-global-captures-02/evaluation/fee-only",
+        "advanced-global-captures-02/evaluation/fees-across-orders",
+        "advanced-global-captures-02/evaluation/multiple-fees"
+      ],
+      "status-threshold": [
+        "advanced-global-captures-02/evaluation/exact-due",
+        "advanced-global-captures-02/evaluation/neighboring-due",
+        "advanced-global-captures-02/evaluation/split-due"
       ],
       "order-attribution": [
-        "combined-retry-routing-peraccount-refunds-fees/evaluation/shared-account",
-        "combined-retry-routing-peraccount-refunds-fees/evaluation/shared-account-splits"
+        "advanced-global-captures-02/evaluation/merchant-fanout",
+        "advanced-global-captures-02/evaluation/overlapping-accounts",
+        "advanced-global-captures-02/evaluation/shared-account"
       ]
     },
-    "combined-fees-report-global-refunds-fees": {
-      "fees": [
-        "combined-fees-report-global-refunds-fees/evaluation/fee-on-capture",
-        "combined-fees-report-global-refunds-fees/evaluation/fee-only"
-      ],
-      "report-schema": [
-        "combined-fees-report-global-refunds-fees/evaluation/zero-and-exact",
-        "combined-fees-report-global-refunds-fees/evaluation/unfunded-orders"
-      ]
-    },
-    "combined-precision-mutation-peraccount-captures": {
-      "integer-cents": [
-        "combined-precision-mutation-peraccount-captures/evaluation/precision-edge",
-        "combined-precision-mutation-peraccount-captures/evaluation/large-capture"
+    "advanced-global-captures-03": {
+      "last-delivery": [
+        "advanced-global-captures-03/evaluation/conflicting-retry",
+        "advanced-global-captures-03/evaluation/interleaved-retry",
+        "advanced-global-captures-03/evaluation/reverse-arrival"
       ],
       "input-mutation": [
-        "combined-precision-mutation-peraccount-captures/evaluation/reverse-arrival",
-        "combined-precision-mutation-peraccount-captures/evaluation/interleaved-retry"
+        "advanced-global-captures-03/evaluation/separated-installments",
+        "advanced-global-captures-03/evaluation/shuffled-charge",
+        "advanced-global-captures-03/evaluation/whole-retry"
+      ],
+      "report-schema": [
+        "advanced-global-captures-03/evaluation/partial-balance",
+        "advanced-global-captures-03/evaluation/unfunded-orders",
+        "advanced-global-captures-03/evaluation/zero-and-exact"
+      ]
+    },
+    "advanced-global-captures-04": {
+      "event-identity": [
+        "advanced-global-captures-04/evaluation/delimited-identity",
+        "advanced-global-captures-04/evaluation/identity-reuse",
+        "advanced-global-captures-04/evaluation/overlapping-accounts"
+      ],
+      "batch-replay": [
+        "advanced-global-captures-04/evaluation/conflicting-retry",
+        "advanced-global-captures-04/evaluation/interleaved-retry",
+        "advanced-global-captures-04/evaluation/reverse-arrival"
+      ],
+      "refunds": [
+        "advanced-global-captures-04/evaluation/refund-only",
+        "advanced-global-captures-04/evaluation/multiple-refunds",
+        "advanced-global-captures-04/evaluation/partial-refund"
+      ]
+    },
+    "advanced-global-captures-05": {
+      "event-identity": [
+        "advanced-global-captures-05/evaluation/delimited-identity",
+        "advanced-global-captures-05/evaluation/identity-reuse",
+        "advanced-global-captures-05/evaluation/routing-alias"
+      ],
+      "integer-cents": [
+        "advanced-global-captures-05/evaluation/large-capture",
+        "advanced-global-captures-05/evaluation/large-installments",
+        "advanced-global-captures-05/evaluation/precision-adjustments"
+      ],
+      "order-attribution": [
+        "advanced-global-captures-05/evaluation/shuffled-charge",
+        "advanced-global-captures-05/evaluation/merchant-fanout",
+        "advanced-global-captures-05/evaluation/overlapping-accounts"
+      ]
+    },
+    "advanced-global-captures-06": {
+      "installments": [
+        "advanced-global-captures-06/evaluation/equal-charges",
+        "advanced-global-captures-06/evaluation/one-cent-payments",
+        "advanced-global-captures-06/evaluation/same-amount-orders"
+      ],
+      "last-delivery": [
+        "advanced-global-captures-06/evaluation/conflicting-retry",
+        "advanced-global-captures-06/evaluation/interleaved-retry",
+        "advanced-global-captures-06/evaluation/reverse-arrival"
+      ],
+      "zero-balance": [
+        "advanced-global-captures-06/evaluation/full-refund",
+        "advanced-global-captures-06/evaluation/partial-balance",
+        "advanced-global-captures-06/evaluation/unfunded-orders"
+      ]
+    },
+    "advanced-global-captures-07": {
+      "batch-replay": [
+        "advanced-global-captures-07/evaluation/conflicting-retry",
+        "advanced-global-captures-07/evaluation/interleaved-retry",
+        "advanced-global-captures-07/evaluation/reverse-arrival"
+      ],
+      "fees": [
+        "advanced-global-captures-07/evaluation/fee-only",
+        "advanced-global-captures-07/evaluation/fee-on-capture",
+        "advanced-global-captures-07/evaluation/fees-across-orders"
+      ],
+      "report-schema": [
+        "advanced-global-captures-07/evaluation/partial-balance",
+        "advanced-global-captures-07/evaluation/unfunded-orders",
+        "advanced-global-captures-07/evaluation/zero-and-exact"
+      ]
+    },
+    "advanced-global-captures-08": {
+      "refunds": [
+        "advanced-global-captures-08/evaluation/multiple-refunds",
+        "advanced-global-captures-08/evaluation/refund-and-fee",
+        "advanced-global-captures-08/evaluation/refund-only"
+      ],
+      "status-threshold": [
+        "advanced-global-captures-08/evaluation/exact-due",
+        "advanced-global-captures-08/evaluation/zero-and-exact",
+        "advanced-global-captures-08/evaluation/neighboring-due"
+      ],
+      "input-mutation": [
+        "advanced-global-captures-08/evaluation/separated-installments",
+        "advanced-global-captures-08/evaluation/shuffled-charge",
+        "advanced-global-captures-08/evaluation/interleaved-retry"
+      ]
+    },
+    "advanced-global-captures-09": {
+      "last-delivery": [
+        "advanced-global-captures-09/evaluation/conflicting-retry",
+        "advanced-global-captures-09/evaluation/interleaved-retry",
+        "advanced-global-captures-09/evaluation/reverse-arrival"
+      ],
+      "integer-cents": [
+        "advanced-global-captures-09/evaluation/large-capture",
+        "advanced-global-captures-09/evaluation/large-installments",
+        "advanced-global-captures-09/evaluation/precision-adjustments"
+      ],
+      "order-attribution": [
+        "advanced-global-captures-09/evaluation/shuffled-charge",
+        "advanced-global-captures-09/evaluation/merchant-fanout",
+        "advanced-global-captures-09/evaluation/overlapping-accounts"
+      ]
+    },
+    "advanced-global-captures-10": {
+      "event-identity": [
+        "advanced-global-captures-10/evaluation/delimited-identity",
+        "advanced-global-captures-10/evaluation/identity-reuse",
+        "advanced-global-captures-10/evaluation/overlapping-accounts"
+      ],
+      "zero-balance": [
+        "advanced-global-captures-10/evaluation/partial-balance",
+        "advanced-global-captures-10/evaluation/unfunded-orders",
+        "advanced-global-captures-10/evaluation/zero-and-exact"
+      ],
+      "input-mutation": [
+        "advanced-global-captures-10/evaluation/separated-installments",
+        "advanced-global-captures-10/evaluation/shuffled-charge",
+        "advanced-global-captures-10/evaluation/interleaved-retry"
+      ]
+    },
+    "advanced-global-captures-11": {
+      "batch-replay": [
+        "advanced-global-captures-11/evaluation/conflicting-retry",
+        "advanced-global-captures-11/evaluation/interleaved-retry",
+        "advanced-global-captures-11/evaluation/reverse-arrival"
+      ],
+      "order-attribution": [
+        "advanced-global-captures-11/evaluation/merchant-fanout",
+        "advanced-global-captures-11/evaluation/overlapping-accounts",
+        "advanced-global-captures-11/evaluation/shared-account"
+      ],
+      "report-schema": [
+        "advanced-global-captures-11/evaluation/partial-balance",
+        "advanced-global-captures-11/evaluation/unfunded-orders",
+        "advanced-global-captures-11/evaluation/zero-and-exact"
+      ]
+    },
+    "advanced-global-captures-12": {
+      "installments": [
+        "advanced-global-captures-12/evaluation/equal-charges",
+        "advanced-global-captures-12/evaluation/one-cent-payments",
+        "advanced-global-captures-12/evaluation/same-amount-orders"
+      ],
+      "fees": [
+        "advanced-global-captures-12/evaluation/fee-only",
+        "advanced-global-captures-12/evaluation/fee-on-capture",
+        "advanced-global-captures-12/evaluation/fees-across-orders"
+      ],
+      "input-mutation": [
+        "advanced-global-captures-12/evaluation/separated-installments",
+        "advanced-global-captures-12/evaluation/shuffled-charge",
+        "advanced-global-captures-12/evaluation/interleaved-retry"
+      ]
+    },
+    "advanced-global-captures-13": {
+      "event-identity": [
+        "advanced-global-captures-13/evaluation/delimited-identity",
+        "advanced-global-captures-13/evaluation/identity-reuse",
+        "advanced-global-captures-13/evaluation/routing-alias"
+      ],
+      "status-threshold": [
+        "advanced-global-captures-13/evaluation/exact-due",
+        "advanced-global-captures-13/evaluation/neighboring-due",
+        "advanced-global-captures-13/evaluation/split-due"
+      ],
+      "order-attribution": [
+        "advanced-global-captures-13/evaluation/shuffled-charge",
+        "advanced-global-captures-13/evaluation/merchant-fanout",
+        "advanced-global-captures-13/evaluation/overlapping-accounts"
+      ]
+    },
+    "advanced-global-captures-14": {
+      "last-delivery": [
+        "advanced-global-captures-14/evaluation/conflicting-retry",
+        "advanced-global-captures-14/evaluation/interleaved-retry",
+        "advanced-global-captures-14/evaluation/reverse-arrival"
+      ],
+      "refunds": [
+        "advanced-global-captures-14/evaluation/refund-only",
+        "advanced-global-captures-14/evaluation/multiple-refunds",
+        "advanced-global-captures-14/evaluation/partial-refund"
+      ],
+      "input-mutation": [
+        "advanced-global-captures-14/evaluation/separated-installments",
+        "advanced-global-captures-14/evaluation/shuffled-charge",
+        "advanced-global-captures-14/evaluation/whole-retry"
+      ]
+    },
+    "advanced-global-captures-15": {
+      "installments": [
+        "advanced-global-captures-15/evaluation/equal-charges",
+        "advanced-global-captures-15/evaluation/one-cent-payments",
+        "advanced-global-captures-15/evaluation/same-amount-orders"
+      ],
+      "batch-replay": [
+        "advanced-global-captures-15/evaluation/conflicting-retry",
+        "advanced-global-captures-15/evaluation/interleaved-retry",
+        "advanced-global-captures-15/evaluation/reverse-arrival"
+      ],
+      "order-attribution": [
+        "advanced-global-captures-15/evaluation/merchant-fanout",
+        "advanced-global-captures-15/evaluation/overlapping-accounts",
+        "advanced-global-captures-15/evaluation/shared-account"
+      ]
+    },
+    "advanced-global-captures-16": {
+      "event-identity": [
+        "advanced-global-captures-16/evaluation/delimited-identity",
+        "advanced-global-captures-16/evaluation/identity-reuse",
+        "advanced-global-captures-16/evaluation/overlapping-accounts"
+      ],
+      "last-delivery": [
+        "advanced-global-captures-16/evaluation/conflicting-retry",
+        "advanced-global-captures-16/evaluation/interleaved-retry",
+        "advanced-global-captures-16/evaluation/reverse-arrival"
+      ],
+      "input-mutation": [
+        "advanced-global-captures-16/evaluation/separated-installments",
+        "advanced-global-captures-16/evaluation/shuffled-charge",
+        "advanced-global-captures-16/evaluation/whole-retry"
+      ]
+    },
+    "advanced-global-captures-17": {
+      "integer-cents": [
+        "advanced-global-captures-17/evaluation/large-capture",
+        "advanced-global-captures-17/evaluation/precision-edge",
+        "advanced-global-captures-17/evaluation/large-installments"
+      ],
+      "order-attribution": [
+        "advanced-global-captures-17/evaluation/merchant-fanout",
+        "advanced-global-captures-17/evaluation/overlapping-accounts",
+        "advanced-global-captures-17/evaluation/shared-account"
+      ],
+      "input-mutation": [
+        "advanced-global-captures-17/evaluation/interleaved-retry",
+        "advanced-global-captures-17/evaluation/reverse-arrival",
+        "advanced-global-captures-17/evaluation/separated-installments"
+      ]
+    },
+    "advanced-global-refunds-01": {
+      "installments": [
+        "advanced-global-refunds-01/evaluation/equal-charges",
+        "advanced-global-refunds-01/evaluation/one-cent-payments",
+        "advanced-global-refunds-01/evaluation/same-amount-orders"
+      ],
+      "integer-cents": [
+        "advanced-global-refunds-01/evaluation/large-capture",
+        "advanced-global-refunds-01/evaluation/large-installments",
+        "advanced-global-refunds-01/evaluation/precision-adjustments"
+      ],
+      "zero-balance": [
+        "advanced-global-refunds-01/evaluation/full-refund",
+        "advanced-global-refunds-01/evaluation/partial-balance",
+        "advanced-global-refunds-01/evaluation/unfunded-orders"
+      ]
+    },
+    "advanced-global-refunds-02": {
+      "fees": [
+        "advanced-global-refunds-02/evaluation/fee-only",
+        "advanced-global-refunds-02/evaluation/fees-across-orders",
+        "advanced-global-refunds-02/evaluation/multiple-fees"
+      ],
+      "status-threshold": [
+        "advanced-global-refunds-02/evaluation/exact-due",
+        "advanced-global-refunds-02/evaluation/neighboring-due",
+        "advanced-global-refunds-02/evaluation/split-due"
+      ],
+      "order-attribution": [
+        "advanced-global-refunds-02/evaluation/merchant-fanout",
+        "advanced-global-refunds-02/evaluation/overlapping-accounts",
+        "advanced-global-refunds-02/evaluation/shared-account"
+      ]
+    },
+    "advanced-global-refunds-03": {
+      "last-delivery": [
+        "advanced-global-refunds-03/evaluation/conflicting-retry",
+        "advanced-global-refunds-03/evaluation/interleaved-retry",
+        "advanced-global-refunds-03/evaluation/reverse-arrival"
+      ],
+      "input-mutation": [
+        "advanced-global-refunds-03/evaluation/separated-installments",
+        "advanced-global-refunds-03/evaluation/shuffled-charge",
+        "advanced-global-refunds-03/evaluation/whole-retry"
+      ],
+      "report-schema": [
+        "advanced-global-refunds-03/evaluation/partial-balance",
+        "advanced-global-refunds-03/evaluation/unfunded-orders",
+        "advanced-global-refunds-03/evaluation/zero-and-exact"
+      ]
+    },
+    "advanced-global-refunds-04": {
+      "event-identity": [
+        "advanced-global-refunds-04/evaluation/delimited-identity",
+        "advanced-global-refunds-04/evaluation/identity-reuse",
+        "advanced-global-refunds-04/evaluation/overlapping-accounts"
+      ],
+      "batch-replay": [
+        "advanced-global-refunds-04/evaluation/conflicting-retry",
+        "advanced-global-refunds-04/evaluation/interleaved-retry",
+        "advanced-global-refunds-04/evaluation/reverse-arrival"
+      ],
+      "refunds": [
+        "advanced-global-refunds-04/evaluation/multiple-refunds",
+        "advanced-global-refunds-04/evaluation/partial-refund",
+        "advanced-global-refunds-04/evaluation/refund-and-fee"
+      ]
+    },
+    "advanced-global-refunds-05": {
+      "event-identity": [
+        "advanced-global-refunds-05/evaluation/delimited-identity",
+        "advanced-global-refunds-05/evaluation/identity-reuse",
+        "advanced-global-refunds-05/evaluation/routing-alias"
+      ],
+      "integer-cents": [
+        "advanced-global-refunds-05/evaluation/large-capture",
+        "advanced-global-refunds-05/evaluation/large-installments",
+        "advanced-global-refunds-05/evaluation/precision-adjustments"
+      ],
+      "order-attribution": [
+        "advanced-global-refunds-05/evaluation/shuffled-charge",
+        "advanced-global-refunds-05/evaluation/merchant-fanout",
+        "advanced-global-refunds-05/evaluation/overlapping-accounts"
+      ]
+    },
+    "advanced-global-refunds-06": {
+      "installments": [
+        "advanced-global-refunds-06/evaluation/equal-charges",
+        "advanced-global-refunds-06/evaluation/one-cent-payments",
+        "advanced-global-refunds-06/evaluation/same-amount-orders"
+      ],
+      "last-delivery": [
+        "advanced-global-refunds-06/evaluation/conflicting-retry",
+        "advanced-global-refunds-06/evaluation/interleaved-retry",
+        "advanced-global-refunds-06/evaluation/reverse-arrival"
+      ],
+      "zero-balance": [
+        "advanced-global-refunds-06/evaluation/full-refund",
+        "advanced-global-refunds-06/evaluation/partial-balance",
+        "advanced-global-refunds-06/evaluation/unfunded-orders"
+      ]
+    },
+    "advanced-global-refunds-07": {
+      "batch-replay": [
+        "advanced-global-refunds-07/evaluation/conflicting-retry",
+        "advanced-global-refunds-07/evaluation/interleaved-retry",
+        "advanced-global-refunds-07/evaluation/reverse-arrival"
+      ],
+      "fees": [
+        "advanced-global-refunds-07/evaluation/fee-only",
+        "advanced-global-refunds-07/evaluation/fee-on-capture",
+        "advanced-global-refunds-07/evaluation/fees-across-orders"
+      ],
+      "report-schema": [
+        "advanced-global-refunds-07/evaluation/partial-balance",
+        "advanced-global-refunds-07/evaluation/unfunded-orders",
+        "advanced-global-refunds-07/evaluation/zero-and-exact"
+      ]
+    },
+    "advanced-global-refunds-08": {
+      "refunds": [
+        "advanced-global-refunds-08/evaluation/multiple-refunds",
+        "advanced-global-refunds-08/evaluation/partial-refund",
+        "advanced-global-refunds-08/evaluation/refund-and-fee"
+      ],
+      "status-threshold": [
+        "advanced-global-refunds-08/evaluation/exact-due",
+        "advanced-global-refunds-08/evaluation/zero-and-exact",
+        "advanced-global-refunds-08/evaluation/neighboring-due"
+      ],
+      "input-mutation": [
+        "advanced-global-refunds-08/evaluation/separated-installments",
+        "advanced-global-refunds-08/evaluation/shuffled-charge",
+        "advanced-global-refunds-08/evaluation/interleaved-retry"
+      ]
+    },
+    "advanced-global-refunds-09": {
+      "last-delivery": [
+        "advanced-global-refunds-09/evaluation/conflicting-retry",
+        "advanced-global-refunds-09/evaluation/interleaved-retry",
+        "advanced-global-refunds-09/evaluation/reverse-arrival"
+      ],
+      "integer-cents": [
+        "advanced-global-refunds-09/evaluation/large-capture",
+        "advanced-global-refunds-09/evaluation/large-installments",
+        "advanced-global-refunds-09/evaluation/precision-adjustments"
+      ],
+      "order-attribution": [
+        "advanced-global-refunds-09/evaluation/shuffled-charge",
+        "advanced-global-refunds-09/evaluation/merchant-fanout",
+        "advanced-global-refunds-09/evaluation/overlapping-accounts"
+      ]
+    },
+    "advanced-global-refunds-10": {
+      "event-identity": [
+        "advanced-global-refunds-10/evaluation/delimited-identity",
+        "advanced-global-refunds-10/evaluation/identity-reuse",
+        "advanced-global-refunds-10/evaluation/overlapping-accounts"
+      ],
+      "zero-balance": [
+        "advanced-global-refunds-10/evaluation/partial-balance",
+        "advanced-global-refunds-10/evaluation/unfunded-orders",
+        "advanced-global-refunds-10/evaluation/zero-and-exact"
+      ],
+      "input-mutation": [
+        "advanced-global-refunds-10/evaluation/separated-installments",
+        "advanced-global-refunds-10/evaluation/shuffled-charge",
+        "advanced-global-refunds-10/evaluation/interleaved-retry"
+      ]
+    },
+    "advanced-global-refunds-11": {
+      "batch-replay": [
+        "advanced-global-refunds-11/evaluation/conflicting-retry",
+        "advanced-global-refunds-11/evaluation/interleaved-retry",
+        "advanced-global-refunds-11/evaluation/reverse-arrival"
+      ],
+      "order-attribution": [
+        "advanced-global-refunds-11/evaluation/merchant-fanout",
+        "advanced-global-refunds-11/evaluation/overlapping-accounts",
+        "advanced-global-refunds-11/evaluation/shared-account"
+      ],
+      "report-schema": [
+        "advanced-global-refunds-11/evaluation/partial-balance",
+        "advanced-global-refunds-11/evaluation/unfunded-orders",
+        "advanced-global-refunds-11/evaluation/zero-and-exact"
+      ]
+    },
+    "advanced-global-refunds-12": {
+      "installments": [
+        "advanced-global-refunds-12/evaluation/equal-charges",
+        "advanced-global-refunds-12/evaluation/one-cent-payments",
+        "advanced-global-refunds-12/evaluation/same-amount-orders"
+      ],
+      "fees": [
+        "advanced-global-refunds-12/evaluation/fee-only",
+        "advanced-global-refunds-12/evaluation/fee-on-capture",
+        "advanced-global-refunds-12/evaluation/fees-across-orders"
+      ],
+      "input-mutation": [
+        "advanced-global-refunds-12/evaluation/separated-installments",
+        "advanced-global-refunds-12/evaluation/shuffled-charge",
+        "advanced-global-refunds-12/evaluation/interleaved-retry"
+      ]
+    },
+    "advanced-global-refunds-13": {
+      "event-identity": [
+        "advanced-global-refunds-13/evaluation/delimited-identity",
+        "advanced-global-refunds-13/evaluation/identity-reuse",
+        "advanced-global-refunds-13/evaluation/routing-alias"
+      ],
+      "status-threshold": [
+        "advanced-global-refunds-13/evaluation/exact-due",
+        "advanced-global-refunds-13/evaluation/neighboring-due",
+        "advanced-global-refunds-13/evaluation/split-due"
+      ],
+      "order-attribution": [
+        "advanced-global-refunds-13/evaluation/shuffled-charge",
+        "advanced-global-refunds-13/evaluation/merchant-fanout",
+        "advanced-global-refunds-13/evaluation/overlapping-accounts"
+      ]
+    },
+    "advanced-global-refunds-14": {
+      "last-delivery": [
+        "advanced-global-refunds-14/evaluation/conflicting-retry",
+        "advanced-global-refunds-14/evaluation/interleaved-retry",
+        "advanced-global-refunds-14/evaluation/reverse-arrival"
+      ],
+      "refunds": [
+        "advanced-global-refunds-14/evaluation/multiple-refunds",
+        "advanced-global-refunds-14/evaluation/partial-refund",
+        "advanced-global-refunds-14/evaluation/refund-and-fee"
+      ],
+      "input-mutation": [
+        "advanced-global-refunds-14/evaluation/separated-installments",
+        "advanced-global-refunds-14/evaluation/shuffled-charge",
+        "advanced-global-refunds-14/evaluation/whole-retry"
+      ]
+    },
+    "advanced-global-refunds-15": {
+      "installments": [
+        "advanced-global-refunds-15/evaluation/equal-charges",
+        "advanced-global-refunds-15/evaluation/one-cent-payments",
+        "advanced-global-refunds-15/evaluation/same-amount-orders"
+      ],
+      "batch-replay": [
+        "advanced-global-refunds-15/evaluation/conflicting-retry",
+        "advanced-global-refunds-15/evaluation/interleaved-retry",
+        "advanced-global-refunds-15/evaluation/reverse-arrival"
+      ],
+      "order-attribution": [
+        "advanced-global-refunds-15/evaluation/merchant-fanout",
+        "advanced-global-refunds-15/evaluation/overlapping-accounts",
+        "advanced-global-refunds-15/evaluation/shared-account"
+      ]
+    },
+    "advanced-global-refunds-16": {
+      "event-identity": [
+        "advanced-global-refunds-16/evaluation/delimited-identity",
+        "advanced-global-refunds-16/evaluation/identity-reuse",
+        "advanced-global-refunds-16/evaluation/overlapping-accounts"
+      ],
+      "last-delivery": [
+        "advanced-global-refunds-16/evaluation/conflicting-retry",
+        "advanced-global-refunds-16/evaluation/interleaved-retry",
+        "advanced-global-refunds-16/evaluation/reverse-arrival"
+      ],
+      "input-mutation": [
+        "advanced-global-refunds-16/evaluation/separated-installments",
+        "advanced-global-refunds-16/evaluation/shuffled-charge",
+        "advanced-global-refunds-16/evaluation/whole-retry"
+      ]
+    },
+    "advanced-global-refunds-17": {
+      "integer-cents": [
+        "advanced-global-refunds-17/evaluation/large-capture",
+        "advanced-global-refunds-17/evaluation/precision-edge",
+        "advanced-global-refunds-17/evaluation/large-installments"
+      ],
+      "order-attribution": [
+        "advanced-global-refunds-17/evaluation/merchant-fanout",
+        "advanced-global-refunds-17/evaluation/overlapping-accounts",
+        "advanced-global-refunds-17/evaluation/shared-account"
+      ],
+      "input-mutation": [
+        "advanced-global-refunds-17/evaluation/interleaved-retry",
+        "advanced-global-refunds-17/evaluation/reverse-arrival",
+        "advanced-global-refunds-17/evaluation/separated-installments"
+      ]
+    },
+    "advanced-global-refunds-fees-01": {
+      "installments": [
+        "advanced-global-refunds-fees-01/evaluation/equal-charges",
+        "advanced-global-refunds-fees-01/evaluation/one-cent-payments",
+        "advanced-global-refunds-fees-01/evaluation/same-amount-orders"
+      ],
+      "integer-cents": [
+        "advanced-global-refunds-fees-01/evaluation/large-capture",
+        "advanced-global-refunds-fees-01/evaluation/large-installments",
+        "advanced-global-refunds-fees-01/evaluation/precision-adjustments"
+      ],
+      "zero-balance": [
+        "advanced-global-refunds-fees-01/evaluation/full-refund",
+        "advanced-global-refunds-fees-01/evaluation/partial-balance",
+        "advanced-global-refunds-fees-01/evaluation/unfunded-orders"
+      ]
+    },
+    "advanced-global-refunds-fees-02": {
+      "event-identity": [
+        "advanced-global-refunds-fees-02/evaluation/delimited-identity",
+        "advanced-global-refunds-fees-02/evaluation/identity-reuse",
+        "advanced-global-refunds-fees-02/evaluation/overlapping-accounts"
+      ],
+      "last-delivery": [
+        "advanced-global-refunds-fees-02/evaluation/conflicting-retry",
+        "advanced-global-refunds-fees-02/evaluation/interleaved-retry",
+        "advanced-global-refunds-fees-02/evaluation/reverse-arrival"
+      ],
+      "status-threshold": [
+        "advanced-global-refunds-fees-02/evaluation/exact-due",
+        "advanced-global-refunds-fees-02/evaluation/neighboring-due",
+        "advanced-global-refunds-fees-02/evaluation/split-due"
+      ]
+    },
+    "advanced-global-refunds-fees-03": {
+      "batch-replay": [
+        "advanced-global-refunds-fees-03/evaluation/conflicting-retry",
+        "advanced-global-refunds-fees-03/evaluation/interleaved-retry",
+        "advanced-global-refunds-fees-03/evaluation/reverse-arrival"
+      ],
+      "fees": [
+        "advanced-global-refunds-fees-03/evaluation/fee-on-capture",
+        "advanced-global-refunds-fees-03/evaluation/fee-only",
+        "advanced-global-refunds-fees-03/evaluation/fees-across-orders"
+      ],
+      "report-schema": [
+        "advanced-global-refunds-fees-03/evaluation/partial-balance",
+        "advanced-global-refunds-fees-03/evaluation/unfunded-orders",
+        "advanced-global-refunds-fees-03/evaluation/zero-and-exact"
+      ]
+    },
+    "advanced-global-refunds-fees-04": {
+      "refunds": [
+        "advanced-global-refunds-fees-04/evaluation/multiple-refunds",
+        "advanced-global-refunds-fees-04/evaluation/partial-refund",
+        "advanced-global-refunds-fees-04/evaluation/refund-and-fee"
+      ],
+      "order-attribution": [
+        "advanced-global-refunds-fees-04/evaluation/merchant-fanout",
+        "advanced-global-refunds-fees-04/evaluation/overlapping-accounts",
+        "advanced-global-refunds-fees-04/evaluation/shared-account"
+      ],
+      "input-mutation": [
+        "advanced-global-refunds-fees-04/evaluation/separated-installments",
+        "advanced-global-refunds-fees-04/evaluation/interleaved-retry",
+        "advanced-global-refunds-fees-04/evaluation/reverse-arrival"
+      ]
+    },
+    "advanced-global-refunds-fees-05": {
+      "event-identity": [
+        "advanced-global-refunds-fees-05/evaluation/delimited-identity",
+        "advanced-global-refunds-fees-05/evaluation/identity-reuse",
+        "advanced-global-refunds-fees-05/evaluation/routing-alias"
+      ],
+      "integer-cents": [
+        "advanced-global-refunds-fees-05/evaluation/large-capture",
+        "advanced-global-refunds-fees-05/evaluation/large-installments",
+        "advanced-global-refunds-fees-05/evaluation/precision-adjustments"
+      ],
+      "order-attribution": [
+        "advanced-global-refunds-fees-05/evaluation/shuffled-charge",
+        "advanced-global-refunds-fees-05/evaluation/merchant-fanout",
+        "advanced-global-refunds-fees-05/evaluation/overlapping-accounts"
+      ]
+    },
+    "advanced-global-refunds-fees-06": {
+      "last-delivery": [
+        "advanced-global-refunds-fees-06/evaluation/conflicting-retry",
+        "advanced-global-refunds-fees-06/evaluation/interleaved-retry",
+        "advanced-global-refunds-fees-06/evaluation/reverse-arrival"
+      ],
+      "zero-balance": [
+        "advanced-global-refunds-fees-06/evaluation/partial-balance",
+        "advanced-global-refunds-fees-06/evaluation/unfunded-orders",
+        "advanced-global-refunds-fees-06/evaluation/zero-and-exact"
+      ],
+      "input-mutation": [
+        "advanced-global-refunds-fees-06/evaluation/separated-installments",
+        "advanced-global-refunds-fees-06/evaluation/shuffled-charge",
+        "advanced-global-refunds-fees-06/evaluation/whole-retry"
+      ]
+    },
+    "advanced-global-refunds-fees-07": {
+      "installments": [
+        "advanced-global-refunds-fees-07/evaluation/equal-charges",
+        "advanced-global-refunds-fees-07/evaluation/one-cent-payments",
+        "advanced-global-refunds-fees-07/evaluation/same-amount-orders"
+      ],
+      "batch-replay": [
+        "advanced-global-refunds-fees-07/evaluation/conflicting-retry",
+        "advanced-global-refunds-fees-07/evaluation/interleaved-retry",
+        "advanced-global-refunds-fees-07/evaluation/reverse-arrival"
+      ],
+      "fees": [
+        "advanced-global-refunds-fees-07/evaluation/fee-on-capture",
+        "advanced-global-refunds-fees-07/evaluation/fee-only",
+        "advanced-global-refunds-fees-07/evaluation/fees-across-orders"
+      ]
+    },
+    "advanced-global-refunds-fees-08": {
+      "refunds": [
+        "advanced-global-refunds-fees-08/evaluation/multiple-refunds",
+        "advanced-global-refunds-fees-08/evaluation/partial-refund",
+        "advanced-global-refunds-fees-08/evaluation/refund-and-fee"
+      ],
+      "status-threshold": [
+        "advanced-global-refunds-fees-08/evaluation/exact-due",
+        "advanced-global-refunds-fees-08/evaluation/neighboring-due",
+        "advanced-global-refunds-fees-08/evaluation/split-due"
+      ],
+      "order-attribution": [
+        "advanced-global-refunds-fees-08/evaluation/merchant-fanout",
+        "advanced-global-refunds-fees-08/evaluation/overlapping-accounts",
+        "advanced-global-refunds-fees-08/evaluation/shared-account"
+      ]
+    },
+    "advanced-global-refunds-fees-09": {
+      "installments": [
+        "advanced-global-refunds-fees-09/evaluation/equal-charges",
+        "advanced-global-refunds-fees-09/evaluation/one-cent-payments",
+        "advanced-global-refunds-fees-09/evaluation/same-amount-orders"
+      ],
+      "input-mutation": [
+        "advanced-global-refunds-fees-09/evaluation/interleaved-retry",
+        "advanced-global-refunds-fees-09/evaluation/reverse-arrival",
+        "advanced-global-refunds-fees-09/evaluation/separated-installments"
+      ],
+      "report-schema": [
+        "advanced-global-refunds-fees-09/evaluation/partial-balance",
+        "advanced-global-refunds-fees-09/evaluation/unfunded-orders",
+        "advanced-global-refunds-fees-09/evaluation/zero-and-exact"
+      ]
+    },
+    "advanced-global-refunds-fees-10": {
+      "integer-cents": [
+        "advanced-global-refunds-fees-10/evaluation/large-capture",
+        "advanced-global-refunds-fees-10/evaluation/precision-edge",
+        "advanced-global-refunds-fees-10/evaluation/large-installments"
+      ],
+      "zero-balance": [
+        "advanced-global-refunds-fees-10/evaluation/partial-balance",
+        "advanced-global-refunds-fees-10/evaluation/unfunded-orders",
+        "advanced-global-refunds-fees-10/evaluation/zero-and-exact"
+      ],
+      "input-mutation": [
+        "advanced-global-refunds-fees-10/evaluation/separated-installments",
+        "advanced-global-refunds-fees-10/evaluation/shuffled-charge",
+        "advanced-global-refunds-fees-10/evaluation/interleaved-retry"
+      ]
+    },
+    "advanced-global-refunds-fees-11": {
+      "last-delivery": [
+        "advanced-global-refunds-fees-11/evaluation/conflicting-retry",
+        "advanced-global-refunds-fees-11/evaluation/interleaved-retry",
+        "advanced-global-refunds-fees-11/evaluation/reverse-arrival"
+      ],
+      "status-threshold": [
+        "advanced-global-refunds-fees-11/evaluation/exact-due",
+        "advanced-global-refunds-fees-11/evaluation/neighboring-due",
+        "advanced-global-refunds-fees-11/evaluation/split-due"
+      ],
+      "order-attribution": [
+        "advanced-global-refunds-fees-11/evaluation/shuffled-charge",
+        "advanced-global-refunds-fees-11/evaluation/merchant-fanout",
+        "advanced-global-refunds-fees-11/evaluation/overlapping-accounts"
+      ]
+    },
+    "advanced-global-refunds-fees-12": {
+      "event-identity": [
+        "advanced-global-refunds-fees-12/evaluation/delimited-identity",
+        "advanced-global-refunds-fees-12/evaluation/identity-reuse",
+        "advanced-global-refunds-fees-12/evaluation/routing-alias"
+      ],
+      "batch-replay": [
+        "advanced-global-refunds-fees-12/evaluation/conflicting-retry",
+        "advanced-global-refunds-fees-12/evaluation/interleaved-retry",
+        "advanced-global-refunds-fees-12/evaluation/reverse-arrival"
+      ],
+      "order-attribution": [
+        "advanced-global-refunds-fees-12/evaluation/shuffled-charge",
+        "advanced-global-refunds-fees-12/evaluation/merchant-fanout",
+        "advanced-global-refunds-fees-12/evaluation/overlapping-accounts"
+      ]
+    },
+    "advanced-global-refunds-fees-13": {
+      "event-identity": [
+        "advanced-global-refunds-fees-13/evaluation/delimited-identity",
+        "advanced-global-refunds-fees-13/evaluation/identity-reuse",
+        "advanced-global-refunds-fees-13/evaluation/overlapping-accounts"
+      ],
+      "fees": [
+        "advanced-global-refunds-fees-13/evaluation/fee-on-capture",
+        "advanced-global-refunds-fees-13/evaluation/fee-only",
+        "advanced-global-refunds-fees-13/evaluation/fees-across-orders"
+      ],
+      "input-mutation": [
+        "advanced-global-refunds-fees-13/evaluation/separated-installments",
+        "advanced-global-refunds-fees-13/evaluation/shuffled-charge",
+        "advanced-global-refunds-fees-13/evaluation/interleaved-retry"
+      ]
+    },
+    "advanced-global-refunds-fees-14": {
+      "installments": [
+        "advanced-global-refunds-fees-14/evaluation/equal-charges",
+        "advanced-global-refunds-fees-14/evaluation/one-cent-payments",
+        "advanced-global-refunds-fees-14/evaluation/same-amount-orders"
+      ],
+      "order-attribution": [
+        "advanced-global-refunds-fees-14/evaluation/merchant-fanout",
+        "advanced-global-refunds-fees-14/evaluation/overlapping-accounts",
+        "advanced-global-refunds-fees-14/evaluation/shared-account"
+      ],
+      "report-schema": [
+        "advanced-global-refunds-fees-14/evaluation/partial-balance",
+        "advanced-global-refunds-fees-14/evaluation/unfunded-orders",
+        "advanced-global-refunds-fees-14/evaluation/zero-and-exact"
+      ]
+    },
+    "advanced-global-refunds-fees-15": {
+      "last-delivery": [
+        "advanced-global-refunds-fees-15/evaluation/conflicting-retry",
+        "advanced-global-refunds-fees-15/evaluation/interleaved-retry",
+        "advanced-global-refunds-fees-15/evaluation/reverse-arrival"
+      ],
+      "refunds": [
+        "advanced-global-refunds-fees-15/evaluation/multiple-refunds",
+        "advanced-global-refunds-fees-15/evaluation/partial-refund",
+        "advanced-global-refunds-fees-15/evaluation/refund-and-fee"
+      ],
+      "input-mutation": [
+        "advanced-global-refunds-fees-15/evaluation/separated-installments",
+        "advanced-global-refunds-fees-15/evaluation/shuffled-charge",
+        "advanced-global-refunds-fees-15/evaluation/whole-retry"
+      ]
+    },
+    "advanced-global-refunds-fees-16": {
+      "batch-replay": [
+        "advanced-global-refunds-fees-16/evaluation/conflicting-retry",
+        "advanced-global-refunds-fees-16/evaluation/interleaved-retry",
+        "advanced-global-refunds-fees-16/evaluation/reverse-arrival"
+      ],
+      "integer-cents": [
+        "advanced-global-refunds-fees-16/evaluation/large-capture",
+        "advanced-global-refunds-fees-16/evaluation/precision-edge",
+        "advanced-global-refunds-fees-16/evaluation/large-installments"
+      ],
+      "order-attribution": [
+        "advanced-global-refunds-fees-16/evaluation/merchant-fanout",
+        "advanced-global-refunds-fees-16/evaluation/overlapping-accounts",
+        "advanced-global-refunds-fees-16/evaluation/shared-account"
+      ]
+    },
+    "advanced-peraccount-captures-01": {
+      "installments": [
+        "advanced-peraccount-captures-01/evaluation/equal-charges",
+        "advanced-peraccount-captures-01/evaluation/one-cent-payments",
+        "advanced-peraccount-captures-01/evaluation/same-amount-orders"
+      ],
+      "integer-cents": [
+        "advanced-peraccount-captures-01/evaluation/large-capture",
+        "advanced-peraccount-captures-01/evaluation/large-installments",
+        "advanced-peraccount-captures-01/evaluation/precision-adjustments"
+      ],
+      "zero-balance": [
+        "advanced-peraccount-captures-01/evaluation/full-refund",
+        "advanced-peraccount-captures-01/evaluation/partial-balance",
+        "advanced-peraccount-captures-01/evaluation/unfunded-orders"
+      ]
+    },
+    "advanced-peraccount-captures-02": {
+      "fees": [
+        "advanced-peraccount-captures-02/evaluation/fee-only",
+        "advanced-peraccount-captures-02/evaluation/fees-across-orders",
+        "advanced-peraccount-captures-02/evaluation/multiple-fees"
+      ],
+      "status-threshold": [
+        "advanced-peraccount-captures-02/evaluation/exact-due",
+        "advanced-peraccount-captures-02/evaluation/neighboring-due",
+        "advanced-peraccount-captures-02/evaluation/split-due"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-captures-02/evaluation/merchant-fanout",
+        "advanced-peraccount-captures-02/evaluation/overlapping-accounts",
+        "advanced-peraccount-captures-02/evaluation/shared-account"
+      ]
+    },
+    "advanced-peraccount-captures-03": {
+      "last-delivery": [
+        "advanced-peraccount-captures-03/evaluation/conflicting-retry",
+        "advanced-peraccount-captures-03/evaluation/interleaved-retry",
+        "advanced-peraccount-captures-03/evaluation/reverse-arrival"
+      ],
+      "input-mutation": [
+        "advanced-peraccount-captures-03/evaluation/separated-installments",
+        "advanced-peraccount-captures-03/evaluation/shuffled-charge",
+        "advanced-peraccount-captures-03/evaluation/whole-retry"
+      ],
+      "report-schema": [
+        "advanced-peraccount-captures-03/evaluation/partial-balance",
+        "advanced-peraccount-captures-03/evaluation/unfunded-orders",
+        "advanced-peraccount-captures-03/evaluation/zero-and-exact"
+      ]
+    },
+    "advanced-peraccount-captures-04": {
+      "batch-replay": [
+        "advanced-peraccount-captures-04/evaluation/conflicting-retry",
+        "advanced-peraccount-captures-04/evaluation/interleaved-retry",
+        "advanced-peraccount-captures-04/evaluation/reverse-arrival"
+      ],
+      "refunds": [
+        "advanced-peraccount-captures-04/evaluation/refund-only",
+        "advanced-peraccount-captures-04/evaluation/multiple-refunds",
+        "advanced-peraccount-captures-04/evaluation/partial-refund"
+      ],
+      "report-schema": [
+        "advanced-peraccount-captures-04/evaluation/partial-balance",
+        "advanced-peraccount-captures-04/evaluation/unfunded-orders",
+        "advanced-peraccount-captures-04/evaluation/zero-and-exact"
+      ]
+    },
+    "advanced-peraccount-captures-05": {
+      "integer-cents": [
+        "advanced-peraccount-captures-05/evaluation/large-capture",
+        "advanced-peraccount-captures-05/evaluation/precision-edge",
+        "advanced-peraccount-captures-05/evaluation/large-installments"
+      ],
+      "zero-balance": [
+        "advanced-peraccount-captures-05/evaluation/partial-balance",
+        "advanced-peraccount-captures-05/evaluation/unfunded-orders",
+        "advanced-peraccount-captures-05/evaluation/zero-and-exact"
+      ],
+      "input-mutation": [
+        "advanced-peraccount-captures-05/evaluation/separated-installments",
+        "advanced-peraccount-captures-05/evaluation/shuffled-charge",
+        "advanced-peraccount-captures-05/evaluation/interleaved-retry"
+      ]
+    },
+    "advanced-peraccount-captures-06": {
+      "installments": [
+        "advanced-peraccount-captures-06/evaluation/equal-charges",
+        "advanced-peraccount-captures-06/evaluation/one-cent-payments",
+        "advanced-peraccount-captures-06/evaluation/same-amount-orders"
+      ],
+      "last-delivery": [
+        "advanced-peraccount-captures-06/evaluation/conflicting-retry",
+        "advanced-peraccount-captures-06/evaluation/interleaved-retry",
+        "advanced-peraccount-captures-06/evaluation/reverse-arrival"
+      ],
+      "fees": [
+        "advanced-peraccount-captures-06/evaluation/fee-only",
+        "advanced-peraccount-captures-06/evaluation/fee-on-capture",
+        "advanced-peraccount-captures-06/evaluation/fees-across-orders"
+      ]
+    },
+    "advanced-peraccount-captures-07": {
+      "batch-replay": [
+        "advanced-peraccount-captures-07/evaluation/conflicting-retry",
+        "advanced-peraccount-captures-07/evaluation/interleaved-retry",
+        "advanced-peraccount-captures-07/evaluation/reverse-arrival"
+      ],
+      "status-threshold": [
+        "advanced-peraccount-captures-07/evaluation/exact-due",
+        "advanced-peraccount-captures-07/evaluation/zero-and-exact",
+        "advanced-peraccount-captures-07/evaluation/neighboring-due"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-captures-07/evaluation/merchant-fanout",
+        "advanced-peraccount-captures-07/evaluation/overlapping-accounts",
+        "advanced-peraccount-captures-07/evaluation/shared-account"
+      ]
+    },
+    "advanced-peraccount-captures-08": {
+      "installments": [
+        "advanced-peraccount-captures-08/evaluation/equal-charges",
+        "advanced-peraccount-captures-08/evaluation/one-cent-payments",
+        "advanced-peraccount-captures-08/evaluation/same-amount-orders"
+      ],
+      "refunds": [
+        "advanced-peraccount-captures-08/evaluation/refund-only",
+        "advanced-peraccount-captures-08/evaluation/multiple-refunds",
+        "advanced-peraccount-captures-08/evaluation/partial-refund"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-captures-08/evaluation/merchant-fanout",
+        "advanced-peraccount-captures-08/evaluation/overlapping-accounts",
+        "advanced-peraccount-captures-08/evaluation/shared-account"
+      ]
+    },
+    "advanced-peraccount-captures-09": {
+      "last-delivery": [
+        "advanced-peraccount-captures-09/evaluation/conflicting-retry",
+        "advanced-peraccount-captures-09/evaluation/interleaved-retry",
+        "advanced-peraccount-captures-09/evaluation/reverse-arrival"
+      ],
+      "integer-cents": [
+        "advanced-peraccount-captures-09/evaluation/large-capture",
+        "advanced-peraccount-captures-09/evaluation/precision-edge",
+        "advanced-peraccount-captures-09/evaluation/large-installments"
+      ],
+      "input-mutation": [
+        "advanced-peraccount-captures-09/evaluation/separated-installments",
+        "advanced-peraccount-captures-09/evaluation/shuffled-charge",
+        "advanced-peraccount-captures-09/evaluation/whole-retry"
+      ]
+    },
+    "advanced-peraccount-captures-10": {
+      "installments": [
+        "advanced-peraccount-captures-10/evaluation/equal-charges",
+        "advanced-peraccount-captures-10/evaluation/one-cent-payments",
+        "advanced-peraccount-captures-10/evaluation/same-amount-orders"
+      ],
+      "batch-replay": [
+        "advanced-peraccount-captures-10/evaluation/conflicting-retry",
+        "advanced-peraccount-captures-10/evaluation/interleaved-retry",
+        "advanced-peraccount-captures-10/evaluation/reverse-arrival"
+      ],
+      "report-schema": [
+        "advanced-peraccount-captures-10/evaluation/partial-balance",
+        "advanced-peraccount-captures-10/evaluation/unfunded-orders",
+        "advanced-peraccount-captures-10/evaluation/zero-and-exact"
+      ]
+    },
+    "advanced-peraccount-captures-11": {
+      "zero-balance": [
+        "advanced-peraccount-captures-11/evaluation/partial-balance",
+        "advanced-peraccount-captures-11/evaluation/unfunded-orders",
+        "advanced-peraccount-captures-11/evaluation/zero-and-exact"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-captures-11/evaluation/shuffled-charge",
+        "advanced-peraccount-captures-11/evaluation/merchant-fanout",
+        "advanced-peraccount-captures-11/evaluation/overlapping-accounts"
+      ],
+      "input-mutation": [
+        "advanced-peraccount-captures-11/evaluation/separated-installments",
+        "advanced-peraccount-captures-11/evaluation/interleaved-retry",
+        "advanced-peraccount-captures-11/evaluation/reverse-arrival"
+      ]
+    },
+    "advanced-peraccount-captures-12": {
+      "last-delivery": [
+        "advanced-peraccount-captures-12/evaluation/conflicting-retry",
+        "advanced-peraccount-captures-12/evaluation/interleaved-retry",
+        "advanced-peraccount-captures-12/evaluation/reverse-arrival"
+      ],
+      "fees": [
+        "advanced-peraccount-captures-12/evaluation/fee-only",
+        "advanced-peraccount-captures-12/evaluation/fee-on-capture",
+        "advanced-peraccount-captures-12/evaluation/fees-across-orders"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-captures-12/evaluation/shuffled-charge",
+        "advanced-peraccount-captures-12/evaluation/merchant-fanout",
+        "advanced-peraccount-captures-12/evaluation/overlapping-accounts"
+      ]
+    },
+    "advanced-peraccount-captures-13": {
+      "installments": [
+        "advanced-peraccount-captures-13/evaluation/equal-charges",
+        "advanced-peraccount-captures-13/evaluation/one-cent-payments",
+        "advanced-peraccount-captures-13/evaluation/same-amount-orders"
+      ],
+      "status-threshold": [
+        "advanced-peraccount-captures-13/evaluation/exact-due",
+        "advanced-peraccount-captures-13/evaluation/zero-and-exact",
+        "advanced-peraccount-captures-13/evaluation/neighboring-due"
+      ],
+      "input-mutation": [
+        "advanced-peraccount-captures-13/evaluation/interleaved-retry",
+        "advanced-peraccount-captures-13/evaluation/reverse-arrival",
+        "advanced-peraccount-captures-13/evaluation/separated-installments"
+      ]
+    },
+    "advanced-peraccount-captures-14": {
+      "refunds": [
+        "advanced-peraccount-captures-14/evaluation/multiple-refunds",
+        "advanced-peraccount-captures-14/evaluation/partial-refund",
+        "advanced-peraccount-captures-14/evaluation/refund-and-fee"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-captures-14/evaluation/merchant-fanout",
+        "advanced-peraccount-captures-14/evaluation/overlapping-accounts",
+        "advanced-peraccount-captures-14/evaluation/shared-account"
+      ],
+      "input-mutation": [
+        "advanced-peraccount-captures-14/evaluation/separated-installments",
+        "advanced-peraccount-captures-14/evaluation/interleaved-retry",
+        "advanced-peraccount-captures-14/evaluation/reverse-arrival"
+      ]
+    },
+    "advanced-peraccount-captures-15": {
+      "installments": [
+        "advanced-peraccount-captures-15/evaluation/equal-charges",
+        "advanced-peraccount-captures-15/evaluation/one-cent-payments",
+        "advanced-peraccount-captures-15/evaluation/same-amount-orders"
+      ],
+      "zero-balance": [
+        "advanced-peraccount-captures-15/evaluation/full-refund",
+        "advanced-peraccount-captures-15/evaluation/partial-balance",
+        "advanced-peraccount-captures-15/evaluation/unfunded-orders"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-captures-15/evaluation/shuffled-charge",
+        "advanced-peraccount-captures-15/evaluation/merchant-fanout",
+        "advanced-peraccount-captures-15/evaluation/overlapping-accounts"
+      ]
+    },
+    "advanced-peraccount-captures-16": {
+      "installments": [
+        "advanced-peraccount-captures-16/evaluation/equal-charges",
+        "advanced-peraccount-captures-16/evaluation/one-cent-payments",
+        "advanced-peraccount-captures-16/evaluation/same-amount-orders"
+      ],
+      "integer-cents": [
+        "advanced-peraccount-captures-16/evaluation/large-capture",
+        "advanced-peraccount-captures-16/evaluation/precision-edge",
+        "advanced-peraccount-captures-16/evaluation/large-installments"
+      ],
+      "input-mutation": [
+        "advanced-peraccount-captures-16/evaluation/interleaved-retry",
+        "advanced-peraccount-captures-16/evaluation/reverse-arrival",
+        "advanced-peraccount-captures-16/evaluation/separated-installments"
+      ]
+    },
+    "advanced-peraccount-refunds-01": {
+      "installments": [
+        "advanced-peraccount-refunds-01/evaluation/equal-charges",
+        "advanced-peraccount-refunds-01/evaluation/one-cent-payments",
+        "advanced-peraccount-refunds-01/evaluation/same-amount-orders"
+      ],
+      "integer-cents": [
+        "advanced-peraccount-refunds-01/evaluation/large-capture",
+        "advanced-peraccount-refunds-01/evaluation/large-installments",
+        "advanced-peraccount-refunds-01/evaluation/precision-adjustments"
+      ],
+      "zero-balance": [
+        "advanced-peraccount-refunds-01/evaluation/full-refund",
+        "advanced-peraccount-refunds-01/evaluation/partial-balance",
+        "advanced-peraccount-refunds-01/evaluation/unfunded-orders"
+      ]
+    },
+    "advanced-peraccount-refunds-02": {
+      "fees": [
+        "advanced-peraccount-refunds-02/evaluation/fee-only",
+        "advanced-peraccount-refunds-02/evaluation/fees-across-orders",
+        "advanced-peraccount-refunds-02/evaluation/multiple-fees"
+      ],
+      "status-threshold": [
+        "advanced-peraccount-refunds-02/evaluation/exact-due",
+        "advanced-peraccount-refunds-02/evaluation/neighboring-due",
+        "advanced-peraccount-refunds-02/evaluation/split-due"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-refunds-02/evaluation/merchant-fanout",
+        "advanced-peraccount-refunds-02/evaluation/overlapping-accounts",
+        "advanced-peraccount-refunds-02/evaluation/shared-account"
+      ]
+    },
+    "advanced-peraccount-refunds-03": {
+      "last-delivery": [
+        "advanced-peraccount-refunds-03/evaluation/conflicting-retry",
+        "advanced-peraccount-refunds-03/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-03/evaluation/reverse-arrival"
+      ],
+      "input-mutation": [
+        "advanced-peraccount-refunds-03/evaluation/separated-installments",
+        "advanced-peraccount-refunds-03/evaluation/shuffled-charge",
+        "advanced-peraccount-refunds-03/evaluation/whole-retry"
+      ],
+      "report-schema": [
+        "advanced-peraccount-refunds-03/evaluation/partial-balance",
+        "advanced-peraccount-refunds-03/evaluation/unfunded-orders",
+        "advanced-peraccount-refunds-03/evaluation/zero-and-exact"
+      ]
+    },
+    "advanced-peraccount-refunds-04": {
+      "batch-replay": [
+        "advanced-peraccount-refunds-04/evaluation/conflicting-retry",
+        "advanced-peraccount-refunds-04/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-04/evaluation/reverse-arrival"
+      ],
+      "refunds": [
+        "advanced-peraccount-refunds-04/evaluation/multiple-refunds",
+        "advanced-peraccount-refunds-04/evaluation/partial-refund",
+        "advanced-peraccount-refunds-04/evaluation/refund-and-fee"
+      ],
+      "report-schema": [
+        "advanced-peraccount-refunds-04/evaluation/partial-balance",
+        "advanced-peraccount-refunds-04/evaluation/unfunded-orders",
+        "advanced-peraccount-refunds-04/evaluation/zero-and-exact"
+      ]
+    },
+    "advanced-peraccount-refunds-05": {
+      "integer-cents": [
+        "advanced-peraccount-refunds-05/evaluation/large-capture",
+        "advanced-peraccount-refunds-05/evaluation/precision-edge",
+        "advanced-peraccount-refunds-05/evaluation/large-installments"
+      ],
+      "zero-balance": [
+        "advanced-peraccount-refunds-05/evaluation/partial-balance",
+        "advanced-peraccount-refunds-05/evaluation/unfunded-orders",
+        "advanced-peraccount-refunds-05/evaluation/zero-and-exact"
+      ],
+      "input-mutation": [
+        "advanced-peraccount-refunds-05/evaluation/separated-installments",
+        "advanced-peraccount-refunds-05/evaluation/shuffled-charge",
+        "advanced-peraccount-refunds-05/evaluation/interleaved-retry"
+      ]
+    },
+    "advanced-peraccount-refunds-06": {
+      "installments": [
+        "advanced-peraccount-refunds-06/evaluation/equal-charges",
+        "advanced-peraccount-refunds-06/evaluation/one-cent-payments",
+        "advanced-peraccount-refunds-06/evaluation/same-amount-orders"
+      ],
+      "last-delivery": [
+        "advanced-peraccount-refunds-06/evaluation/conflicting-retry",
+        "advanced-peraccount-refunds-06/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-06/evaluation/reverse-arrival"
+      ],
+      "fees": [
+        "advanced-peraccount-refunds-06/evaluation/fee-only",
+        "advanced-peraccount-refunds-06/evaluation/fee-on-capture",
+        "advanced-peraccount-refunds-06/evaluation/fees-across-orders"
+      ]
+    },
+    "advanced-peraccount-refunds-07": {
+      "batch-replay": [
+        "advanced-peraccount-refunds-07/evaluation/conflicting-retry",
+        "advanced-peraccount-refunds-07/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-07/evaluation/reverse-arrival"
+      ],
+      "status-threshold": [
+        "advanced-peraccount-refunds-07/evaluation/exact-due",
+        "advanced-peraccount-refunds-07/evaluation/zero-and-exact",
+        "advanced-peraccount-refunds-07/evaluation/neighboring-due"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-refunds-07/evaluation/merchant-fanout",
+        "advanced-peraccount-refunds-07/evaluation/overlapping-accounts",
+        "advanced-peraccount-refunds-07/evaluation/shared-account"
+      ]
+    },
+    "advanced-peraccount-refunds-08": {
+      "installments": [
+        "advanced-peraccount-refunds-08/evaluation/equal-charges",
+        "advanced-peraccount-refunds-08/evaluation/one-cent-payments",
+        "advanced-peraccount-refunds-08/evaluation/same-amount-orders"
+      ],
+      "refunds": [
+        "advanced-peraccount-refunds-08/evaluation/multiple-refunds",
+        "advanced-peraccount-refunds-08/evaluation/partial-refund",
+        "advanced-peraccount-refunds-08/evaluation/refund-and-fee"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-refunds-08/evaluation/merchant-fanout",
+        "advanced-peraccount-refunds-08/evaluation/overlapping-accounts",
+        "advanced-peraccount-refunds-08/evaluation/shared-account"
+      ]
+    },
+    "advanced-peraccount-refunds-09": {
+      "last-delivery": [
+        "advanced-peraccount-refunds-09/evaluation/conflicting-retry",
+        "advanced-peraccount-refunds-09/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-09/evaluation/reverse-arrival"
+      ],
+      "integer-cents": [
+        "advanced-peraccount-refunds-09/evaluation/large-capture",
+        "advanced-peraccount-refunds-09/evaluation/precision-edge",
+        "advanced-peraccount-refunds-09/evaluation/large-installments"
+      ],
+      "input-mutation": [
+        "advanced-peraccount-refunds-09/evaluation/separated-installments",
+        "advanced-peraccount-refunds-09/evaluation/shuffled-charge",
+        "advanced-peraccount-refunds-09/evaluation/whole-retry"
+      ]
+    },
+    "advanced-peraccount-refunds-10": {
+      "installments": [
+        "advanced-peraccount-refunds-10/evaluation/equal-charges",
+        "advanced-peraccount-refunds-10/evaluation/one-cent-payments",
+        "advanced-peraccount-refunds-10/evaluation/same-amount-orders"
+      ],
+      "batch-replay": [
+        "advanced-peraccount-refunds-10/evaluation/conflicting-retry",
+        "advanced-peraccount-refunds-10/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-10/evaluation/reverse-arrival"
+      ],
+      "report-schema": [
+        "advanced-peraccount-refunds-10/evaluation/partial-balance",
+        "advanced-peraccount-refunds-10/evaluation/unfunded-orders",
+        "advanced-peraccount-refunds-10/evaluation/zero-and-exact"
+      ]
+    },
+    "advanced-peraccount-refunds-11": {
+      "zero-balance": [
+        "advanced-peraccount-refunds-11/evaluation/partial-balance",
+        "advanced-peraccount-refunds-11/evaluation/unfunded-orders",
+        "advanced-peraccount-refunds-11/evaluation/zero-and-exact"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-refunds-11/evaluation/shuffled-charge",
+        "advanced-peraccount-refunds-11/evaluation/merchant-fanout",
+        "advanced-peraccount-refunds-11/evaluation/overlapping-accounts"
+      ],
+      "input-mutation": [
+        "advanced-peraccount-refunds-11/evaluation/separated-installments",
+        "advanced-peraccount-refunds-11/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-11/evaluation/reverse-arrival"
+      ]
+    },
+    "advanced-peraccount-refunds-12": {
+      "last-delivery": [
+        "advanced-peraccount-refunds-12/evaluation/conflicting-retry",
+        "advanced-peraccount-refunds-12/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-12/evaluation/reverse-arrival"
+      ],
+      "fees": [
+        "advanced-peraccount-refunds-12/evaluation/fee-only",
+        "advanced-peraccount-refunds-12/evaluation/fee-on-capture",
+        "advanced-peraccount-refunds-12/evaluation/fees-across-orders"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-refunds-12/evaluation/shuffled-charge",
+        "advanced-peraccount-refunds-12/evaluation/merchant-fanout",
+        "advanced-peraccount-refunds-12/evaluation/overlapping-accounts"
+      ]
+    },
+    "advanced-peraccount-refunds-13": {
+      "installments": [
+        "advanced-peraccount-refunds-13/evaluation/equal-charges",
+        "advanced-peraccount-refunds-13/evaluation/one-cent-payments",
+        "advanced-peraccount-refunds-13/evaluation/same-amount-orders"
+      ],
+      "status-threshold": [
+        "advanced-peraccount-refunds-13/evaluation/exact-due",
+        "advanced-peraccount-refunds-13/evaluation/zero-and-exact",
+        "advanced-peraccount-refunds-13/evaluation/neighboring-due"
+      ],
+      "input-mutation": [
+        "advanced-peraccount-refunds-13/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-13/evaluation/reverse-arrival",
+        "advanced-peraccount-refunds-13/evaluation/separated-installments"
+      ]
+    },
+    "advanced-peraccount-refunds-14": {
+      "refunds": [
+        "advanced-peraccount-refunds-14/evaluation/multiple-refunds",
+        "advanced-peraccount-refunds-14/evaluation/partial-refund",
+        "advanced-peraccount-refunds-14/evaluation/refund-and-fee"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-refunds-14/evaluation/merchant-fanout",
+        "advanced-peraccount-refunds-14/evaluation/overlapping-accounts",
+        "advanced-peraccount-refunds-14/evaluation/shared-account"
+      ],
+      "input-mutation": [
+        "advanced-peraccount-refunds-14/evaluation/separated-installments",
+        "advanced-peraccount-refunds-14/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-14/evaluation/reverse-arrival"
+      ]
+    },
+    "advanced-peraccount-refunds-15": {
+      "installments": [
+        "advanced-peraccount-refunds-15/evaluation/equal-charges",
+        "advanced-peraccount-refunds-15/evaluation/one-cent-payments",
+        "advanced-peraccount-refunds-15/evaluation/same-amount-orders"
+      ],
+      "zero-balance": [
+        "advanced-peraccount-refunds-15/evaluation/full-refund",
+        "advanced-peraccount-refunds-15/evaluation/partial-balance",
+        "advanced-peraccount-refunds-15/evaluation/unfunded-orders"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-refunds-15/evaluation/shuffled-charge",
+        "advanced-peraccount-refunds-15/evaluation/merchant-fanout",
+        "advanced-peraccount-refunds-15/evaluation/overlapping-accounts"
+      ]
+    },
+    "advanced-peraccount-refunds-16": {
+      "installments": [
+        "advanced-peraccount-refunds-16/evaluation/equal-charges",
+        "advanced-peraccount-refunds-16/evaluation/one-cent-payments",
+        "advanced-peraccount-refunds-16/evaluation/same-amount-orders"
+      ],
+      "integer-cents": [
+        "advanced-peraccount-refunds-16/evaluation/large-capture",
+        "advanced-peraccount-refunds-16/evaluation/precision-edge",
+        "advanced-peraccount-refunds-16/evaluation/large-installments"
+      ],
+      "input-mutation": [
+        "advanced-peraccount-refunds-16/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-16/evaluation/reverse-arrival",
+        "advanced-peraccount-refunds-16/evaluation/separated-installments"
+      ]
+    },
+    "advanced-peraccount-refunds-17": {
+      "installments": [
+        "advanced-peraccount-refunds-17/evaluation/equal-charges",
+        "advanced-peraccount-refunds-17/evaluation/one-cent-payments",
+        "advanced-peraccount-refunds-17/evaluation/same-amount-orders"
+      ],
+      "batch-replay": [
+        "advanced-peraccount-refunds-17/evaluation/conflicting-retry",
+        "advanced-peraccount-refunds-17/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-17/evaluation/reverse-arrival"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-refunds-17/evaluation/merchant-fanout",
+        "advanced-peraccount-refunds-17/evaluation/overlapping-accounts",
+        "advanced-peraccount-refunds-17/evaluation/shared-account"
+      ]
+    },
+    "advanced-peraccount-refunds-fees-01": {
+      "installments": [
+        "advanced-peraccount-refunds-fees-01/evaluation/equal-charges",
+        "advanced-peraccount-refunds-fees-01/evaluation/one-cent-payments",
+        "advanced-peraccount-refunds-fees-01/evaluation/same-amount-orders"
+      ],
+      "integer-cents": [
+        "advanced-peraccount-refunds-fees-01/evaluation/large-capture",
+        "advanced-peraccount-refunds-fees-01/evaluation/large-installments",
+        "advanced-peraccount-refunds-fees-01/evaluation/precision-adjustments"
+      ],
+      "zero-balance": [
+        "advanced-peraccount-refunds-fees-01/evaluation/full-refund",
+        "advanced-peraccount-refunds-fees-01/evaluation/partial-balance",
+        "advanced-peraccount-refunds-fees-01/evaluation/unfunded-orders"
+      ]
+    },
+    "advanced-peraccount-refunds-fees-02": {
+      "fees": [
+        "advanced-peraccount-refunds-fees-02/evaluation/fee-on-capture",
+        "advanced-peraccount-refunds-fees-02/evaluation/fee-only",
+        "advanced-peraccount-refunds-fees-02/evaluation/fees-across-orders"
+      ],
+      "status-threshold": [
+        "advanced-peraccount-refunds-fees-02/evaluation/exact-due",
+        "advanced-peraccount-refunds-fees-02/evaluation/neighboring-due",
+        "advanced-peraccount-refunds-fees-02/evaluation/split-due"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-refunds-fees-02/evaluation/merchant-fanout",
+        "advanced-peraccount-refunds-fees-02/evaluation/overlapping-accounts",
+        "advanced-peraccount-refunds-fees-02/evaluation/shared-account"
+      ]
+    },
+    "advanced-peraccount-refunds-fees-03": {
+      "last-delivery": [
+        "advanced-peraccount-refunds-fees-03/evaluation/conflicting-retry",
+        "advanced-peraccount-refunds-fees-03/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-fees-03/evaluation/reverse-arrival"
+      ],
+      "input-mutation": [
+        "advanced-peraccount-refunds-fees-03/evaluation/separated-installments",
+        "advanced-peraccount-refunds-fees-03/evaluation/shuffled-charge",
+        "advanced-peraccount-refunds-fees-03/evaluation/whole-retry"
+      ],
+      "report-schema": [
+        "advanced-peraccount-refunds-fees-03/evaluation/partial-balance",
+        "advanced-peraccount-refunds-fees-03/evaluation/unfunded-orders",
+        "advanced-peraccount-refunds-fees-03/evaluation/zero-and-exact"
+      ]
+    },
+    "advanced-peraccount-refunds-fees-04": {
+      "batch-replay": [
+        "advanced-peraccount-refunds-fees-04/evaluation/conflicting-retry",
+        "advanced-peraccount-refunds-fees-04/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-fees-04/evaluation/reverse-arrival"
+      ],
+      "refunds": [
+        "advanced-peraccount-refunds-fees-04/evaluation/multiple-refunds",
+        "advanced-peraccount-refunds-fees-04/evaluation/partial-refund",
+        "advanced-peraccount-refunds-fees-04/evaluation/refund-and-fee"
+      ],
+      "report-schema": [
+        "advanced-peraccount-refunds-fees-04/evaluation/partial-balance",
+        "advanced-peraccount-refunds-fees-04/evaluation/unfunded-orders",
+        "advanced-peraccount-refunds-fees-04/evaluation/zero-and-exact"
+      ]
+    },
+    "advanced-peraccount-refunds-fees-05": {
+      "integer-cents": [
+        "advanced-peraccount-refunds-fees-05/evaluation/large-capture",
+        "advanced-peraccount-refunds-fees-05/evaluation/precision-edge",
+        "advanced-peraccount-refunds-fees-05/evaluation/large-installments"
+      ],
+      "zero-balance": [
+        "advanced-peraccount-refunds-fees-05/evaluation/partial-balance",
+        "advanced-peraccount-refunds-fees-05/evaluation/unfunded-orders",
+        "advanced-peraccount-refunds-fees-05/evaluation/zero-and-exact"
+      ],
+      "input-mutation": [
+        "advanced-peraccount-refunds-fees-05/evaluation/separated-installments",
+        "advanced-peraccount-refunds-fees-05/evaluation/shuffled-charge",
+        "advanced-peraccount-refunds-fees-05/evaluation/interleaved-retry"
+      ]
+    },
+    "advanced-peraccount-refunds-fees-06": {
+      "last-delivery": [
+        "advanced-peraccount-refunds-fees-06/evaluation/conflicting-retry",
+        "advanced-peraccount-refunds-fees-06/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-fees-06/evaluation/reverse-arrival"
+      ],
+      "status-threshold": [
+        "advanced-peraccount-refunds-fees-06/evaluation/exact-due",
+        "advanced-peraccount-refunds-fees-06/evaluation/neighboring-due",
+        "advanced-peraccount-refunds-fees-06/evaluation/split-due"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-refunds-fees-06/evaluation/shuffled-charge",
+        "advanced-peraccount-refunds-fees-06/evaluation/merchant-fanout",
+        "advanced-peraccount-refunds-fees-06/evaluation/overlapping-accounts"
+      ]
+    },
+    "advanced-peraccount-refunds-fees-07": {
+      "installments": [
+        "advanced-peraccount-refunds-fees-07/evaluation/equal-charges",
+        "advanced-peraccount-refunds-fees-07/evaluation/one-cent-payments",
+        "advanced-peraccount-refunds-fees-07/evaluation/same-amount-orders"
+      ],
+      "batch-replay": [
+        "advanced-peraccount-refunds-fees-07/evaluation/conflicting-retry",
+        "advanced-peraccount-refunds-fees-07/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-fees-07/evaluation/reverse-arrival"
+      ],
+      "fees": [
+        "advanced-peraccount-refunds-fees-07/evaluation/fee-on-capture",
+        "advanced-peraccount-refunds-fees-07/evaluation/fee-only",
+        "advanced-peraccount-refunds-fees-07/evaluation/fees-across-orders"
+      ]
+    },
+    "advanced-peraccount-refunds-fees-08": {
+      "installments": [
+        "advanced-peraccount-refunds-fees-08/evaluation/equal-charges",
+        "advanced-peraccount-refunds-fees-08/evaluation/one-cent-payments",
+        "advanced-peraccount-refunds-fees-08/evaluation/same-amount-orders"
+      ],
+      "refunds": [
+        "advanced-peraccount-refunds-fees-08/evaluation/multiple-refunds",
+        "advanced-peraccount-refunds-fees-08/evaluation/partial-refund",
+        "advanced-peraccount-refunds-fees-08/evaluation/refund-and-fee"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-refunds-fees-08/evaluation/merchant-fanout",
+        "advanced-peraccount-refunds-fees-08/evaluation/overlapping-accounts",
+        "advanced-peraccount-refunds-fees-08/evaluation/shared-account"
+      ]
+    },
+    "advanced-peraccount-refunds-fees-09": {
+      "last-delivery": [
+        "advanced-peraccount-refunds-fees-09/evaluation/conflicting-retry",
+        "advanced-peraccount-refunds-fees-09/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-fees-09/evaluation/reverse-arrival"
+      ],
+      "integer-cents": [
+        "advanced-peraccount-refunds-fees-09/evaluation/large-capture",
+        "advanced-peraccount-refunds-fees-09/evaluation/precision-edge",
+        "advanced-peraccount-refunds-fees-09/evaluation/large-installments"
+      ],
+      "input-mutation": [
+        "advanced-peraccount-refunds-fees-09/evaluation/separated-installments",
+        "advanced-peraccount-refunds-fees-09/evaluation/shuffled-charge",
+        "advanced-peraccount-refunds-fees-09/evaluation/whole-retry"
+      ]
+    },
+    "advanced-peraccount-refunds-fees-10": {
+      "installments": [
+        "advanced-peraccount-refunds-fees-10/evaluation/equal-charges",
+        "advanced-peraccount-refunds-fees-10/evaluation/one-cent-payments",
+        "advanced-peraccount-refunds-fees-10/evaluation/same-amount-orders"
+      ],
+      "batch-replay": [
+        "advanced-peraccount-refunds-fees-10/evaluation/conflicting-retry",
+        "advanced-peraccount-refunds-fees-10/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-fees-10/evaluation/reverse-arrival"
+      ],
+      "report-schema": [
+        "advanced-peraccount-refunds-fees-10/evaluation/partial-balance",
+        "advanced-peraccount-refunds-fees-10/evaluation/unfunded-orders",
+        "advanced-peraccount-refunds-fees-10/evaluation/zero-and-exact"
+      ]
+    },
+    "advanced-peraccount-refunds-fees-11": {
+      "status-threshold": [
+        "advanced-peraccount-refunds-fees-11/evaluation/exact-due",
+        "advanced-peraccount-refunds-fees-11/evaluation/zero-and-exact",
+        "advanced-peraccount-refunds-fees-11/evaluation/neighboring-due"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-refunds-fees-11/evaluation/merchant-fanout",
+        "advanced-peraccount-refunds-fees-11/evaluation/overlapping-accounts",
+        "advanced-peraccount-refunds-fees-11/evaluation/shared-account"
+      ],
+      "input-mutation": [
+        "advanced-peraccount-refunds-fees-11/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-fees-11/evaluation/reverse-arrival",
+        "advanced-peraccount-refunds-fees-11/evaluation/whole-retry"
+      ]
+    },
+    "advanced-peraccount-refunds-fees-12": {
+      "last-delivery": [
+        "advanced-peraccount-refunds-fees-12/evaluation/conflicting-retry",
+        "advanced-peraccount-refunds-fees-12/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-fees-12/evaluation/reverse-arrival"
+      ],
+      "fees": [
+        "advanced-peraccount-refunds-fees-12/evaluation/fee-on-capture",
+        "advanced-peraccount-refunds-fees-12/evaluation/fee-only",
+        "advanced-peraccount-refunds-fees-12/evaluation/fees-across-orders"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-refunds-fees-12/evaluation/shuffled-charge",
+        "advanced-peraccount-refunds-fees-12/evaluation/merchant-fanout",
+        "advanced-peraccount-refunds-fees-12/evaluation/overlapping-accounts"
+      ]
+    },
+    "advanced-peraccount-refunds-fees-13": {
+      "installments": [
+        "advanced-peraccount-refunds-fees-13/evaluation/equal-charges",
+        "advanced-peraccount-refunds-fees-13/evaluation/one-cent-payments",
+        "advanced-peraccount-refunds-fees-13/evaluation/same-amount-orders"
+      ],
+      "zero-balance": [
+        "advanced-peraccount-refunds-fees-13/evaluation/partial-balance",
+        "advanced-peraccount-refunds-fees-13/evaluation/unfunded-orders",
+        "advanced-peraccount-refunds-fees-13/evaluation/zero-and-exact"
+      ],
+      "input-mutation": [
+        "advanced-peraccount-refunds-fees-13/evaluation/separated-installments",
+        "advanced-peraccount-refunds-fees-13/evaluation/shuffled-charge",
+        "advanced-peraccount-refunds-fees-13/evaluation/interleaved-retry"
+      ]
+    },
+    "advanced-peraccount-refunds-fees-14": {
+      "refunds": [
+        "advanced-peraccount-refunds-fees-14/evaluation/multiple-refunds",
+        "advanced-peraccount-refunds-fees-14/evaluation/partial-refund",
+        "advanced-peraccount-refunds-fees-14/evaluation/refund-and-fee"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-refunds-fees-14/evaluation/merchant-fanout",
+        "advanced-peraccount-refunds-fees-14/evaluation/overlapping-accounts",
+        "advanced-peraccount-refunds-fees-14/evaluation/shared-account"
+      ],
+      "input-mutation": [
+        "advanced-peraccount-refunds-fees-14/evaluation/separated-installments",
+        "advanced-peraccount-refunds-fees-14/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-fees-14/evaluation/reverse-arrival"
+      ]
+    },
+    "advanced-peraccount-refunds-fees-15": {
+      "installments": [
+        "advanced-peraccount-refunds-fees-15/evaluation/equal-charges",
+        "advanced-peraccount-refunds-fees-15/evaluation/one-cent-payments",
+        "advanced-peraccount-refunds-fees-15/evaluation/same-amount-orders"
+      ],
+      "zero-balance": [
+        "advanced-peraccount-refunds-fees-15/evaluation/full-refund",
+        "advanced-peraccount-refunds-fees-15/evaluation/partial-balance",
+        "advanced-peraccount-refunds-fees-15/evaluation/unfunded-orders"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-refunds-fees-15/evaluation/shuffled-charge",
+        "advanced-peraccount-refunds-fees-15/evaluation/merchant-fanout",
+        "advanced-peraccount-refunds-fees-15/evaluation/overlapping-accounts"
+      ]
+    },
+    "advanced-peraccount-refunds-fees-16": {
+      "installments": [
+        "advanced-peraccount-refunds-fees-16/evaluation/equal-charges",
+        "advanced-peraccount-refunds-fees-16/evaluation/one-cent-payments",
+        "advanced-peraccount-refunds-fees-16/evaluation/same-amount-orders"
+      ],
+      "integer-cents": [
+        "advanced-peraccount-refunds-fees-16/evaluation/large-capture",
+        "advanced-peraccount-refunds-fees-16/evaluation/precision-edge",
+        "advanced-peraccount-refunds-fees-16/evaluation/large-installments"
+      ],
+      "input-mutation": [
+        "advanced-peraccount-refunds-fees-16/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-fees-16/evaluation/reverse-arrival",
+        "advanced-peraccount-refunds-fees-16/evaluation/separated-installments"
+      ]
+    },
+    "advanced-peraccount-refunds-fees-17": {
+      "installments": [
+        "advanced-peraccount-refunds-fees-17/evaluation/equal-charges",
+        "advanced-peraccount-refunds-fees-17/evaluation/one-cent-payments",
+        "advanced-peraccount-refunds-fees-17/evaluation/same-amount-orders"
+      ],
+      "batch-replay": [
+        "advanced-peraccount-refunds-fees-17/evaluation/conflicting-retry",
+        "advanced-peraccount-refunds-fees-17/evaluation/interleaved-retry",
+        "advanced-peraccount-refunds-fees-17/evaluation/reverse-arrival"
+      ],
+      "order-attribution": [
+        "advanced-peraccount-refunds-fees-17/evaluation/merchant-fanout",
+        "advanced-peraccount-refunds-fees-17/evaluation/overlapping-accounts",
+        "advanced-peraccount-refunds-fees-17/evaluation/shared-account"
       ]
     }
   }

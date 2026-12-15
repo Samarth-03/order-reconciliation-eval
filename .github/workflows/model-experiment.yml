@@ -14,11 +14,12 @@ on:
         type: boolean
       suite:
         description: Task suite for a paired study
-        default: core
+        default: full
         type: choice
         options:
           - core
           - v1
+          - v2
           - full
 
 permissions:
@@ -38,7 +39,7 @@ jobs:
           LEDGER_SUITE: ${{ inputs.suite }}
         run: |
           count=1
-          if [[ "$LEDGER_PAIRED_STUDY" == "true" && "$LEDGER_SUITE" == "full" ]]; then
+          if [[ "$LEDGER_PAIRED_STUDY" == "true" && ( "$LEDGER_SUITE" == "full" || "$LEDGER_SUITE" == "v2" ) ]]; then
             count=10
           fi
           python3 - "$count" >> "$GITHUB_OUTPUT" <<'PY'
@@ -87,8 +88,12 @@ jobs:
             python -m patch_benchmark collect --provider openai --model "$LEDGER_MODEL_ID" \
               --suite "$LEDGER_SUITE" --shard "$LEDGER_SHARD" --attempts 2 --image "$LEDGER_IMAGE" runs/experiment
           else
+            pilot=global-refunds-fees
+            if [[ "$LEDGER_SUITE" == "full" ]]; then
+              pilot=advanced-global-refunds-fees-01
+            fi
             python -m patch_benchmark collect --provider openai --model "$LEDGER_MODEL_ID" \
-              --task global-refunds-fees runs/experiment
+              --task "$pilot" runs/experiment
           fi
       - name: Rescore and summarize
         run: |
@@ -106,7 +111,7 @@ jobs:
           if-no-files-found: ignore
 
   combine:
-    if: inputs.paired_study && inputs.suite == 'full'
+    if: inputs.paired_study && (inputs.suite == 'full' || inputs.suite == 'v2')
     needs: experiment
     runs-on: ubuntu-latest
     steps:

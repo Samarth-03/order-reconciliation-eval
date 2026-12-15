@@ -15,6 +15,12 @@ PACKAGE = Path(__file__).parent
 def bundle(task_id):
     task = TASKS[task_id]
     contract = f"\n## Contract for this task\n\n{SCOPES[task.scope]} {ACCOUNTING[task.accounting][1]}\n"
+    if task.advanced_focus:
+        contract += (
+            "\nLater retries can also carry conflicting order IDs or event kinds. Use all fields "
+            "from the earliest record for that identity. Distinct payments can have the same "
+            "sequence number. The input order must remain unchanged.\n"
+        )
     public_examples = [
         {"case_id": case.id, **case.inputs(), "expected": case.expected}
         for case in cases("public", task_id)
@@ -41,6 +47,7 @@ def case_data(case):
     return {
         "id": case.id, "seed": case.seed, "original": case.inputs(),
         "replay": case.inputs(replay=True), "expected": case.expected,
+        **({"probes": case.probes(), "canonical": case.canonical} if case.canonical is not None else {}),
     }
 
 

@@ -21,7 +21,10 @@ jobs:
           python -m repair_eval.reward_study | diff -u results/baseline-reward-study.json -
           python -m patch_benchmark.audit | diff -u results/patch-verifier-audit.json -
           python -m patch_benchmark validate --suite v1 | diff -u results/v1-suite-validation.json -
+          python -m patch_benchmark validate --suite v2 | diff -u results/v2-suite-validation.json -
+          python -m patch_benchmark calibrate | diff -u patch_benchmark/advanced_tasks.json -
           python -m patch_benchmark validate --suite full | diff -u results/full-suite-validation.json -
+          python -m patch_benchmark verify-grader | diff -u results/verifier-audit.json -
       - name: Verify the installed command
         run: |
           set -o pipefail

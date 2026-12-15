@@ -7,6 +7,7 @@ import subprocess
 
 from patch_benchmark.artifacts import verify_run, write_json
 from patch_benchmark.bundles import case_data, write_bundle
+from patch_benchmark.calibration import calibrate
 from patch_benchmark.execution import BATCH_TIMEOUT, IMAGE, DockerSandbox
 from patch_benchmark.experiment import MODEL_TIMEOUT, CodexModel, collect, rescore, score_patch
 from patch_benchmark.fixtures import SUITES, TASKS, cases
@@ -14,6 +15,7 @@ from patch_benchmark.openai_model import OpenAIModel
 from patch_benchmark.partitions import merge_reports, parse_shard, partition
 from patch_benchmark.reporting import markdown
 from patch_benchmark.validation import validate_suite
+from patch_benchmark.verifier_audit import audit_verifier
 
 
 def sandbox_options(command):
@@ -25,10 +27,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subcommands = parser.add_subparsers(dest="command", required=True)
     listing = subcommands.add_parser("list", help="list task IDs and cohorts")
-    listing.add_argument("--suite", choices=SUITES, default="core")
+    listing.add_argument("--suite", choices=SUITES, default="full")
     listing.add_argument("--shard", type=parse_shard, metavar="INDEX/COUNT")
     validate = subcommands.add_parser("validate", help="check fixture integrity and both authored references")
     validate.add_argument("--suite", choices=SUITES, default="full")
+    subcommands.add_parser("calibrate", help="rebuild the ranked advanced task catalog")
+    subcommands.add_parser("verify-grader", help="check every advanced fixture and both graders independently")
     fixtures = subcommands.add_parser("fixtures", help="export fixtures and expected results for inspection")
     fixtures.add_argument("task", choices=TASKS)
     fixtures.add_argument("--split", choices=("public", "development", "evaluation"), default="public")
@@ -66,6 +70,10 @@ def main():
             print(json.dumps({task_id: TASKS[task_id].cohort for task_id in tasks}, indent=2))
         elif args.command == "validate":
             print(json.dumps(validate_suite(args.suite), indent=2))
+        elif args.command == "calibrate":
+            print(json.dumps(calibrate(), indent=2))
+        elif args.command == "verify-grader":
+            print(json.dumps(audit_verifier(), indent=2))
         elif args.command == "fixtures":
             print(json.dumps([case_data(case) for case in cases(args.split, args.task)], indent=2))
         elif args.command == "bundle":

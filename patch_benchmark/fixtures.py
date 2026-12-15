@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from random import Random
 
 from repair_eval.ledger import CONTRACTS, HELD_OUT
+from patch_benchmark.advanced_cases import STRESS_CASES, build_advanced_case
+from patch_benchmark.advanced_catalog import load_catalog
 from patch_benchmark.challenge_cases import build_challenge
 from patch_benchmark.challenges import COMBINED_TASKS, FOCUS_CASES, focused_cases
 from patch_benchmark.scenarios import SCENARIOS as V1_SCENARIOS, build_scenario
@@ -16,6 +18,7 @@ class Task:
     accounting: str
     family: str = "reconciliation"
     faults: tuple = ()
+    advanced_focus: tuple = ()
 
     @property
     def cohort(self):
@@ -31,10 +34,22 @@ class Case:
     orders: dict
     events: list
     expected: list
+    canonical: tuple = None
 
     def inputs(self, replay=False):
         events = self.events[::-1] + self.events if replay else self.events
         return {"orders": self.orders, "events": events}
+
+    def probes(self):
+        if self.canonical is None:
+            return {}
+        return {
+            "reordered": {"orders": self.orders, "events": self.events[::-1]},
+            "interleaved_retry": {
+                "orders": self.orders,
+                "events": self.events[::2] + self.events[::-1] + self.events[1::2],
+            },
+        }
 
 
 ACCOUNTING = {
@@ -57,7 +72,7 @@ V1_TASKS = {
         for task in CORE_TASKS.values()
     },
 }
-TASKS = {
+V2_TASKS = {
     **V1_TASKS,
     **{
         f"{fault}-{task.id}": Task(f"{fault}-{task.id}", task.scope, task.accounting, fault, (fault,))
@@ -72,7 +87,19 @@ TASKS = {
         for name, contract, faults in COMBINED_TASKS
     },
 }
-SUITES = {"core": tuple(CORE_TASKS), "v1": tuple(V1_TASKS), "full": tuple(TASKS)}
+ADVANCED_TASKS = {
+    entry["id"]: Task(
+        entry["id"], CORE_TASKS[entry["contract"]].scope, CORE_TASKS[entry["contract"]].accounting,
+        entry["family"], tuple(entry["faults"]),
+        tuple((fault, tuple(names)) for fault, names in entry["focus"].items()),
+    )
+    for entry in load_catalog()
+}
+TASKS = {**V2_TASKS, **ADVANCED_TASKS}
+SUITES = {
+    "core": tuple(CORE_TASKS), "v1": tuple(V1_TASKS),
+    "v2": tuple(V2_TASKS), "full": tuple(ADVANCED_TASKS),
+}
 TASK_INDEX = {task_id: index for index, task_id in enumerate(TASKS)}
 SCENARIOS = {
     "public": ("mixed",),
@@ -166,7 +193,12 @@ def cases(split, task_id=None, suite="core"):
         if split == "development" and task.cohort == "shifted":
             continue
         index = TASK_INDEX[task_id]
-        if task_id in CORE_TASKS:
+        if task.advanced_focus:
+            for offset, scenario in enumerate(advanced_scenarios(task, split)):
+                seed = SEED_START[split] * 100 + index * 100 + offset
+                orders, events, expected, canonical = build_advanced_case(task.scope, task.accounting, scenario, seed)
+                yield Case(f"{task.id}/{split}/{scenario}", task.id, split, seed, orders, events, expected, canonical)
+        elif task_id in CORE_TASKS:
             for offset, scenario in enumerate(SCENARIOS[split]):
                 seed = SEED_START[split] + index * 100 + offset
                 yield make_case(task, split, scenario, seed)
@@ -189,4 +221,13 @@ def task_scenarios(task, split):
         "public": ("mixed", focus[0]),
         "development": ("mixed", "empty-events", *focus[:2]),
         "evaluation": (*V1_SCENARIOS["evaluation"], *focus),
+    }[split]
+
+
+def advanced_scenarios(task, split):
+    focus = tuple(scenario for _, scenarios in task.advanced_focus for scenario in scenarios)
+    return {
+        "public": ("merchant-matrix", "signed-balances"),
+        "development": ("retry-chain", "empty-events", *focus[:3]),
+        "evaluation": (*STRESS_CASES, *focus),
     }[split]

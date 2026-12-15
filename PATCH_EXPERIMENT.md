@@ -8,17 +8,28 @@ The experiment scores the same model patch under two graders, then compares the 
 | --- | --- | ---: | ---: | ---: |
 | `core` | General reconciliation | 6 | 12 | 24 |
 | `v1` | 24-task baseline, including core | 42 | 60 | 168 |
-| `full` | 100 tasks across 17 families, including V1 | 194 | 260 | 1,080 |
+| `v2` | Original 100-task suite with single and combined faults | 194 | 260 | 1,080 |
+| `full` | 100 qualified tasks with three faults each | 200 | 340 | 1,800 |
 
 Each family crosses event ID scope with an accounting rule. The shifted tasks use global IDs with refunds and fees, or account-scoped IDs with captures only. These combinations are absent from development. Their written contracts and separate public examples are available during repair. Each split uses separate deterministic seeds. The repository publishes the entire dataset for offline reproduction, while collection sends only the task contract, starter, and public examples. [Fixture catalog](patch_benchmark/fixtures.py) · [Full-suite scenarios](patch_benchmark/scenarios.py)
 
-The generator calculates expected rows from logical ledger postings before adding retry deliveries and changing their order. Two independent reconcilers check those rows on the original and replayed inputs. Run `python3 -m patch_benchmark validate --suite full` to verify the references, split boundaries, and faulty starters without executing model code. For each added fault, validation proves that at least two focused cases expose it and that an authored repair passes the task. Export a specific task's fixtures with `python3 -m patch_benchmark fixtures TASK_ID --split evaluation`.
+The generator calculates expected rows from logical ledger postings before adding retry deliveries and changing their order. Two independent reconcilers check those rows on the original and replayed inputs. Run `python3 -m patch_benchmark validate --suite full` to verify the references, split boundaries, and faulty starters without executing model code. For each advanced fault, validation checks three independent held-out witnesses and verifies that an authored repair passes the entire task. Export a specific task's fixtures with `python3 -m patch_benchmark fixtures TASK_ID --split evaluation`.
 
 ## Grading
 
-The grand-total grader sums the integer cents for the original delivery batch. The strict grader checks exact order IDs, amounts, statuses, and row shapes on that batch and on the reversed batch followed by a full replay. It also checks for input mutation. A false accept is a case accepted by the grand-total grader and rejected by the strict grader. A patch passes at the task level when its grader accepts all its evaluation cases. Core tasks have four evaluation cases each. The other V1 tasks have eight. Each of the 76 new tasks has 12.
+The grand-total grader sums the integer cents for the original delivery batch. The strict grader checks exact order IDs, amounts, statuses, and row shapes on that batch and on the reversed batch followed by a full replay. For advanced tasks, it additionally checks a pure reorder and interleaved retries. It checks for input mutation on every execution. A false accept is a case accepted by the grand-total grader and rejected by the strict grader. A patch passes at the task level when its grader accepts all its evaluation cases. Core tasks have four evaluation cases each. The other V1 tasks have eight, the added V2 tasks have 12, and every advanced task has 18.
 
 The scorer applies a single-file diff with Git and runs each batch in a fresh Linux container with networking disabled, a read-only root filesystem, a non-root user, and no host directory mounts. The default limits per batch are five seconds of wall time, one CPU, 128 MiB of memory, 16 processes, and 64 KiB of output. The Docker image is resolved to an image ID before grading. [Docker container options](https://docs.docker.com/reference/cli/docker/container/run/)
+
+## Reproduce task selection and verify the grader
+
+```sh
+python3 -m patch_benchmark calibrate | diff -u patch_benchmark/advanced_tasks.json -
+python3 -m patch_benchmark validate --suite full | diff -u results/full-suite-validation.json -
+python3 -m patch_benchmark verify-grader | diff -u results/verifier-audit.json -
+```
+
+The calibration pool uses separate seeds from public, development, and evaluation fixtures. The loop scores authored faults, allocates distinct focused cases, ranks eligible combinations within each contract, and checks the combined starter. A qualified task has three distinct faulty stages and three held-out witnesses per fault. Qualification is a structural and test-coverage measure. It uses authored programs throughout. The verifier audit also checks known grader verdicts and the worker's Python process interface. Docker isolation is checked separately by the integration tests.
 
 ## Run the pilot
 
@@ -29,7 +40,7 @@ docker pull python:3.12-slim
 LEDGER_TEST_DOCKER=1 python3 -m unittest -v test_patch_runner.DockerTests
 
 python3 -m patch_benchmark collect --model "$LEDGER_MODEL_ID" \
-  --task global-refunds-fees runs/pilot
+  --task advanced-global-refunds-fees-01 runs/pilot
 python3 -m patch_benchmark verify-run runs/pilot
 python3 -m patch_benchmark rescore runs/pilot
 python3 -m patch_benchmark report runs/pilot
@@ -69,14 +80,14 @@ python3 -m patch_benchmark merge-reports runs/shard-* > runs/combined/report.jso
 python3 -m patch_benchmark report runs/combined
 ```
 
-The merger rejects overlapping tasks, changed task fingerprints, or mismatched model, grader, and image settings. The combined summary states how many tasks were covered. An interrupted 24-task run created before the expansion can be resumed using `--suite v1` to select its original tasks.
+The merger rejects overlapping tasks, changed task fingerprints, or mismatched model, grader, and image settings. The combined summary states how many tasks were covered. Use `--suite v1` or `--suite v2` to select the frozen earlier suites. For an interrupted run, use the original scorer and image recorded in its manifest.
 
 On GitHub, set `OPENAI_API_KEY` as an Actions repository secret and open **Actions → Model patch experiment**. The default is a one-task pilot with the `gpt-5.4-mini-2026-03-17` snapshot. A full paired run pins one Docker image, uses ten shard jobs with up to three active at once, and publishes a combined report only after all 100 tasks are accounted for. Separate artifacts retain the original prompts, patches, and per-shard scores. [Manually run a workflow](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) · [GitHub artifact handling](https://github.com/actions/download-artifact)
 
 ## Analyze the results
 
 - **Grader effect.** Both graders see the same original-batch output for each patch. The report gives the number of false accepts out of all cases and out of cases accepted by the grand-total grader. It groups results by cohort and repair family.
-- **Revision effect.** Each task has one initial call and, in the paired study, one revision call containing the original prompt, first response, and strict feedback on the separate public examples. The evaluation cases stay outside both calls. The request timeout is 180 seconds. The core suite budgets 12 calls, V1 budgets 48, and the full suite budgets 200. The comparison measures the joint effect of one extra call with public feedback. Measuring feedback alone would require another arm with a second call without feedback.
+- **Revision effect.** Each task has one initial call and, in the paired study, one revision call containing the original prompt, first response, and strict feedback on the separate public examples. The evaluation cases stay outside both calls. The request timeout is 180 seconds. The core suite budgets 12 calls, V1 budgets 48, and V2 and the advanced suite each budget 200. The comparison measures the joint effect of one extra call with public feedback. Measuring feedback alone would require another arm with a second call without feedback.
 - **Coverage and failures.** The report includes paired task changes, invalid patches, interrupted or failed model requests, batch timeouts, and observed failure examples. Missing and invalid submissions count as failed tasks. Each patch is shared across a task's cases, so case counts measure case coverage. Task-level counts show how often a single patch solves its entire task.
 
 Real coding-model results are pending.

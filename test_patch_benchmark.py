@@ -1,3 +1,5 @@
+from collections import Counter
+from dataclasses import replace
 import unittest
 
 from patch_benchmark.audit import REFERENCES, run_audit
@@ -6,6 +8,7 @@ from patch_benchmark.fixtures import SUITES, TASKS, cases
 from patch_benchmark.grading import strict_issues, total
 from patch_benchmark.partitions import parse_shard, partition
 from patch_benchmark.validation import validate_suite
+from patch_benchmark.verifier_audit import known_verdict_checks, verify_input_and_oracle
 
 
 class PatchBenchmarkTests(unittest.TestCase):
@@ -40,23 +43,40 @@ class PatchBenchmarkTests(unittest.TestCase):
     def test_full_suite_validates_every_starter_and_reference(self):
         validation = validate_suite("full")
         self.assertEqual(validation["tasks"], 100)
-        self.assertEqual(len(SUITES["v1"]), 24)
+        self.assertEqual((len(SUITES["v1"]), len(SUITES["v2"])), (24, 100))
         self.assertEqual(validation["splits"], {
-            "public": {"familiar": 128, "shifted": 66},
-            "development": {"familiar": 260},
-            "evaluation": {"familiar": 712, "shifted": 368},
+            "public": {"familiar": 136, "shifted": 64},
+            "development": {"familiar": 340},
+            "evaluation": {"familiar": 1224, "shifted": 576},
         })
-        self.assertEqual(len(validation["fault_witnesses"]), 76)
+        self.assertEqual(len(validation["fault_witnesses"]), 100)
         for task_id, faults in validation["fault_witnesses"].items():
             self.assertEqual(set(faults), set(TASKS[task_id].faults))
-            self.assertTrue(all(len(witnesses) >= 2 for witnesses in faults.values()))
-        mutation = validation["unchanged_starters"]["input-mutation-global-captures"]
-        self.assertGreater(mutation["false_accept"], 0)
-        reporting = validation["unchanged_starters"]["reporting-global-captures"]
-        self.assertEqual(reporting["aggregate_pass"], 8)
-        self.assertEqual(reporting["false_accept"], 6)
-        self.assertEqual(len(list(cases("public", "reporting-global-captures"))), 2)
-        self.assertIn("if cents != 0", bundle("reporting-global-captures")["starter.py"])
+            self.assertEqual(len(faults), 3)
+            self.assertTrue(all(len(witnesses) == 3 for witnesses in faults.values()))
+
+    def test_advanced_bundle_excludes_private_oracle_and_probes(self):
+        task_id = "advanced-global-refunds-fees-01"
+        public = bundle(task_id)["examples.json"]
+        cases_for_task = list(cases("evaluation", task_id))
+        self.assertEqual(len(cases_for_task), 18)
+        self.assertTrue(all(case.id not in public for case in cases_for_task))
+        self.assertNotIn('"canonical"', public)
+        self.assertNotIn('"interleaved_retry"', public)
+
+    def test_known_grader_verdicts_cover_each_runtime_stage(self):
+        checks = known_verdict_checks()
+        for phase in ("original", "replay", "reordered", "interleaved_retry"):
+            self.assertFalse(checks[f"{phase}_timeout"]["strict_pass"])
+            self.assertFalse(checks[f"{phase}_input_mutation"]["strict_pass"])
+            self.assertTrue(checks[f"{phase}_input_mutation"]["aggregate_pass"])
+        self.assertEqual(checks["wrong_only_on_reorder"], {"aggregate_pass": True, "strict_pass": False})
+
+    def test_independent_oracle_rejects_corrupted_postings(self):
+        task = TASKS["advanced-global-refunds-fees-01"]
+        case = next(cases("evaluation", task.id))
+        with self.assertRaisesRegex(ValueError, "earliest delivery"):
+            verify_input_and_oracle(replace(case, canonical=case.canonical[1:]), task, Counter())
 
     def test_original_pilot_task_keeps_its_fingerprint(self):
         self.assertEqual(

@@ -28,15 +28,22 @@ def failure_examples(arms):
             for case in task["results"]:
                 if case["strict_pass"] or case["case_id"] in used_cases:
                     continue
-                if case["base_status"] != "ok" or case["replay_status"] != "ok":
+                probes = case.get("probes", {})
+                statuses = [("original", case["base_status"]), ("replay", case["replay_status"])]
+                statuses.extend((name, probe["status"]) for name, probe in probes.items())
+                failed_batches = [f"{name} {status}" for name, status in statuses if status != "ok"]
+                replay_issues = case["replay_issues"] + [
+                    f"{name}: {issue}" for name, probe in probes.items() for issue in probe["issues"]
+                ]
+                if failed_batches:
                     category = "Batch or submission failure"
-                    detail = f"Original batch {case['base_status']}, replay {case['replay_status']}."
-                elif case["false_accept"] and not case["strict_issues"] and case["replay_issues"]:
+                    detail = ", ".join(failed_batches)
+                elif case["false_accept"] and not case["strict_issues"] and replay_issues:
                     category = "Replay failure after a correct original report"
-                    detail = case["replay_issues"][0]
+                    detail = replay_issues[0]
                 elif case["false_accept"]:
                     category = "Grand-total false accept"
-                    detail = (case["strict_issues"] + case["replay_issues"] or ["Input mutation"])[0]
+                    detail = (case["strict_issues"] + replay_issues or ["Input mutation"])[0]
                 else:
                     category = "Grand-total rejection"
                     detail = f"Expected total {case['expected_total']}, reported total {case['base_total']}."
@@ -78,6 +85,7 @@ def markdown(report):
             collection_failures = sum(task["model_request"]["status"] != "ok" for task in group)
             timeouts = sum(
                 "timeout" in (case["base_status"], case["replay_status"])
+                or any(probe["status"] == "timeout" for probe in case.get("probes", {}).values())
                 for task in group for case in task["results"]
             )
             false_accepts, aggregate = counts["false_accept"], counts["aggregate_pass"]

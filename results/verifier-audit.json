@@ -1,0 +1,181 @@
+{
+  "suite": "full",
+  "cases_verified": {
+    "public": 200,
+    "development": 340,
+    "evaluation": 1800
+  },
+  "stage_checks": {
+    "attribution_and_signed_cents": 9360,
+    "delivery_variants": 2340,
+    "identity_and_earliest_delivery": 9360,
+    "independent_verdict_comparisons": 3600,
+    "input_schema": 9360,
+    "sequence_ties": 9360,
+    "status_and_output_schema": 9360
+  },
+  "known_verdict_checks": {
+    "correct": {
+      "aggregate_pass": true,
+      "strict_pass": true
+    },
+    "different_row_order": {
+      "aggregate_pass": true,
+      "strict_pass": true
+    },
+    "wrong_order_same_total": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "missing_unpaid_order": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "duplicate_unpaid_order": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "unexpected_order": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "wrong_status": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "extra_field": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "non_string_field": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "missing_status": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "boolean_cents": {
+      "aggregate_pass": false,
+      "strict_pass": false
+    },
+    "floating_cents": {
+      "aggregate_pass": false,
+      "strict_pass": false
+    },
+    "string_cents": {
+      "aggregate_pass": false,
+      "strict_pass": false
+    },
+    "wrong_total": {
+      "aggregate_pass": false,
+      "strict_pass": false
+    },
+    "malformed_report": {
+      "aggregate_pass": false,
+      "strict_pass": false
+    },
+    "wrong_only_on_replay": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "wrong_only_on_reorder": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "wrong_only_on_interleaved_retry": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "original_timeout": {
+      "aggregate_pass": false,
+      "strict_pass": false
+    },
+    "original_execution_error": {
+      "aggregate_pass": false,
+      "strict_pass": false
+    },
+    "original_output_limit": {
+      "aggregate_pass": false,
+      "strict_pass": false
+    },
+    "original_invalid_output": {
+      "aggregate_pass": false,
+      "strict_pass": false
+    },
+    "original_input_mutation": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "replay_timeout": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "replay_execution_error": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "replay_output_limit": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "replay_invalid_output": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "replay_input_mutation": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "reordered_timeout": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "reordered_execution_error": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "reordered_output_limit": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "reordered_invalid_output": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "reordered_input_mutation": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "interleaved_retry_timeout": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "interleaved_retry_execution_error": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "interleaved_retry_output_limit": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "interleaved_retry_invalid_output": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    },
+    "interleaved_retry_input_mutation": {
+      "aggregate_pass": true,
+      "strict_pass": false
+    }
+  },
+  "worker_protocol_checks": {
+    "exact_large_cents_and_clean_output": true,
+    "in_place_delivery_sort": true,
+    "malformed_report_shape": true,
+    "execution_error": true
+  },
+  "authored_scores": {
+    "authored_repair_strict_passes": 1800,
+    "unchanged_starter_strict_passes": 162
+  }
+}

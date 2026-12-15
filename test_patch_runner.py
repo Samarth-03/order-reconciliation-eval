@@ -11,9 +11,10 @@ from patch_benchmark.artifacts import verify_run
 from patch_benchmark.bundles import PACKAGE, bundle
 from patch_benchmark.execution import DockerSandbox, InvalidPatch, apply_patch, read_limited
 from patch_benchmark.experiment import collect, extract_patch, rescore, score_patch
-from patch_benchmark.fixtures import cases
+from patch_benchmark.fixtures import TASKS, cases
 from patch_benchmark.partitions import merge_reports
 from patch_benchmark.reporting import markdown
+from patch_benchmark.starters import focused_starter
 
 
 TASK = "global-captures"
@@ -223,6 +224,16 @@ class DockerTests(unittest.TestCase):
         repaired = starter.replace('int(float(event["cents"]))', 'event["cents"]')
         report = score_patch(task_id, diff(repaired, starter=starter), "evaluation", self.sandbox)
         self.assertEqual(report["summary"]["strict_pass"], 12)
+
+    def test_advanced_patch_runs_all_four_delivery_variants(self):
+        task_id = "advanced-global-refunds-fees-01"
+        starter = bundle(task_id)["starter.py"]
+        repaired = focused_starter(TASKS[task_id])
+        report = score_patch(task_id, diff(repaired, starter=starter), "public", self.sandbox)
+        self.assertEqual(report["summary"]["strict_pass"], 2)
+        self.assertEqual(report["summary"]["batch_status_counts"], {"ok": 8})
+        for case in report["results"]:
+            self.assertEqual(set(case["probes"]), {"reordered", "interleaved_retry"})
 
     def test_timeout_and_execution_error_are_distinct(self):
         inputs = {"orders": {}, "events": []}

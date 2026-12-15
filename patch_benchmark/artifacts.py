@@ -63,11 +63,10 @@ def load_manifest(root):
 
 def manifest_suite(manifest):
     suite = manifest.get("suite", "core")
-    if (
-        suite == "full" and "suite_task_count" not in manifest
-        and set(manifest["tasks"]) <= set(SUITES["v1"])
-    ):
-        return "v1"
+    if suite == "full" and set(manifest["tasks"]) <= set(SUITES["v2"]):
+        if "suite_task_count" not in manifest and set(manifest["tasks"]) <= set(SUITES["v1"]):
+            return "v1"
+        return "v2"
     return suite
 
 

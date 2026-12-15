@@ -1,0 +1,3249 @@
+{
+  "protocol": 1,
+  "qualification_seed_start": 70000000,
+  "selection": {
+    "distinct_fault_stages": 3,
+    "focused_cases_per_fault": 3,
+    "minimum_combined_stress_failures": 4
+  },
+  "contracts": {
+    "global-captures": {
+      "considered": 135,
+      "qualified_for_ranking": 135,
+      "rejected_on_combined_stress": 0,
+      "selected": 17
+    },
+    "global-refunds": {
+      "considered": 135,
+      "qualified_for_ranking": 135,
+      "rejected_on_combined_stress": 0,
+      "selected": 17
+    },
+    "global-refunds-fees": {
+      "considered": 135,
+      "qualified_for_ranking": 135,
+      "rejected_on_combined_stress": 0,
+      "selected": 16
+    },
+    "peraccount-captures": {
+      "considered": 135,
+      "qualified_for_ranking": 98,
+      "rejected_on_combined_stress": 0,
+      "selected": 16
+    },
+    "peraccount-refunds": {
+      "considered": 135,
+      "qualified_for_ranking": 98,
+      "rejected_on_combined_stress": 0,
+      "selected": 17
+    },
+    "peraccount-refunds-fees": {
+      "considered": 135,
+      "qualified_for_ranking": 98,
+      "rejected_on_combined_stress": 0,
+      "selected": 17
+    }
+  },
+  "tasks": [
+    {
+      "id": "advanced-global-captures-01",
+      "contract": "global-captures",
+      "family": "identity+money+output",
+      "faults": [
+        "installments",
+        "integer-cents",
+        "zero-balance"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "integer-cents": [
+          "large-capture",
+          "large-installments",
+          "precision-adjustments"
+        ],
+        "zero-balance": [
+          "full-refund",
+          "partial-balance",
+          "unfunded-orders"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 9,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-global-captures-02",
+      "contract": "global-captures",
+      "family": "attribution+money+output",
+      "faults": [
+        "fees",
+        "status-threshold",
+        "order-attribution"
+      ],
+      "focus": {
+        "fees": [
+          "fee-only",
+          "fees-across-orders",
+          "multiple-fees"
+        ],
+        "status-threshold": [
+          "exact-due",
+          "neighboring-due",
+          "split-due"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 6,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-captures-03",
+      "contract": "global-captures",
+      "family": "delivery+inputs+output",
+      "faults": [
+        "last-delivery",
+        "input-mutation",
+        "report-schema"
+      ],
+      "focus": {
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "whole-retry"
+        ],
+        "report-schema": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 24,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-global-captures-04",
+      "contract": "global-captures",
+      "family": "delivery+identity+money",
+      "faults": [
+        "event-identity",
+        "batch-replay",
+        "refunds"
+      ],
+      "focus": {
+        "event-identity": [
+          "delimited-identity",
+          "identity-reuse",
+          "overlapping-accounts"
+        ],
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "refunds": [
+          "refund-only",
+          "multiple-refunds",
+          "partial-refund"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 1,
+        "minimum_witnesses_per_fault": 15,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-captures-05",
+      "contract": "global-captures",
+      "family": "attribution+identity+money",
+      "faults": [
+        "event-identity",
+        "integer-cents",
+        "order-attribution"
+      ],
+      "focus": {
+        "event-identity": [
+          "delimited-identity",
+          "identity-reuse",
+          "routing-alias"
+        ],
+        "integer-cents": [
+          "large-capture",
+          "large-installments",
+          "precision-adjustments"
+        ],
+        "order-attribution": [
+          "shuffled-charge",
+          "merchant-fanout",
+          "overlapping-accounts"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 7,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-captures-06",
+      "contract": "global-captures",
+      "family": "delivery+identity+output",
+      "faults": [
+        "installments",
+        "last-delivery",
+        "zero-balance"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "zero-balance": [
+          "full-refund",
+          "partial-balance",
+          "unfunded-orders"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 6,
+        "minimum_witnesses_per_fault": 24,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-global-captures-07",
+      "contract": "global-captures",
+      "family": "delivery+money+output",
+      "faults": [
+        "batch-replay",
+        "fees",
+        "report-schema"
+      ],
+      "focus": {
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "fees": [
+          "fee-only",
+          "fee-on-capture",
+          "fees-across-orders"
+        ],
+        "report-schema": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 15,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-global-captures-08",
+      "contract": "global-captures",
+      "family": "inputs+money+output",
+      "faults": [
+        "refunds",
+        "status-threshold",
+        "input-mutation"
+      ],
+      "focus": {
+        "refunds": [
+          "multiple-refunds",
+          "refund-and-fee",
+          "refund-only"
+        ],
+        "status-threshold": [
+          "exact-due",
+          "zero-and-exact",
+          "neighboring-due"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "interleaved-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 2,
+        "minimum_witnesses_per_fault": 15,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-captures-09",
+      "contract": "global-captures",
+      "family": "attribution+delivery+money",
+      "faults": [
+        "last-delivery",
+        "integer-cents",
+        "order-attribution"
+      ],
+      "focus": {
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "integer-cents": [
+          "large-capture",
+          "large-installments",
+          "precision-adjustments"
+        ],
+        "order-attribution": [
+          "shuffled-charge",
+          "merchant-fanout",
+          "overlapping-accounts"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 7,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-captures-10",
+      "contract": "global-captures",
+      "family": "identity+inputs+output",
+      "faults": [
+        "event-identity",
+        "zero-balance",
+        "input-mutation"
+      ],
+      "focus": {
+        "event-identity": [
+          "delimited-identity",
+          "identity-reuse",
+          "overlapping-accounts"
+        ],
+        "zero-balance": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "interleaved-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 5,
+        "minimum_witnesses_per_fault": 20,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-global-captures-11",
+      "contract": "global-captures",
+      "family": "attribution+delivery+output",
+      "faults": [
+        "batch-replay",
+        "order-attribution",
+        "report-schema"
+      ],
+      "focus": {
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ],
+        "report-schema": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-global-captures-12",
+      "contract": "global-captures",
+      "family": "identity+inputs+money",
+      "faults": [
+        "installments",
+        "fees",
+        "input-mutation"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "fees": [
+          "fee-only",
+          "fee-on-capture",
+          "fees-across-orders"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "interleaved-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 0,
+        "minimum_witnesses_per_fault": 15,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-captures-13",
+      "contract": "global-captures",
+      "family": "attribution+identity+output",
+      "faults": [
+        "event-identity",
+        "status-threshold",
+        "order-attribution"
+      ],
+      "focus": {
+        "event-identity": [
+          "delimited-identity",
+          "identity-reuse",
+          "routing-alias"
+        ],
+        "status-threshold": [
+          "exact-due",
+          "neighboring-due",
+          "split-due"
+        ],
+        "order-attribution": [
+          "shuffled-charge",
+          "merchant-fanout",
+          "overlapping-accounts"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-captures-14",
+      "contract": "global-captures",
+      "family": "delivery+inputs+money",
+      "faults": [
+        "last-delivery",
+        "refunds",
+        "input-mutation"
+      ],
+      "focus": {
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "refunds": [
+          "refund-only",
+          "multiple-refunds",
+          "partial-refund"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "whole-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 2,
+        "minimum_witnesses_per_fault": 15,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-captures-15",
+      "contract": "global-captures",
+      "family": "attribution+delivery+identity",
+      "faults": [
+        "installments",
+        "batch-replay",
+        "order-attribution"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 0,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-captures-16",
+      "contract": "global-captures",
+      "family": "delivery+identity+inputs",
+      "faults": [
+        "event-identity",
+        "last-delivery",
+        "input-mutation"
+      ],
+      "focus": {
+        "event-identity": [
+          "delimited-identity",
+          "identity-reuse",
+          "overlapping-accounts"
+        ],
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "whole-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 2,
+        "minimum_witnesses_per_fault": 20,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-captures-17",
+      "contract": "global-captures",
+      "family": "attribution+inputs+money",
+      "faults": [
+        "integer-cents",
+        "order-attribution",
+        "input-mutation"
+      ],
+      "focus": {
+        "integer-cents": [
+          "large-capture",
+          "precision-edge",
+          "large-installments"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ],
+        "input-mutation": [
+          "interleaved-retry",
+          "reverse-arrival",
+          "separated-installments"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 5,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-refunds-01",
+      "contract": "global-refunds",
+      "family": "identity+money+output",
+      "faults": [
+        "installments",
+        "integer-cents",
+        "zero-balance"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "integer-cents": [
+          "large-capture",
+          "large-installments",
+          "precision-adjustments"
+        ],
+        "zero-balance": [
+          "full-refund",
+          "partial-balance",
+          "unfunded-orders"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 9,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-global-refunds-02",
+      "contract": "global-refunds",
+      "family": "attribution+money+output",
+      "faults": [
+        "fees",
+        "status-threshold",
+        "order-attribution"
+      ],
+      "focus": {
+        "fees": [
+          "fee-only",
+          "fees-across-orders",
+          "multiple-fees"
+        ],
+        "status-threshold": [
+          "exact-due",
+          "neighboring-due",
+          "split-due"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 6,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-refunds-03",
+      "contract": "global-refunds",
+      "family": "delivery+inputs+output",
+      "faults": [
+        "last-delivery",
+        "input-mutation",
+        "report-schema"
+      ],
+      "focus": {
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "whole-retry"
+        ],
+        "report-schema": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 24,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-global-refunds-04",
+      "contract": "global-refunds",
+      "family": "delivery+identity+money",
+      "faults": [
+        "event-identity",
+        "batch-replay",
+        "refunds"
+      ],
+      "focus": {
+        "event-identity": [
+          "delimited-identity",
+          "identity-reuse",
+          "overlapping-accounts"
+        ],
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "refunds": [
+          "multiple-refunds",
+          "partial-refund",
+          "refund-and-fee"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 0,
+        "minimum_witnesses_per_fault": 15,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-refunds-05",
+      "contract": "global-refunds",
+      "family": "attribution+identity+money",
+      "faults": [
+        "event-identity",
+        "integer-cents",
+        "order-attribution"
+      ],
+      "focus": {
+        "event-identity": [
+          "delimited-identity",
+          "identity-reuse",
+          "routing-alias"
+        ],
+        "integer-cents": [
+          "large-capture",
+          "large-installments",
+          "precision-adjustments"
+        ],
+        "order-attribution": [
+          "shuffled-charge",
+          "merchant-fanout",
+          "overlapping-accounts"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 7,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-refunds-06",
+      "contract": "global-refunds",
+      "family": "delivery+identity+output",
+      "faults": [
+        "installments",
+        "last-delivery",
+        "zero-balance"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "zero-balance": [
+          "full-refund",
+          "partial-balance",
+          "unfunded-orders"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 6,
+        "minimum_witnesses_per_fault": 24,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-global-refunds-07",
+      "contract": "global-refunds",
+      "family": "delivery+money+output",
+      "faults": [
+        "batch-replay",
+        "fees",
+        "report-schema"
+      ],
+      "focus": {
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "fees": [
+          "fee-only",
+          "fee-on-capture",
+          "fees-across-orders"
+        ],
+        "report-schema": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 15,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-global-refunds-08",
+      "contract": "global-refunds",
+      "family": "inputs+money+output",
+      "faults": [
+        "refunds",
+        "status-threshold",
+        "input-mutation"
+      ],
+      "focus": {
+        "refunds": [
+          "multiple-refunds",
+          "partial-refund",
+          "refund-and-fee"
+        ],
+        "status-threshold": [
+          "exact-due",
+          "zero-and-exact",
+          "neighboring-due"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "interleaved-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 2,
+        "minimum_witnesses_per_fault": 15,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-refunds-09",
+      "contract": "global-refunds",
+      "family": "attribution+delivery+money",
+      "faults": [
+        "last-delivery",
+        "integer-cents",
+        "order-attribution"
+      ],
+      "focus": {
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "integer-cents": [
+          "large-capture",
+          "large-installments",
+          "precision-adjustments"
+        ],
+        "order-attribution": [
+          "shuffled-charge",
+          "merchant-fanout",
+          "overlapping-accounts"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 7,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 6
+      }
+    },
+    {
+      "id": "advanced-global-refunds-10",
+      "contract": "global-refunds",
+      "family": "identity+inputs+output",
+      "faults": [
+        "event-identity",
+        "zero-balance",
+        "input-mutation"
+      ],
+      "focus": {
+        "event-identity": [
+          "delimited-identity",
+          "identity-reuse",
+          "overlapping-accounts"
+        ],
+        "zero-balance": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "interleaved-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 5,
+        "minimum_witnesses_per_fault": 21,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-global-refunds-11",
+      "contract": "global-refunds",
+      "family": "attribution+delivery+output",
+      "faults": [
+        "batch-replay",
+        "order-attribution",
+        "report-schema"
+      ],
+      "focus": {
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ],
+        "report-schema": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-global-refunds-12",
+      "contract": "global-refunds",
+      "family": "identity+inputs+money",
+      "faults": [
+        "installments",
+        "fees",
+        "input-mutation"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "fees": [
+          "fee-only",
+          "fee-on-capture",
+          "fees-across-orders"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "interleaved-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 0,
+        "minimum_witnesses_per_fault": 15,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-refunds-13",
+      "contract": "global-refunds",
+      "family": "attribution+identity+output",
+      "faults": [
+        "event-identity",
+        "status-threshold",
+        "order-attribution"
+      ],
+      "focus": {
+        "event-identity": [
+          "delimited-identity",
+          "identity-reuse",
+          "routing-alias"
+        ],
+        "status-threshold": [
+          "exact-due",
+          "neighboring-due",
+          "split-due"
+        ],
+        "order-attribution": [
+          "shuffled-charge",
+          "merchant-fanout",
+          "overlapping-accounts"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-refunds-14",
+      "contract": "global-refunds",
+      "family": "delivery+inputs+money",
+      "faults": [
+        "last-delivery",
+        "refunds",
+        "input-mutation"
+      ],
+      "focus": {
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "refunds": [
+          "multiple-refunds",
+          "partial-refund",
+          "refund-and-fee"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "whole-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 2,
+        "minimum_witnesses_per_fault": 15,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-refunds-15",
+      "contract": "global-refunds",
+      "family": "attribution+delivery+identity",
+      "faults": [
+        "installments",
+        "batch-replay",
+        "order-attribution"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 0,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-refunds-16",
+      "contract": "global-refunds",
+      "family": "delivery+identity+inputs",
+      "faults": [
+        "event-identity",
+        "last-delivery",
+        "input-mutation"
+      ],
+      "focus": {
+        "event-identity": [
+          "delimited-identity",
+          "identity-reuse",
+          "overlapping-accounts"
+        ],
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "whole-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 2,
+        "minimum_witnesses_per_fault": 21,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-refunds-17",
+      "contract": "global-refunds",
+      "family": "attribution+inputs+money",
+      "faults": [
+        "integer-cents",
+        "order-attribution",
+        "input-mutation"
+      ],
+      "focus": {
+        "integer-cents": [
+          "large-capture",
+          "precision-edge",
+          "large-installments"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ],
+        "input-mutation": [
+          "interleaved-retry",
+          "reverse-arrival",
+          "separated-installments"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 5,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-refunds-fees-01",
+      "contract": "global-refunds-fees",
+      "family": "identity+money+output",
+      "faults": [
+        "installments",
+        "integer-cents",
+        "zero-balance"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "integer-cents": [
+          "large-capture",
+          "large-installments",
+          "precision-adjustments"
+        ],
+        "zero-balance": [
+          "full-refund",
+          "partial-balance",
+          "unfunded-orders"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 9,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-global-refunds-fees-02",
+      "contract": "global-refunds-fees",
+      "family": "delivery+identity+output",
+      "faults": [
+        "event-identity",
+        "last-delivery",
+        "status-threshold"
+      ],
+      "focus": {
+        "event-identity": [
+          "delimited-identity",
+          "identity-reuse",
+          "overlapping-accounts"
+        ],
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "status-threshold": [
+          "exact-due",
+          "neighboring-due",
+          "split-due"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 6,
+        "minimum_witnesses_per_fault": 22,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-refunds-fees-03",
+      "contract": "global-refunds-fees",
+      "family": "delivery+money+output",
+      "faults": [
+        "batch-replay",
+        "fees",
+        "report-schema"
+      ],
+      "focus": {
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "fees": [
+          "fee-on-capture",
+          "fee-only",
+          "fees-across-orders"
+        ],
+        "report-schema": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 15,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-global-refunds-fees-04",
+      "contract": "global-refunds-fees",
+      "family": "attribution+inputs+money",
+      "faults": [
+        "refunds",
+        "order-attribution",
+        "input-mutation"
+      ],
+      "focus": {
+        "refunds": [
+          "multiple-refunds",
+          "partial-refund",
+          "refund-and-fee"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "interleaved-retry",
+          "reverse-arrival"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 1,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-refunds-fees-05",
+      "contract": "global-refunds-fees",
+      "family": "attribution+identity+money",
+      "faults": [
+        "event-identity",
+        "integer-cents",
+        "order-attribution"
+      ],
+      "focus": {
+        "event-identity": [
+          "delimited-identity",
+          "identity-reuse",
+          "routing-alias"
+        ],
+        "integer-cents": [
+          "large-capture",
+          "large-installments",
+          "precision-adjustments"
+        ],
+        "order-attribution": [
+          "shuffled-charge",
+          "merchant-fanout",
+          "overlapping-accounts"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 7,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-refunds-fees-06",
+      "contract": "global-refunds-fees",
+      "family": "delivery+inputs+output",
+      "faults": [
+        "last-delivery",
+        "zero-balance",
+        "input-mutation"
+      ],
+      "focus": {
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "zero-balance": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "whole-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 5,
+        "minimum_witnesses_per_fault": 26,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-global-refunds-fees-07",
+      "contract": "global-refunds-fees",
+      "family": "delivery+identity+money",
+      "faults": [
+        "installments",
+        "batch-replay",
+        "fees"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "fees": [
+          "fee-on-capture",
+          "fee-only",
+          "fees-across-orders"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 0,
+        "minimum_witnesses_per_fault": 15,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-refunds-fees-08",
+      "contract": "global-refunds-fees",
+      "family": "attribution+money+output",
+      "faults": [
+        "refunds",
+        "status-threshold",
+        "order-attribution"
+      ],
+      "focus": {
+        "refunds": [
+          "multiple-refunds",
+          "partial-refund",
+          "refund-and-fee"
+        ],
+        "status-threshold": [
+          "exact-due",
+          "neighboring-due",
+          "split-due"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 6,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-refunds-fees-09",
+      "contract": "global-refunds-fees",
+      "family": "identity+inputs+output",
+      "faults": [
+        "installments",
+        "input-mutation",
+        "report-schema"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "input-mutation": [
+          "interleaved-retry",
+          "reverse-arrival",
+          "separated-installments"
+        ],
+        "report-schema": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 31,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-global-refunds-fees-10",
+      "contract": "global-refunds-fees",
+      "family": "inputs+money+output",
+      "faults": [
+        "integer-cents",
+        "zero-balance",
+        "input-mutation"
+      ],
+      "focus": {
+        "integer-cents": [
+          "large-capture",
+          "precision-edge",
+          "large-installments"
+        ],
+        "zero-balance": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "interleaved-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 7,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-global-refunds-fees-11",
+      "contract": "global-refunds-fees",
+      "family": "attribution+delivery+output",
+      "faults": [
+        "last-delivery",
+        "status-threshold",
+        "order-attribution"
+      ],
+      "focus": {
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "status-threshold": [
+          "exact-due",
+          "neighboring-due",
+          "split-due"
+        ],
+        "order-attribution": [
+          "shuffled-charge",
+          "merchant-fanout",
+          "overlapping-accounts"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 6,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-refunds-fees-12",
+      "contract": "global-refunds-fees",
+      "family": "attribution+delivery+identity",
+      "faults": [
+        "event-identity",
+        "batch-replay",
+        "order-attribution"
+      ],
+      "focus": {
+        "event-identity": [
+          "delimited-identity",
+          "identity-reuse",
+          "routing-alias"
+        ],
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "order-attribution": [
+          "shuffled-charge",
+          "merchant-fanout",
+          "overlapping-accounts"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-refunds-fees-13",
+      "contract": "global-refunds-fees",
+      "family": "identity+inputs+money",
+      "faults": [
+        "event-identity",
+        "fees",
+        "input-mutation"
+      ],
+      "focus": {
+        "event-identity": [
+          "delimited-identity",
+          "identity-reuse",
+          "overlapping-accounts"
+        ],
+        "fees": [
+          "fee-on-capture",
+          "fee-only",
+          "fees-across-orders"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "interleaved-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 2,
+        "minimum_witnesses_per_fault": 15,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-refunds-fees-14",
+      "contract": "global-refunds-fees",
+      "family": "attribution+identity+output",
+      "faults": [
+        "installments",
+        "order-attribution",
+        "report-schema"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ],
+        "report-schema": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-global-refunds-fees-15",
+      "contract": "global-refunds-fees",
+      "family": "delivery+inputs+money",
+      "faults": [
+        "last-delivery",
+        "refunds",
+        "input-mutation"
+      ],
+      "focus": {
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "refunds": [
+          "multiple-refunds",
+          "partial-refund",
+          "refund-and-fee"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "whole-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 2,
+        "minimum_witnesses_per_fault": 15,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-global-refunds-fees-16",
+      "contract": "global-refunds-fees",
+      "family": "attribution+delivery+money",
+      "faults": [
+        "batch-replay",
+        "integer-cents",
+        "order-attribution"
+      ],
+      "focus": {
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "integer-cents": [
+          "large-capture",
+          "precision-edge",
+          "large-installments"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 5,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-captures-01",
+      "contract": "peraccount-captures",
+      "family": "identity+money+output",
+      "faults": [
+        "installments",
+        "integer-cents",
+        "zero-balance"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "integer-cents": [
+          "large-capture",
+          "large-installments",
+          "precision-adjustments"
+        ],
+        "zero-balance": [
+          "full-refund",
+          "partial-balance",
+          "unfunded-orders"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 9,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-peraccount-captures-02",
+      "contract": "peraccount-captures",
+      "family": "attribution+money+output",
+      "faults": [
+        "fees",
+        "status-threshold",
+        "order-attribution"
+      ],
+      "focus": {
+        "fees": [
+          "fee-only",
+          "fees-across-orders",
+          "multiple-fees"
+        ],
+        "status-threshold": [
+          "exact-due",
+          "neighboring-due",
+          "split-due"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 6,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-captures-03",
+      "contract": "peraccount-captures",
+      "family": "delivery+inputs+output",
+      "faults": [
+        "last-delivery",
+        "input-mutation",
+        "report-schema"
+      ],
+      "focus": {
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "whole-retry"
+        ],
+        "report-schema": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 24,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-peraccount-captures-04",
+      "contract": "peraccount-captures",
+      "family": "delivery+money+output",
+      "faults": [
+        "batch-replay",
+        "refunds",
+        "report-schema"
+      ],
+      "focus": {
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "refunds": [
+          "refund-only",
+          "multiple-refunds",
+          "partial-refund"
+        ],
+        "report-schema": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 15,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-peraccount-captures-05",
+      "contract": "peraccount-captures",
+      "family": "inputs+money+output",
+      "faults": [
+        "integer-cents",
+        "zero-balance",
+        "input-mutation"
+      ],
+      "focus": {
+        "integer-cents": [
+          "large-capture",
+          "precision-edge",
+          "large-installments"
+        ],
+        "zero-balance": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "interleaved-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 7,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-peraccount-captures-06",
+      "contract": "peraccount-captures",
+      "family": "delivery+identity+money",
+      "faults": [
+        "installments",
+        "last-delivery",
+        "fees"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "fees": [
+          "fee-only",
+          "fee-on-capture",
+          "fees-across-orders"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 4,
+        "minimum_witnesses_per_fault": 15,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-captures-07",
+      "contract": "peraccount-captures",
+      "family": "attribution+delivery+output",
+      "faults": [
+        "batch-replay",
+        "status-threshold",
+        "order-attribution"
+      ],
+      "focus": {
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "status-threshold": [
+          "exact-due",
+          "zero-and-exact",
+          "neighboring-due"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 2,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-captures-08",
+      "contract": "peraccount-captures",
+      "family": "attribution+identity+money",
+      "faults": [
+        "installments",
+        "refunds",
+        "order-attribution"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "refunds": [
+          "refund-only",
+          "multiple-refunds",
+          "partial-refund"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 4,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-captures-09",
+      "contract": "peraccount-captures",
+      "family": "delivery+inputs+money",
+      "faults": [
+        "last-delivery",
+        "integer-cents",
+        "input-mutation"
+      ],
+      "focus": {
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "integer-cents": [
+          "large-capture",
+          "precision-edge",
+          "large-installments"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "whole-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 4,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-captures-10",
+      "contract": "peraccount-captures",
+      "family": "delivery+identity+output",
+      "faults": [
+        "installments",
+        "batch-replay",
+        "report-schema"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "report-schema": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 29,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-peraccount-captures-11",
+      "contract": "peraccount-captures",
+      "family": "attribution+inputs+output",
+      "faults": [
+        "zero-balance",
+        "order-attribution",
+        "input-mutation"
+      ],
+      "focus": {
+        "zero-balance": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ],
+        "order-attribution": [
+          "shuffled-charge",
+          "merchant-fanout",
+          "overlapping-accounts"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "interleaved-retry",
+          "reverse-arrival"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 4,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-peraccount-captures-12",
+      "contract": "peraccount-captures",
+      "family": "attribution+delivery+money",
+      "faults": [
+        "last-delivery",
+        "fees",
+        "order-attribution"
+      ],
+      "focus": {
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "fees": [
+          "fee-only",
+          "fee-on-capture",
+          "fees-across-orders"
+        ],
+        "order-attribution": [
+          "shuffled-charge",
+          "merchant-fanout",
+          "overlapping-accounts"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 2,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-captures-13",
+      "contract": "peraccount-captures",
+      "family": "identity+inputs+output",
+      "faults": [
+        "installments",
+        "status-threshold",
+        "input-mutation"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "status-threshold": [
+          "exact-due",
+          "zero-and-exact",
+          "neighboring-due"
+        ],
+        "input-mutation": [
+          "interleaved-retry",
+          "reverse-arrival",
+          "separated-installments"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 2,
+        "minimum_witnesses_per_fault": 29,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-captures-14",
+      "contract": "peraccount-captures",
+      "family": "attribution+inputs+money",
+      "faults": [
+        "refunds",
+        "order-attribution",
+        "input-mutation"
+      ],
+      "focus": {
+        "refunds": [
+          "multiple-refunds",
+          "partial-refund",
+          "refund-and-fee"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "interleaved-retry",
+          "reverse-arrival"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 1,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-captures-15",
+      "contract": "peraccount-captures",
+      "family": "attribution+identity+output",
+      "faults": [
+        "installments",
+        "zero-balance",
+        "order-attribution"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "zero-balance": [
+          "full-refund",
+          "partial-balance",
+          "unfunded-orders"
+        ],
+        "order-attribution": [
+          "shuffled-charge",
+          "merchant-fanout",
+          "overlapping-accounts"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 6,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-peraccount-captures-16",
+      "contract": "peraccount-captures",
+      "family": "identity+inputs+money",
+      "faults": [
+        "installments",
+        "integer-cents",
+        "input-mutation"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "integer-cents": [
+          "large-capture",
+          "precision-edge",
+          "large-installments"
+        ],
+        "input-mutation": [
+          "interleaved-retry",
+          "reverse-arrival",
+          "separated-installments"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 2,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-01",
+      "contract": "peraccount-refunds",
+      "family": "identity+money+output",
+      "faults": [
+        "installments",
+        "integer-cents",
+        "zero-balance"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "integer-cents": [
+          "large-capture",
+          "large-installments",
+          "precision-adjustments"
+        ],
+        "zero-balance": [
+          "full-refund",
+          "partial-balance",
+          "unfunded-orders"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 9,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-02",
+      "contract": "peraccount-refunds",
+      "family": "attribution+money+output",
+      "faults": [
+        "fees",
+        "status-threshold",
+        "order-attribution"
+      ],
+      "focus": {
+        "fees": [
+          "fee-only",
+          "fees-across-orders",
+          "multiple-fees"
+        ],
+        "status-threshold": [
+          "exact-due",
+          "neighboring-due",
+          "split-due"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 6,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-03",
+      "contract": "peraccount-refunds",
+      "family": "delivery+inputs+output",
+      "faults": [
+        "last-delivery",
+        "input-mutation",
+        "report-schema"
+      ],
+      "focus": {
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "whole-retry"
+        ],
+        "report-schema": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 24,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-04",
+      "contract": "peraccount-refunds",
+      "family": "delivery+money+output",
+      "faults": [
+        "batch-replay",
+        "refunds",
+        "report-schema"
+      ],
+      "focus": {
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "refunds": [
+          "multiple-refunds",
+          "partial-refund",
+          "refund-and-fee"
+        ],
+        "report-schema": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 15,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-05",
+      "contract": "peraccount-refunds",
+      "family": "inputs+money+output",
+      "faults": [
+        "integer-cents",
+        "zero-balance",
+        "input-mutation"
+      ],
+      "focus": {
+        "integer-cents": [
+          "large-capture",
+          "precision-edge",
+          "large-installments"
+        ],
+        "zero-balance": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "interleaved-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 7,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-06",
+      "contract": "peraccount-refunds",
+      "family": "delivery+identity+money",
+      "faults": [
+        "installments",
+        "last-delivery",
+        "fees"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "fees": [
+          "fee-only",
+          "fee-on-capture",
+          "fees-across-orders"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 4,
+        "minimum_witnesses_per_fault": 15,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-07",
+      "contract": "peraccount-refunds",
+      "family": "attribution+delivery+output",
+      "faults": [
+        "batch-replay",
+        "status-threshold",
+        "order-attribution"
+      ],
+      "focus": {
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "status-threshold": [
+          "exact-due",
+          "zero-and-exact",
+          "neighboring-due"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 2,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-08",
+      "contract": "peraccount-refunds",
+      "family": "attribution+identity+money",
+      "faults": [
+        "installments",
+        "refunds",
+        "order-attribution"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "refunds": [
+          "multiple-refunds",
+          "partial-refund",
+          "refund-and-fee"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-09",
+      "contract": "peraccount-refunds",
+      "family": "delivery+inputs+money",
+      "faults": [
+        "last-delivery",
+        "integer-cents",
+        "input-mutation"
+      ],
+      "focus": {
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "integer-cents": [
+          "large-capture",
+          "precision-edge",
+          "large-installments"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "whole-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 4,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-10",
+      "contract": "peraccount-refunds",
+      "family": "delivery+identity+output",
+      "faults": [
+        "installments",
+        "batch-replay",
+        "report-schema"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "report-schema": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 30,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-11",
+      "contract": "peraccount-refunds",
+      "family": "attribution+inputs+output",
+      "faults": [
+        "zero-balance",
+        "order-attribution",
+        "input-mutation"
+      ],
+      "focus": {
+        "zero-balance": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ],
+        "order-attribution": [
+          "shuffled-charge",
+          "merchant-fanout",
+          "overlapping-accounts"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "interleaved-retry",
+          "reverse-arrival"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 4,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-12",
+      "contract": "peraccount-refunds",
+      "family": "attribution+delivery+money",
+      "faults": [
+        "last-delivery",
+        "fees",
+        "order-attribution"
+      ],
+      "focus": {
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "fees": [
+          "fee-only",
+          "fee-on-capture",
+          "fees-across-orders"
+        ],
+        "order-attribution": [
+          "shuffled-charge",
+          "merchant-fanout",
+          "overlapping-accounts"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 2,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-13",
+      "contract": "peraccount-refunds",
+      "family": "identity+inputs+output",
+      "faults": [
+        "installments",
+        "status-threshold",
+        "input-mutation"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "status-threshold": [
+          "exact-due",
+          "zero-and-exact",
+          "neighboring-due"
+        ],
+        "input-mutation": [
+          "interleaved-retry",
+          "reverse-arrival",
+          "separated-installments"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 2,
+        "minimum_witnesses_per_fault": 29,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-14",
+      "contract": "peraccount-refunds",
+      "family": "attribution+inputs+money",
+      "faults": [
+        "refunds",
+        "order-attribution",
+        "input-mutation"
+      ],
+      "focus": {
+        "refunds": [
+          "multiple-refunds",
+          "partial-refund",
+          "refund-and-fee"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "interleaved-retry",
+          "reverse-arrival"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 1,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-15",
+      "contract": "peraccount-refunds",
+      "family": "attribution+identity+output",
+      "faults": [
+        "installments",
+        "zero-balance",
+        "order-attribution"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "zero-balance": [
+          "full-refund",
+          "partial-balance",
+          "unfunded-orders"
+        ],
+        "order-attribution": [
+          "shuffled-charge",
+          "merchant-fanout",
+          "overlapping-accounts"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 6,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-16",
+      "contract": "peraccount-refunds",
+      "family": "identity+inputs+money",
+      "faults": [
+        "installments",
+        "integer-cents",
+        "input-mutation"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "integer-cents": [
+          "large-capture",
+          "precision-edge",
+          "large-installments"
+        ],
+        "input-mutation": [
+          "interleaved-retry",
+          "reverse-arrival",
+          "separated-installments"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 2,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-17",
+      "contract": "peraccount-refunds",
+      "family": "attribution+delivery+identity",
+      "faults": [
+        "installments",
+        "batch-replay",
+        "order-attribution"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 0,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-fees-01",
+      "contract": "peraccount-refunds-fees",
+      "family": "identity+money+output",
+      "faults": [
+        "installments",
+        "integer-cents",
+        "zero-balance"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "integer-cents": [
+          "large-capture",
+          "large-installments",
+          "precision-adjustments"
+        ],
+        "zero-balance": [
+          "full-refund",
+          "partial-balance",
+          "unfunded-orders"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 9,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-fees-02",
+      "contract": "peraccount-refunds-fees",
+      "family": "attribution+money+output",
+      "faults": [
+        "fees",
+        "status-threshold",
+        "order-attribution"
+      ],
+      "focus": {
+        "fees": [
+          "fee-on-capture",
+          "fee-only",
+          "fees-across-orders"
+        ],
+        "status-threshold": [
+          "exact-due",
+          "neighboring-due",
+          "split-due"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 6,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-fees-03",
+      "contract": "peraccount-refunds-fees",
+      "family": "delivery+inputs+output",
+      "faults": [
+        "last-delivery",
+        "input-mutation",
+        "report-schema"
+      ],
+      "focus": {
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "whole-retry"
+        ],
+        "report-schema": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 26,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-fees-04",
+      "contract": "peraccount-refunds-fees",
+      "family": "delivery+money+output",
+      "faults": [
+        "batch-replay",
+        "refunds",
+        "report-schema"
+      ],
+      "focus": {
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "refunds": [
+          "multiple-refunds",
+          "partial-refund",
+          "refund-and-fee"
+        ],
+        "report-schema": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 15,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-fees-05",
+      "contract": "peraccount-refunds-fees",
+      "family": "inputs+money+output",
+      "faults": [
+        "integer-cents",
+        "zero-balance",
+        "input-mutation"
+      ],
+      "focus": {
+        "integer-cents": [
+          "large-capture",
+          "precision-edge",
+          "large-installments"
+        ],
+        "zero-balance": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "interleaved-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 7,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-fees-06",
+      "contract": "peraccount-refunds-fees",
+      "family": "attribution+delivery+output",
+      "faults": [
+        "last-delivery",
+        "status-threshold",
+        "order-attribution"
+      ],
+      "focus": {
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "status-threshold": [
+          "exact-due",
+          "neighboring-due",
+          "split-due"
+        ],
+        "order-attribution": [
+          "shuffled-charge",
+          "merchant-fanout",
+          "overlapping-accounts"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 6,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-fees-07",
+      "contract": "peraccount-refunds-fees",
+      "family": "delivery+identity+money",
+      "faults": [
+        "installments",
+        "batch-replay",
+        "fees"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "fees": [
+          "fee-on-capture",
+          "fee-only",
+          "fees-across-orders"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 0,
+        "minimum_witnesses_per_fault": 15,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-fees-08",
+      "contract": "peraccount-refunds-fees",
+      "family": "attribution+identity+money",
+      "faults": [
+        "installments",
+        "refunds",
+        "order-attribution"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "refunds": [
+          "multiple-refunds",
+          "partial-refund",
+          "refund-and-fee"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-fees-09",
+      "contract": "peraccount-refunds-fees",
+      "family": "delivery+inputs+money",
+      "faults": [
+        "last-delivery",
+        "integer-cents",
+        "input-mutation"
+      ],
+      "focus": {
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "integer-cents": [
+          "large-capture",
+          "precision-edge",
+          "large-installments"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "whole-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 4,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-fees-10",
+      "contract": "peraccount-refunds-fees",
+      "family": "delivery+identity+output",
+      "faults": [
+        "installments",
+        "batch-replay",
+        "report-schema"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "report-schema": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 31,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-fees-11",
+      "contract": "peraccount-refunds-fees",
+      "family": "attribution+inputs+output",
+      "faults": [
+        "status-threshold",
+        "order-attribution",
+        "input-mutation"
+      ],
+      "focus": {
+        "status-threshold": [
+          "exact-due",
+          "zero-and-exact",
+          "neighboring-due"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ],
+        "input-mutation": [
+          "interleaved-retry",
+          "reverse-arrival",
+          "whole-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 5,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-fees-12",
+      "contract": "peraccount-refunds-fees",
+      "family": "attribution+delivery+money",
+      "faults": [
+        "last-delivery",
+        "fees",
+        "order-attribution"
+      ],
+      "focus": {
+        "last-delivery": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "fees": [
+          "fee-on-capture",
+          "fee-only",
+          "fees-across-orders"
+        ],
+        "order-attribution": [
+          "shuffled-charge",
+          "merchant-fanout",
+          "overlapping-accounts"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 1,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-fees-13",
+      "contract": "peraccount-refunds-fees",
+      "family": "identity+inputs+output",
+      "faults": [
+        "installments",
+        "zero-balance",
+        "input-mutation"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "zero-balance": [
+          "partial-balance",
+          "unfunded-orders",
+          "zero-and-exact"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "shuffled-charge",
+          "interleaved-retry"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 3,
+        "minimum_witnesses_per_fault": 31,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-fees-14",
+      "contract": "peraccount-refunds-fees",
+      "family": "attribution+inputs+money",
+      "faults": [
+        "refunds",
+        "order-attribution",
+        "input-mutation"
+      ],
+      "focus": {
+        "refunds": [
+          "multiple-refunds",
+          "partial-refund",
+          "refund-and-fee"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ],
+        "input-mutation": [
+          "separated-installments",
+          "interleaved-retry",
+          "reverse-arrival"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 1,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-fees-15",
+      "contract": "peraccount-refunds-fees",
+      "family": "attribution+identity+output",
+      "faults": [
+        "installments",
+        "zero-balance",
+        "order-attribution"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "zero-balance": [
+          "full-refund",
+          "partial-balance",
+          "unfunded-orders"
+        ],
+        "order-attribution": [
+          "shuffled-charge",
+          "merchant-fanout",
+          "overlapping-accounts"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 6,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 8
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-fees-16",
+      "contract": "peraccount-refunds-fees",
+      "family": "identity+inputs+money",
+      "faults": [
+        "installments",
+        "integer-cents",
+        "input-mutation"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "integer-cents": [
+          "large-capture",
+          "precision-edge",
+          "large-installments"
+        ],
+        "input-mutation": [
+          "interleaved-retry",
+          "reverse-arrival",
+          "separated-installments"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 2,
+        "minimum_witnesses_per_fault": 5,
+        "combined_stress_failures": 7
+      }
+    },
+    {
+      "id": "advanced-peraccount-refunds-fees-17",
+      "contract": "peraccount-refunds-fees",
+      "family": "attribution+delivery+identity",
+      "faults": [
+        "installments",
+        "batch-replay",
+        "order-attribution"
+      ],
+      "focus": {
+        "installments": [
+          "equal-charges",
+          "one-cent-payments",
+          "same-amount-orders"
+        ],
+        "batch-replay": [
+          "conflicting-retry",
+          "interleaved-retry",
+          "reverse-arrival"
+        ],
+        "order-attribution": [
+          "merchant-fanout",
+          "overlapping-accounts",
+          "shared-account"
+        ]
+      },
+      "qualification": {
+        "isolated_focus_cases": 0,
+        "minimum_witnesses_per_fault": 7,
+        "combined_stress_failures": 7
+      }
+    }
+  ]
+}

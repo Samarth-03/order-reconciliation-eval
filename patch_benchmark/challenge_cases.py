@@ -142,7 +142,8 @@ SCENARIO_BUILDERS = {
 }
 
 
-def build_challenge(scope, accounting, scenario, seed):
+def build_challenge(scope, accounting, scenario, seed, *, canonical=False):
     ledger = Ledger(scope, accounting, seed)
     deliveries = SCENARIO_BUILDERS[scenario](ledger, scenario)
-    return ledger.orders, deliveries, ledger.expected()
+    result = ledger.orders, deliveries, ledger.expected()
+    return (*result, tuple(ledger.postings)) if canonical else result

@@ -56,12 +56,15 @@ def verify_focused_faults(task, evaluation):
         raise ValueError(f"Authored repair disagrees with the oracle for {task.id}")
 
     witnesses = {}
+    focus = dict(task.advanced_focus)
+    required = 3 if focus else 2
     for fault in task.faults:
         faulty = authored_runner(challenge_starter(task, (fault,)))
-        targeted = [case for case in evaluation if case.id.rsplit("/", 1)[-1] in FOCUS_CASES[fault]]
+        names = focus.get(fault, FOCUS_CASES[fault])
+        targeted = [case for case in evaluation if case.id.rsplit("/", 1)[-1] in names]
         failures = [case.id for case in targeted if not grade_case(faulty, case)["strict_pass"]]
-        if len(failures) < 2:
-            raise ValueError(f"{task.id} has fewer than two focused cases for {fault}")
+        if len(failures) < required:
+            raise ValueError(f"{task.id} has fewer than {required} held-out witnesses for {fault}")
         witnesses[fault] = failures
     return witnesses
 
