@@ -12,6 +12,7 @@ from patch_benchmark.bundles import PACKAGE, bundle
 from patch_benchmark.execution import DockerSandbox, InvalidPatch, apply_patch, read_limited
 from patch_benchmark.experiment import collect, extract_patch, rescore, score_patch
 from patch_benchmark.fixtures import cases
+from patch_benchmark.partitions import merge_reports
 from patch_benchmark.reporting import markdown
 
 
@@ -170,6 +171,26 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(len(model.prompts), 1)
             self.assertIn("Subtract refunds and ignore fees.", model.prompts[0])
 
+    def test_merge_recomputes_cohorts_and_detects_incompatible_runs(self):
+        reports = []
+        with TemporaryDirectory() as temp:
+            for index, task_id in enumerate((TASK, "global-refunds"), 1):
+                root = Path(temp) / task_id
+                collect(
+                    ScriptedTestModel(), root, [task_id], 1, None,
+                    shard={"index": index, "count": 2},
+                )
+                reports.append(rescore(root, AuthoredTestSandbox()))
+        merged = merge_reports(reports)
+        familiar = merged["arms"]["one_shot"]["cohorts"]["familiar"]
+        self.assertEqual((familiar["tasks"], familiar["cases"]), (2, 8))
+        self.assertIn("covers 2 of 6 tasks", markdown(merged))
+        with self.assertRaisesRegex(ValueError, "overlap"):
+            merge_reports([reports[0], reports[0]])
+        changed = {**reports[1], "scoring_image_id": "a-different-image"}
+        with self.assertRaisesRegex(ValueError, "different settings"):
+            merge_reports([reports[0], changed])
+
 
 @unittest.skipUnless(os.getenv("LEDGER_TEST_DOCKER") == "1", "Docker integration is opt-in")
 class DockerTests(unittest.TestCase):
@@ -195,6 +216,13 @@ class DockerTests(unittest.TestCase):
         report = score_patch(task_id, diff(repaired, starter=starter), "evaluation", self.sandbox)
         self.assertEqual(report["summary"]["strict_pass"], 8)
         self.assertEqual(report["summary"]["false_accept"], 0)
+
+    def test_large_integer_patch_preserves_exact_cents_in_container(self):
+        task_id = "integer-cents-global-refunds-fees"
+        starter = bundle(task_id)["starter.py"]
+        repaired = starter.replace('int(float(event["cents"]))', 'event["cents"]')
+        report = score_patch(task_id, diff(repaired, starter=starter), "evaluation", self.sandbox)
+        self.assertEqual(report["summary"]["strict_pass"], 12)
 
     def test_timeout_and_execution_error_are_distinct(self):
         inputs = {"orders": {}, "events": []}

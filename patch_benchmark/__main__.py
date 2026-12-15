@@ -11,6 +11,7 @@ from patch_benchmark.execution import BATCH_TIMEOUT, IMAGE, DockerSandbox
 from patch_benchmark.experiment import MODEL_TIMEOUT, CodexModel, collect, rescore, score_patch
 from patch_benchmark.fixtures import SUITES, TASKS, cases
 from patch_benchmark.openai_model import OpenAIModel
+from patch_benchmark.partitions import merge_reports, parse_shard, partition
 from patch_benchmark.reporting import markdown
 from patch_benchmark.validation import validate_suite
 
@@ -25,6 +26,7 @@ def main():
     subcommands = parser.add_subparsers(dest="command", required=True)
     listing = subcommands.add_parser("list", help="list task IDs and cohorts")
     listing.add_argument("--suite", choices=SUITES, default="core")
+    listing.add_argument("--shard", type=parse_shard, metavar="INDEX/COUNT")
     validate = subcommands.add_parser("validate", help="check fixture integrity and both authored references")
     validate.add_argument("--suite", choices=SUITES, default="full")
     fixtures = subcommands.add_parser("fixtures", help="export fixtures and expected results for inspection")
@@ -43,6 +45,7 @@ def main():
     run.add_argument("--provider", choices=("codex", "openai"), default="codex")
     run.add_argument("--suite", choices=SUITES, help="defaults to core unless an extended task is selected")
     run.add_argument("--task", action="append", choices=TASKS, help="may repeat, defaults to every task in the suite")
+    run.add_argument("--shard", type=parse_shard, metavar="INDEX/COUNT", help="collect one disjoint part of the tasks")
     run.add_argument("--resume", action="store_true", help="continue an existing run with the same settings")
     run.add_argument("--attempts", type=int, choices=(1, 2), default=1)
     run.add_argument("directory", type=Path)
@@ -52,12 +55,15 @@ def main():
     sandbox_options(rerun)
     verify = subcommands.add_parser("verify-run", help="check run artifacts without Docker or model access")
     verify.add_argument("directory", type=Path)
+    merge = subcommands.add_parser("merge-reports", help="combine compatible scored run directories as JSON")
+    merge.add_argument("directories", type=Path, nargs="+")
     report = subcommands.add_parser("report", help="render a Markdown summary from report.json")
     report.add_argument("directory", type=Path)
     args = parser.parse_args()
     try:
         if args.command == "list":
-            print(json.dumps({task_id: TASKS[task_id].cohort for task_id in SUITES[args.suite]}, indent=2))
+            tasks = partition(SUITES[args.suite], args.shard)
+            print(json.dumps({task_id: TASKS[task_id].cohort for task_id in tasks}, indent=2))
         elif args.command == "validate":
             print(json.dumps(validate_suite(args.suite), indent=2))
         elif args.command == "fixtures":
@@ -73,13 +79,14 @@ def main():
         elif args.command == "collect":
             sandbox = DockerSandbox(args.image, args.batch_timeout) if args.attempts == 2 else None
             explicit_tasks = list(dict.fromkeys(args.task or []))
-            suite = args.suite or ("full" if set(explicit_tasks) - set(SUITES["core"]) else "core")
+            suite = args.suite or next(name for name, members in SUITES.items() if set(explicit_tasks) <= set(members))
             if set(explicit_tasks) - set(SUITES[suite]):
                 parser.error("selected task is outside the chosen suite")
-            tasks = explicit_tasks or SUITES[suite]
+            tasks = partition(explicit_tasks or SUITES[suite], args.shard)
             model = OpenAIModel(args.model, MODEL_TIMEOUT) if args.provider == "openai" else CodexModel(args.model)
             manifest = collect(
-                model, args.directory, tasks, args.attempts, sandbox, suite=suite, resume=args.resume,
+                model, args.directory, tasks, args.attempts, sandbox,
+                suite=suite, resume=args.resume, shard=args.shard,
             )
             print(json.dumps(manifest, indent=2))
             if not any(
@@ -89,6 +96,12 @@ def main():
                 parser.exit(1, f"No model responses collected. See request metadata in {args.directory}.\n")
         elif args.command == "verify-run":
             print(json.dumps(verify_run(args.directory), indent=2))
+        elif args.command == "merge-reports":
+            reports = [
+                json.loads((directory / "report.json").read_text(encoding="utf-8"))
+                for directory in args.directories
+            ]
+            print(json.dumps(merge_reports(reports), indent=2))
         elif args.command == "report":
             report_data = json.loads((args.directory / "report.json").read_text(encoding="utf-8"))
             print(markdown(report_data), end="")

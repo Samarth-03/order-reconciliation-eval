@@ -4,7 +4,9 @@ from dataclasses import dataclass
 from random import Random
 
 from repair_eval.ledger import CONTRACTS, HELD_OUT
-from patch_benchmark.scenarios import SCENARIOS as FULL_SCENARIOS, build_scenario
+from patch_benchmark.challenge_cases import build_challenge
+from patch_benchmark.challenges import COMBINED_TASKS, FOCUS_CASES, focused_cases
+from patch_benchmark.scenarios import SCENARIOS as V1_SCENARIOS, build_scenario
 
 
 @dataclass(frozen=True)
@@ -13,6 +15,7 @@ class Task:
     scope: str
     accounting: str
     family: str = "reconciliation"
+    faults: tuple = ()
 
     @property
     def cohort(self):
@@ -46,7 +49,7 @@ CORE_TASKS = {
     )
     for scope, accounting in CONTRACTS
 }
-TASKS = {
+V1_TASKS = {
     **CORE_TASKS,
     **{
         f"{family}-{task.id}": Task(f"{family}-{task.id}", task.scope, task.accounting, family)
@@ -54,7 +57,22 @@ TASKS = {
         for task in CORE_TASKS.values()
     },
 }
-SUITES = {"core": tuple(CORE_TASKS), "full": tuple(TASKS)}
+TASKS = {
+    **V1_TASKS,
+    **{
+        f"{fault}-{task.id}": Task(f"{fault}-{task.id}", task.scope, task.accounting, fault, (fault,))
+        for fault in FOCUS_CASES
+        for task in CORE_TASKS.values()
+    },
+    **{
+        f"{name}-{contract}": Task(
+            f"{name}-{contract}", CORE_TASKS[contract].scope, CORE_TASKS[contract].accounting,
+            "combined", faults,
+        )
+        for name, contract, faults in COMBINED_TASKS
+    },
+}
+SUITES = {"core": tuple(CORE_TASKS), "v1": tuple(V1_TASKS), "full": tuple(TASKS)}
 TASK_INDEX = {task_id: index for index, task_id in enumerate(TASKS)}
 SCENARIOS = {
     "public": ("mixed",),
@@ -153,9 +171,22 @@ def cases(split, task_id=None, suite="core"):
                 seed = SEED_START[split] + index * 100 + offset
                 yield make_case(task, split, scenario, seed)
         else:
-            for offset, scenario in enumerate(FULL_SCENARIOS[split]):
+            for offset, scenario in enumerate(task_scenarios(task, split)):
                 seed = SEED_START[split] * 10 + index * 100 + offset
-                orders, events, expected = build_scenario(task.scope, task.accounting, scenario, seed)
+                focus = task.faults and scenario in focused_cases(task.faults)
+                builder = build_challenge if focus else build_scenario
+                orders, events, expected = builder(task.scope, task.accounting, scenario, seed)
                 yield Case(
                     f"{task.id}/{split}/{scenario}", task.id, split, seed, orders, events, expected,
                 )
+
+
+def task_scenarios(task, split):
+    if not task.faults:
+        return V1_SCENARIOS[split]
+    focus = focused_cases(task.faults)
+    return {
+        "public": ("mixed", focus[0]),
+        "development": ("mixed", "empty-events", *focus[:2]),
+        "evaluation": (*V1_SCENARIOS["evaluation"], *focus),
+    }[split]

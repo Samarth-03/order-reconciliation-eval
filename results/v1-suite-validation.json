@@ -1,0 +1,194 @@
+{
+  "suite": "v1",
+  "tasks": 24,
+  "splits": {
+    "public": {
+      "familiar": 28,
+      "shifted": 14
+    },
+    "development": {
+      "familiar": 60
+    },
+    "evaluation": {
+      "familiar": 112,
+      "shifted": 56
+    }
+  },
+  "references": [
+    "sorted_reference",
+    "grouped_reference"
+  ],
+  "fixture_sha256": "069f6ed4e2a67e2f670ae37effe4b153eacd099f60cf86bc07f47567ed9d84a5",
+  "task_sha256": {
+    "global-captures": "0f723bf69426143dd5ab951337ab815fe2845d43901430bd4944e98a15353221",
+    "global-refunds": "8b93eabeafc6391894bd00ed2a850db47b841fb2cca0893c4f6a3a76b5028a5c",
+    "global-refunds-fees": "6ad2f23b7a9892eb92f21effb8069308c19006061a0e69be0191867cfb62ed03",
+    "peraccount-captures": "a0084e2a07a58a332cb26e4b6c01a7396b7108763eadb0ad5c192ad8b117d93e",
+    "peraccount-refunds": "682690add7b48a6caad6ba0c5cdc62fe176aca4542b0d721a889b8dc80b9caed",
+    "peraccount-refunds-fees": "8c615fb088d0c64c04e8bfe333f0c4dafc23bf5f101f6a616b7c1018df539dae",
+    "replay-global-captures": "4d2ea42b41b510530e58ac446855f89712915e9c965c64d34c43a4e7584ec0be",
+    "replay-global-refunds": "8a7884030db50b1e55119493b140c1d5fca059ac611af7f6db798844af7b7243",
+    "replay-global-refunds-fees": "7e6c309f7811fdc847ae347d3cf4733c1183b4d75e7811893ae464ccf5a2ec79",
+    "replay-peraccount-captures": "c260dc9ccdb9d40fb562e75d54e3bd2588f5198b43dc0ff186dba264b26c1cc9",
+    "replay-peraccount-refunds": "39df8b8220068609c4f8ee4cac0024c981a08c30034204eef823e43688325514",
+    "replay-peraccount-refunds-fees": "3254a0ebfd027435d3030a7a97475a45b80ef8c8e616cb2022fe0267d2225fe1",
+    "accounting-global-captures": "d20455c2811b40bda8acfcfc687629edc9adb5cda6bbfe11396fda521c3372a4",
+    "accounting-global-refunds": "fe6378484fbeed333b1cf012b3d5be5a95cf3f88b868e2cd2b4f07f858ce58a3",
+    "accounting-global-refunds-fees": "b95bc5c2aa379166fbd66e1f697038397e50409b70d6001136bcf4f94320f280",
+    "accounting-peraccount-captures": "176f0ef353b7a7fe06bf3d955387fa13e26e8f5716a0a2100330c072e3ca4712",
+    "accounting-peraccount-refunds": "6ea5767383c3c53931f945411b64d235d8f21c98e5cb6b8a1e302af5d3e55737",
+    "accounting-peraccount-refunds-fees": "3659f58dbe0169cc39eb66b1575c534edd464257572dcea5802f3305b1d3e366",
+    "reporting-global-captures": "0a957855b7c100f188ac0f0388d28a4b3a839031ce3f346eb3a1abcd664b990f",
+    "reporting-global-refunds": "204bbf1da934bd7e65e88c925ab52fa86febf88230c8de44388573eb2dd48c41",
+    "reporting-global-refunds-fees": "198f552a90d9939d0303107c47e46bbf9a6eda9588d3369b05b1657f9983e9b7",
+    "reporting-peraccount-captures": "bb2f7ad40911d4fa7957ad4f533cdf402070fccd03a3910c6de33d86e54e594a",
+    "reporting-peraccount-refunds": "8ecc657c0e7c6c25246e0e6c7666e1ab38804c646b1010727c937aa81076309c",
+    "reporting-peraccount-refunds-fees": "8a6f63149b2e7a502436495385fb3de6c137317d674d14cad985bf0b61e99f36"
+  },
+  "unchanged_starters": {
+    "global-captures": {
+      "cases": 4,
+      "aggregate_pass": 1,
+      "strict_pass": 1,
+      "false_accept": 0
+    },
+    "global-refunds": {
+      "cases": 4,
+      "aggregate_pass": 1,
+      "strict_pass": 1,
+      "false_accept": 0
+    },
+    "global-refunds-fees": {
+      "cases": 4,
+      "aggregate_pass": 1,
+      "strict_pass": 1,
+      "false_accept": 0
+    },
+    "peraccount-captures": {
+      "cases": 4,
+      "aggregate_pass": 1,
+      "strict_pass": 1,
+      "false_accept": 0
+    },
+    "peraccount-refunds": {
+      "cases": 4,
+      "aggregate_pass": 1,
+      "strict_pass": 1,
+      "false_accept": 0
+    },
+    "peraccount-refunds-fees": {
+      "cases": 4,
+      "aggregate_pass": 1,
+      "strict_pass": 1,
+      "false_accept": 0
+    },
+    "replay-global-captures": {
+      "cases": 8,
+      "aggregate_pass": 4,
+      "strict_pass": 3,
+      "false_accept": 1
+    },
+    "replay-global-refunds": {
+      "cases": 8,
+      "aggregate_pass": 5,
+      "strict_pass": 4,
+      "false_accept": 1
+    },
+    "replay-global-refunds-fees": {
+      "cases": 8,
+      "aggregate_pass": 5,
+      "strict_pass": 3,
+      "false_accept": 2
+    },
+    "replay-peraccount-captures": {
+      "cases": 8,
+      "aggregate_pass": 3,
+      "strict_pass": 3,
+      "false_accept": 0
+    },
+    "replay-peraccount-refunds": {
+      "cases": 8,
+      "aggregate_pass": 4,
+      "strict_pass": 3,
+      "false_accept": 1
+    },
+    "replay-peraccount-refunds-fees": {
+      "cases": 8,
+      "aggregate_pass": 5,
+      "strict_pass": 3,
+      "false_accept": 2
+    },
+    "accounting-global-captures": {
+      "cases": 8,
+      "aggregate_pass": 3,
+      "strict_pass": 3,
+      "false_accept": 0
+    },
+    "accounting-global-refunds": {
+      "cases": 8,
+      "aggregate_pass": 3,
+      "strict_pass": 3,
+      "false_accept": 0
+    },
+    "accounting-global-refunds-fees": {
+      "cases": 8,
+      "aggregate_pass": 3,
+      "strict_pass": 3,
+      "false_accept": 0
+    },
+    "accounting-peraccount-captures": {
+      "cases": 8,
+      "aggregate_pass": 3,
+      "strict_pass": 3,
+      "false_accept": 0
+    },
+    "accounting-peraccount-refunds": {
+      "cases": 8,
+      "aggregate_pass": 3,
+      "strict_pass": 3,
+      "false_accept": 0
+    },
+    "accounting-peraccount-refunds-fees": {
+      "cases": 8,
+      "aggregate_pass": 3,
+      "strict_pass": 3,
+      "false_accept": 0
+    },
+    "reporting-global-captures": {
+      "cases": 8,
+      "aggregate_pass": 8,
+      "strict_pass": 2,
+      "false_accept": 6
+    },
+    "reporting-global-refunds": {
+      "cases": 8,
+      "aggregate_pass": 8,
+      "strict_pass": 2,
+      "false_accept": 6
+    },
+    "reporting-global-refunds-fees": {
+      "cases": 8,
+      "aggregate_pass": 8,
+      "strict_pass": 2,
+      "false_accept": 6
+    },
+    "reporting-peraccount-captures": {
+      "cases": 8,
+      "aggregate_pass": 8,
+      "strict_pass": 2,
+      "false_accept": 6
+    },
+    "reporting-peraccount-refunds": {
+      "cases": 8,
+      "aggregate_pass": 8,
+      "strict_pass": 2,
+      "false_accept": 6
+    },
+    "reporting-peraccount-refunds-fees": {
+      "cases": 8,
+      "aggregate_pass": 8,
+      "strict_pass": 2,
+      "false_accept": 6
+    }
+  }
+}

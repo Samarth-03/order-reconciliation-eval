@@ -9,7 +9,7 @@ from pathlib import Path
 import tempfile
 
 from patch_benchmark.bundles import bundle, task_digest
-from patch_benchmark.fixtures import TASKS
+from patch_benchmark.fixtures import SUITES, TASKS
 
 
 @contextmanager
@@ -61,6 +61,16 @@ def load_manifest(root):
     return manifest
 
 
+def manifest_suite(manifest):
+    suite = manifest.get("suite", "core")
+    if (
+        suite == "full" and "suite_task_count" not in manifest
+        and set(manifest["tasks"]) <= set(SUITES["v1"])
+    ):
+        return "v1"
+    return suite
+
+
 def verify_bundle(path, task_id, required):
     for name, content in bundle(task_id).items():
         file = path / name
@@ -109,7 +119,8 @@ def verify_run(root):
                     verify_bundle(bundle_dir, task_id, required=True)
         return {
             "model": manifest["model"],
-            "suite": manifest.get("suite", "core"),
+            "suite": manifest_suite(manifest),
+            **({"shard": manifest["shard"]} if manifest.get("shard") else {}),
             "planned_attempts": sum(counts.values()),
             "attempt_status_counts": dict(sorted(counts.items())),
         }

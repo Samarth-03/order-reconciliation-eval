@@ -18,15 +18,51 @@ on:
         type: choice
         options:
           - core
+          - v1
           - full
 
 permissions:
   contents: read
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      image: ${{ steps.plan.outputs.image }}
+    steps:
+      - name: Select shards and Docker image
+        id: plan
+        env:
+          LEDGER_PAIRED_STUDY: ${{ inputs.paired_study }}
+          LEDGER_SUITE: ${{ inputs.suite }}
+        run: |
+          count=1
+          if [[ "$LEDGER_PAIRED_STUDY" == "true" && "$LEDGER_SUITE" == "full" ]]; then
+            count=10
+          fi
+          python3 - "$count" >> "$GITHUB_OUTPUT" <<'PY'
+          import json
+          import sys
+
+          count = int(sys.argv[1])
+          print("shards=" + json.dumps([{"index": index, "count": count} for index in range(1, count + 1)]))
+          PY
+          docker pull python:3.12-slim
+          image="$(docker image inspect --format '{{index .RepoDigests 0}}' python:3.12-slim)"
+          printf 'image=%s\n' "$image" >> "$GITHUB_OUTPUT"
+
   experiment:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    env:
+      LEDGER_IMAGE: ${{ needs.plan.outputs.image }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,7 +72,8 @@ jobs:
           python-version: '3.12'
       - name: Verify the grader's Docker execution
         run: |
-          docker pull python:3.12-slim
+          docker pull "$LEDGER_IMAGE"
+          docker tag "$LEDGER_IMAGE" python:3.12-slim
           LEDGER_TEST_DOCKER=1 python -m unittest -v test_patch_runner.DockerTests
       - name: Collect patches
         env:
@@ -44,22 +81,60 @@ jobs:
           LEDGER_MODEL_ID: ${{ inputs.model }}
           LEDGER_PAIRED_STUDY: ${{ inputs.paired_study }}
           LEDGER_SUITE: ${{ inputs.suite }}
+          LEDGER_SHARD: ${{ matrix.shard.index }}/${{ matrix.shard.count }}
         run: |
           if [[ "$LEDGER_PAIRED_STUDY" == "true" ]]; then
-            python -m patch_benchmark collect --provider openai --model "$LEDGER_MODEL_ID" --suite "$LEDGER_SUITE" --attempts 2 runs/experiment
+            python -m patch_benchmark collect --provider openai --model "$LEDGER_MODEL_ID" \
+              --suite "$LEDGER_SUITE" --shard "$LEDGER_SHARD" --attempts 2 --image "$LEDGER_IMAGE" runs/experiment
           else
-            python -m patch_benchmark collect --provider openai --model "$LEDGER_MODEL_ID" --task global-refunds-fees runs/experiment
+            python -m patch_benchmark collect --provider openai --model "$LEDGER_MODEL_ID" \
+              --task global-refunds-fees runs/experiment
           fi
       - name: Rescore and summarize
         run: |
           python -m patch_benchmark verify-run runs/experiment
-          python -m patch_benchmark rescore runs/experiment > /dev/null
+          python -m patch_benchmark rescore --image "$LEDGER_IMAGE" runs/experiment > /dev/null
           python -m patch_benchmark report runs/experiment > runs/experiment/summary.md
           cat runs/experiment/summary.md >> "$GITHUB_STEP_SUMMARY"
       - name: Save the run artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: payment-ledger-experiment-${{ github.run_id }}-${{ github.run_attempt }}
+          name: payment-ledger-experiment-${{ github.run_id }}-${{ matrix.shard.index }}
+          overwrite: true
           path: runs/experiment/
           if-no-files-found: ignore
+
+  combine:
+    if: inputs.paired_study && inputs.suite == 'full'
+    needs: experiment
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: payment-ledger-experiment-${{ github.run_id }}-*
+          path: runs/shards/
+      - name: Combine the scored shards
+        run: |
+          mkdir -p runs/combined
+          python -m patch_benchmark merge-reports runs/shards/* > runs/combined/report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("runs/combined/report.json").read_text())
+          if len(report["task_digests"]) != report["suite_task_count"]:
+              raise SystemExit("Combined report does not cover the full suite")
+          PY
+          python -m patch_benchmark report runs/combined > runs/combined/summary.md
+          cat runs/combined/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: payment-ledger-combined-${{ github.run_id }}-${{ github.run_attempt }}
+          path: runs/combined/

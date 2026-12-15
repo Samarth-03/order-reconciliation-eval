@@ -54,11 +54,13 @@ def failure_examples(arms):
 
 def markdown(report):
     arms = report["arms"]
+    tasks = len(arms["one_shot"]["tasks"])
+    suite_size = report.get("suite_task_count", tasks)
     lines = [
         "# Payment ledger model evaluation",
         "",
         f"Requested model {code(report['model'])} via {code(report['model_provider'])}.",
-        f"Task suite {code(report.get('suite', 'core'))}.",
+        f"Task suite {code(report.get('suite', 'core'))}. This report covers {tasks} of {suite_size} tasks.",
         "",
         "| Arm | Cohort | Strict tasks | Strict cases | Grand-total cases |"
         " False accepts / all cases | False accepts / grand-total passes | Invalid patches |"

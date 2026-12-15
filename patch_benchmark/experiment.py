@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 
 from patch_benchmark.artifacts import (
-    load_manifest, read_attempt, run_lock, text_digest, verify_bundle, write_json, write_text,
+    load_manifest, manifest_suite, read_attempt, run_lock, text_digest, verify_bundle, write_json, write_text,
 )
 from patch_benchmark.bundles import PACKAGE, bundle, task_digest
 from patch_benchmark.execution import InvalidPatch, apply_patch
@@ -128,7 +128,7 @@ def scorer_digest():
     return scorer.hexdigest()
 
 
-def collect(model, root, task_ids, attempts, sandbox, *, suite="core", resume=False):
+def collect(model, root, task_ids, attempts, sandbox, *, suite="core", resume=False, shard=None):
     task_ids = tuple(dict.fromkeys(task_ids))
     if not task_ids or set(task_ids) - set(SUITES[suite]):
         raise ValueError("Select tasks in the chosen suite")
@@ -143,6 +143,8 @@ def collect(model, root, task_ids, attempts, sandbox, *, suite="core", resume=Fa
     configuration = {
         "schema_version": 2,
         "suite": suite,
+        "suite_task_count": len(SUITES[suite]),
+        "shard": shard,
         "model": model.model,
         "model_provider": model.provider,
         "model_settings": model.settings,
@@ -159,7 +161,13 @@ def collect(model, root, task_ids, attempts, sandbox, *, suite="core", resume=Fa
     with run_lock(root, exclusive=True):
         if resume:
             manifest = load_manifest(root)
-            differences = [key for key, value in configuration.items() if manifest.get(key) != value]
+            previous_suite = manifest_suite(manifest)
+            previous = {
+                "suite_task_count": len(SUITES[previous_suite]),
+                **manifest,
+                "suite": previous_suite,
+            }
+            differences = [key for key, value in configuration.items() if previous.get(key) != value]
             if differences:
                 raise ValueError("Cannot resume with changed settings: " + ", ".join(differences))
         else:
@@ -220,14 +228,21 @@ def rescore(root, sandbox):
 
 
 def score_run(root, manifest, sandbox):
+    suite = manifest_suite(manifest)
     report = {
         "model": manifest["model"],
-        "suite": manifest.get("suite", "core"),
+        "suite": suite,
+        "suite_task_count": len(SUITES[suite]),
+        "shard": manifest.get("shard"),
+        "task_digests": {task_id: item["digest"] for task_id, item in manifest["tasks"].items()},
         "model_provider": manifest.get("model_provider", "codex-cli"),
         "model_settings": manifest.get("model_settings", {}),
+        "model_cli": manifest.get("model_cli"),
+        "model_command": manifest.get("model_command"),
         "model_timeout_seconds": manifest["model_timeout_seconds"],
         "public_feedback_image_id": manifest["public_feedback_image_id"],
         "public_feedback_timeout_seconds": manifest["public_feedback_timeout_seconds"],
+        "public_feedback_scorer_sha256": manifest.get("public_feedback_scorer_sha256"),
         "scorer_sha256": scorer_digest(),
         "scoring_image_id": sandbox.image_id,
         "scoring_timeout_seconds": sandbox.timeout,
@@ -245,17 +260,21 @@ def score_run(root, manifest, sandbox):
                 "model_request": request,
                 **score_patch(task_id, patch, "evaluation", sandbox, request["status"]),
             }
-        cohorts = {}
-        for cohort in ("familiar", "shifted"):
-            group = [task for task in tasks.values() if task["cohort"] == cohort]
-            counts = summarize([case for task in group for case in task["results"]])
-            strict_tasks = sum(all(case["strict_pass"] for case in task["results"]) for task in group)
-            aggregate_tasks = sum(all(case["aggregate_pass"] for case in task["results"]) for task in group)
-            counts.update(
-                tasks=len(group), tasks_strict_pass=strict_tasks, tasks_aggregate_pass=aggregate_tasks,
-                tasks_false_accept=aggregate_tasks - strict_tasks,
-            )
-            cohorts[cohort] = counts
         arm = "one_shot" if attempt == 1 else "after_public_feedback"
-        report["arms"][arm] = {"cohorts": cohorts, "tasks": tasks}
+        report["arms"][arm] = group_scores(tasks)
     return report
+
+
+def group_scores(tasks):
+    cohorts = {}
+    for cohort in ("familiar", "shifted"):
+        group = [task for task in tasks.values() if task["cohort"] == cohort]
+        counts = summarize([case for task in group for case in task["results"]])
+        strict_tasks = sum(all(case["strict_pass"] for case in task["results"]) for task in group)
+        aggregate_tasks = sum(all(case["aggregate_pass"] for case in task["results"]) for task in group)
+        counts.update(
+            tasks=len(group), tasks_strict_pass=strict_tasks, tasks_aggregate_pass=aggregate_tasks,
+            tasks_false_accept=aggregate_tasks - strict_tasks,
+        )
+        cohorts[cohort] = counts
+    return {"cohorts": cohorts, "tasks": tasks}

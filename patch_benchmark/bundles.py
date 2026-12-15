@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from patch_benchmark.challenge_starters import challenge_starter
 from patch_benchmark.fixtures import ACCOUNTING, SCOPES, TASKS, cases
 from patch_benchmark.starters import focused_starter
 
@@ -19,7 +20,9 @@ def bundle(task_id):
         for case in cases("public", task_id)
     ]
     starter = (PACKAGE / "starter.py").read_text(encoding="utf-8")
-    if task.family != "reconciliation":
+    if task.faults:
+        starter = challenge_starter(task, task.faults)
+    elif task.family != "reconciliation":
         starter = focused_starter(task)
     return {
         "TASK.md": (PACKAGE / "TASK.md").read_text(encoding="utf-8") + contract,
