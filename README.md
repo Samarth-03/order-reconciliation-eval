@@ -45,7 +45,7 @@ On the advanced suite, the grand-total grader accepted **588 of 1,800** case out
 
 The [reward study](REWARD_STUDY.md) tests a small policy that chooses among 27 predefined plans. Changing the reward from grand-total grading to per-order replay grading reduced the expected false-accept rate on 256 standard holdouts from **7.13% to 1.18%**. Both policies passed **223/256** with their top-ranked plan and **0/128** on the shifted split. Trying up to five plans with feedback on separate public examples gave **128/128** on that shifted split with either feedback grader. [Saved reward-study output](results/baseline-reward-study.json)
 
-These measurements come from independent references, deliberately faulty implementations, and the fixed 27-plan policy study. Real-model patch results are pending. All payment data is synthetic. This is an AI-assisted project.
+These measurements come from independent references, deliberately faulty implementations, and the fixed 27-plan policy study. The one-task live pilot passed all 18 cases after Git recounted the diff headers. Under strict patch validation, both attempts had invalid diffs. The 100-task live study is pending. [Pilot findings](info.md#first-live-paired-pilot) All payment data is synthetic. This is an AI-assisted project.
 
 ## Reproduce the saved results
 

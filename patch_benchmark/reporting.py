@@ -24,9 +24,10 @@ def failure_examples(arms):
     examples = {}
     used_cases = set()
     for arm_name, arm in arms.items():
-        for task in arm["tasks"].values():
+        for task_id, task in arm["tasks"].items():
             for case in task["results"]:
-                if case["strict_pass"] or case["case_id"] in used_cases:
+                case_key = (arm_name, case["case_id"])
+                if case["strict_pass"] or case_key in used_cases:
                     continue
                 probes = case.get("probes", {})
                 statuses = [("original", case["base_status"]), ("replay", case["replay_status"])]
@@ -35,7 +36,10 @@ def failure_examples(arms):
                 replay_issues = case["replay_issues"] + [
                     f"{name}: {issue}" for name, probe in probes.items() for issue in probe["issues"]
                 ]
-                if failed_batches:
+                if task["patch_status"] == "invalid_patch":
+                    category = "Invalid patch before execution"
+                    detail = task.get("patch_error") or "Patch validation failed."
+                elif failed_batches:
                     category = "Batch or submission failure"
                     detail = ", ".join(failed_batches)
                 elif case["false_accept"] and not case["strict_issues"] and replay_issues:
@@ -47,16 +51,22 @@ def failure_examples(arms):
                 else:
                     category = "Grand-total rejection"
                     detail = f"Expected total {case['expected_total']}, reported total {case['base_total']}."
-                if category not in examples:
-                    examples[category] = (arm_name, case["case_id"], detail)
-                    used_cases.add(case["case_id"])
+                bucket = (category, arm_name if category == "Invalid patch before execution" else None)
+                if bucket not in examples:
+                    subject = task_id if category == "Invalid patch before execution" else case["case_id"]
+                    examples[bucket] = (arm_name, subject, detail)
+                    used_cases.add(case_key)
     preferred = (
         "Grand-total false accept",
         "Replay failure after a correct original report",
+        "Invalid patch before execution",
         "Batch or submission failure",
         "Grand-total rejection",
     )
-    return [(category, *examples[category]) for category in preferred if category in examples][:3]
+    return [
+        (category, *example)
+        for category in preferred for (kind, _), example in examples.items() if kind == category
+    ][:3]
 
 
 def markdown(report):
@@ -74,6 +84,8 @@ def markdown(report):
         " Model or missing-attempt failures | Cases with a batch timeout |",
         "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
+    policy = report.get("patch_policy") or "strict"
+    feedback_policy = report.get("public_feedback_patch_policy")
     requests = []
     for arm_name, arm in arms.items():
         requests.extend(task["model_request"] for task in arm["tasks"].values())
@@ -99,7 +111,10 @@ def markdown(report):
     served_models = sorted({request["served_model"] for request in requests if request.get("served_model")})
     status = Counter(request["status"] for request in requests)
     attempted = len(requests) - status["missing_attempt"]
-    lines.extend(["", f"Recorded calls or call failures for {attempted} of {len(requests)} planned slots."])
+    lines.extend(["", f"Evaluation patch policy {code(policy)}."])
+    if feedback_policy or "after_public_feedback" in arms:
+        lines.append(f"Public feedback patch policy {code(feedback_policy or 'strict')}.")
+    lines.append(f"Recorded calls or call failures for {attempted} of {len(requests)} planned slots.")
     max_tokens = report["model_settings"].get("max_output_tokens")
     if max_tokens:
         lines.append(f"The configured output budget was {max_tokens:,} tokens per call.")

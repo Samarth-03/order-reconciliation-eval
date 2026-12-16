@@ -26,7 +26,8 @@ def partition(task_ids, shard):
 
 COMPATIBILITY_FIELDS = (
     "model", "suite", "suite_task_count", "model_provider", "model_settings", "model_cli",
-    "model_command", "model_timeout_seconds", "public_feedback_image_id",
+    "model_command", "model_timeout_seconds", "patch_policy",
+    "public_feedback_patch_policy", "public_feedback_image_id",
     "public_feedback_timeout_seconds", "public_feedback_scorer_sha256", "scorer_sha256",
     "scoring_image_id", "scoring_timeout_seconds",
 )

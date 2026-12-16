@@ -1,15 +1,17 @@
 import difflib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from patch_benchmark.artifacts import verify_run
 from patch_benchmark.bundles import PACKAGE, bundle
-from patch_benchmark.execution import DockerSandbox, InvalidPatch, apply_patch, read_limited
+from patch_benchmark.execution import DockerSandbox, InvalidPatch, SandboxError, apply_patch, read_limited
 from patch_benchmark.experiment import collect, extract_patch, rescore, score_patch
 from patch_benchmark.fixtures import TASKS, cases
 from patch_benchmark.partitions import merge_reports
@@ -92,6 +94,25 @@ class RunnerTests(unittest.TestCase):
                 with self.assertRaises(InvalidPatch):
                     apply_patch(rejected, STARTER)
 
+    def test_malformed_hunk_counts_keep_the_git_diagnostic(self):
+        malformed = (
+            "--- a/starter.py\n+++ b/starter.py\n@@ -1,2 +1,2 @@\n"
+            "-amount = 1\n+amount = 2\n"
+        )
+        with self.assertRaisesRegex(InvalidPatch, "Git could not parse the unified diff"):
+            apply_patch(malformed, "amount = 1\n")
+
+    def test_recount_allows_bad_hunk_counts_with_matching_starter_context(self):
+        patch = (
+            "--- a/starter.py\n+++ b/starter.py\n@@ -1,2 +1,2 @@\n"
+            "-amount = 1\n+amount = 2\n"
+        )
+        self.assertEqual(apply_patch(patch, "amount = 1\n", patch_policy="recount"), "amount = 2\n")
+        with self.assertRaisesRegex(InvalidPatch, "does not apply"):
+            apply_patch(patch, "amount = 9\n", patch_policy="recount")
+        with self.assertRaisesRegex(InvalidPatch, "submit one text diff for starter.py"):
+            apply_patch(patch.replace("starter.py", "grader.py"), "amount = 1\n", patch_policy="recount")
+
     def test_patch_extraction_preserves_blank_context_rows(self):
         before, after = "amount = 1\n\n", "amount = 2\n\n"
         patch = "".join(difflib.unified_diff(
@@ -100,6 +121,15 @@ class RunnerTests(unittest.TestCase):
         ))
         self.assertTrue(patch.endswith(" \n"))
         self.assertEqual(apply_patch(extract_patch(patch), before), after)
+
+    def test_docker_preflight_shows_engine_error(self):
+        failure = subprocess.CompletedProcess(
+            ["docker", "image", "inspect"], 1, "", "permission denied connecting to Docker",
+        )
+        with patch("patch_benchmark.execution.shutil.which", return_value="/usr/bin/docker"):
+            with patch("patch_benchmark.execution.subprocess.run", return_value=failure):
+                with self.assertRaisesRegex(SandboxError, "permission denied connecting to Docker"):
+                    DockerSandbox()
 
     def test_runner_enforces_wall_clock_and_output_limits(self):
         commands = (
@@ -171,6 +201,50 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(verify_run(root)["attempt_status_counts"], {"interrupted_attempt": 1, "ok": 1})
             self.assertEqual(len(model.prompts), 1)
             self.assertIn("Subtract refunds and ignore fees.", model.prompts[0])
+
+    def test_paired_report_shows_both_patch_errors_and_reports_policy_override(self):
+        class MalformedModel(ScriptedTestModel):
+            def request(self, prompt):
+                self.prompts.append(prompt)
+                return {"status": "ok"}, "--- a/starter.py\n+++ b/starter.py\n@@ -1,2 +1,2 @@\n"
+
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / "run"
+            collect(MalformedModel(), root, [TASK], 2, AuthoredTestSandbox())
+            report = rescore(root, AuthoredTestSandbox())
+            diagnostic = rescore(root, AuthoredTestSandbox(), patch_policy="recount")
+        self.assertEqual(report["patch_policy"], "strict")
+        self.assertEqual(diagnostic["patch_policy"], "recount")
+        self.assertEqual(diagnostic["public_feedback_patch_policy"], "strict")
+        summary = markdown(report)
+        self.assertEqual(summary.count("Invalid patch before execution"), 2)
+        self.assertIn("(One shot)", summary)
+        self.assertIn("(After public feedback)", summary)
+
+    def test_paired_collection_uses_recount_for_public_feedback_and_evaluation(self):
+        class WrongCountsModel(ScriptedTestModel):
+            def request(self, prompt):
+                self.prompts.append(prompt)
+                submitted = re.sub(
+                    r"^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@",
+                    r"@@ -\1,1 +\2,1 @@", diff(AUTHORED_REPAIR), count=1, flags=re.M,
+                )
+                return {"status": "ok"}, submitted
+
+        model = WrongCountsModel()
+        sandbox = AuthoredTestSandbox()
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / "run"
+            collect(model, root, [TASK], 2, sandbox, patch_policy="recount")
+            feedback = json.loads((root / TASK / "attempt-1/public-feedback.json").read_text())
+            self.assertEqual(feedback["patch_status"], "ok")
+            self.assertEqual(feedback["summary"]["strict_pass"], 1)
+            report = rescore(root, sandbox)
+        self.assertEqual(report["patch_policy"], "recount")
+        self.assertEqual(report["public_feedback_patch_policy"], "recount")
+        self.assertTrue(all(
+            arm["tasks"][TASK]["summary"]["strict_pass"] == 4 for arm in report["arms"].values()
+        ))
 
     def test_merge_recomputes_cohorts_and_detects_incompatible_runs(self):
         reports = []

@@ -17,6 +17,7 @@ IMAGE = "python:3.12-slim"
 BATCH_TIMEOUT = 5
 MAX_PATCH_BYTES = 64 * 1024
 MAX_OUTPUT_BYTES = 64 * 1024
+PATCH_POLICIES = ("strict", "recount")
 
 
 class InvalidPatch(ValueError):
@@ -27,7 +28,9 @@ class SandboxError(RuntimeError):
     pass
 
 
-def apply_patch(patch, starter):
+def apply_patch(patch, starter, *, patch_policy="strict"):
+    if patch_policy not in PATCH_POLICIES:
+        raise ValueError(f"Unknown patch policy {patch_policy}")
     if not patch.strip() or len(patch.encode("utf-8")) > MAX_PATCH_BYTES:
         raise InvalidPatch("patch is empty or exceeds the 64 KiB limit")
     env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
@@ -38,13 +41,18 @@ def apply_patch(patch, starter):
         path = root / "starter.py"
         path.write_text(starter, encoding="utf-8")
         command = ["git", "apply"]
+        if patch_policy == "recount":
+            command.append("--recount")
         stats = subprocess.run(
             [*command, "--numstat", "-z", "-"], cwd=root, env=env,
             input=patch.encode("utf-8"), capture_output=True, timeout=5,
         )
+        if stats.returncode:
+            detail = stats.stderr.decode("utf-8", errors="replace").strip()
+            raise InvalidPatch(f"Git could not parse the unified diff. {detail}")
         fields = stats.stdout.rstrip(b"\0").split(b"\t")
         if (
-            stats.returncode or stats.stdout.count(b"\0") != 1 or len(fields) != 3
+            stats.stdout.count(b"\0") != 1 or len(fields) != 3
             or not fields[0].isdigit() or not fields[1].isdigit() or fields[2] != b"starter.py"
         ):
             raise InvalidPatch("submit one text diff for starter.py")
@@ -52,7 +60,10 @@ def apply_patch(patch, starter):
             [*command, "-"], cwd=root, env=env, input=patch.encode("utf-8"),
             capture_output=True, timeout=5,
         )
-        if applied.returncode or path.is_symlink() or not path.is_file():
+        if applied.returncode:
+            detail = applied.stderr.decode("utf-8", errors="replace").strip()
+            raise InvalidPatch(f"Diff does not apply to the original starter.py. {detail}")
+        if path.is_symlink() or not path.is_file():
             raise InvalidPatch("diff does not apply as an edit to starter.py")
         try:
             source = path.read_text(encoding="utf-8")
@@ -107,7 +118,8 @@ class DockerSandbox:
         except subprocess.TimeoutExpired as error:
             raise SandboxError("Docker image inspection timed out") from error
         if result.returncode != 0 or not result.stdout.strip():
-            raise SandboxError(f"Docker could not inspect {image}. Check the engine and pull the image.")
+            detail = result.stderr.strip() or "Docker returned no image ID."
+            raise SandboxError(f"Docker could not inspect {image}. {detail}")
         self.image_id = result.stdout.strip()
         self.timeout = timeout
 

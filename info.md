@@ -25,7 +25,7 @@ We run two **graders** (automatic judges) on the same repair:
 - The **grand-total grader** adds the reported amounts. It would accept that wrong report because its total matches.
 - The **strict grader** checks every order, amount, status, and row. It also checks what happens on **replay** (running the batch again with reordered and repeated deliveries) and checks that the program leaves the inputs unchanged.
 
-When the grand-total grader accepts a result that the strict grader rejects, we count a **false accept**. Even leaving B out entirely can cause one. Adding a zero payment changes the list of orders and leaves the total at 1,000¢.
+When the grand-total grader accepts a result that the strict grader rejects, we count a **false accept**. Leaving out B also changes the report while the total stays at 1,000¢.
 
 **How often does a model get credit for a repair that still produces a wrong ledger?**
 
@@ -44,7 +44,16 @@ Every public or held-out test is a **fixture** (inputs plus the expected result)
 | V2, the first 100-task suite | 100 | 194 | 260 | 1,080 |
 | Full, advanced | 100 | 200 | 340 | 1,800 |
 
-The first 24 tasks have four repair families. One fixes the whole reconciliation function. The others focus on choosing the right retry, applying refunds and fees, or keeping zero-balance orders in the report. The full suite adds **72 tasks with one focused bug** and **four tasks with two bugs working together**. That first 100-task suite is still available as V2. The advanced suite has 100 new task bundles. Each requires a repair across three different stages. A qualification loop (code that runs and ranks candidate tasks) considered 810 combinations and kept 100 after checking each fault separately and then checking the whole broken starter.
+The first 24 tasks have four repair families. One fixes the whole reconciliation function. The others focus on choosing the right retry, applying refunds and fees, or keeping zero-balance orders in the report. **V2** grew that set to 100 by adding 72 single-fault tasks and four two-fault tasks. Its original task files and results are preserved. **The advanced suite** has 100 separately selected tasks, each with three faults in different repair stages.
+
+### How the harder tasks were selected
+
+1. The **qualification loop** (code that tries, checks, and ranks candidate tasks) considered **810 compatible three-fault combinations** across the six payment contracts. An example combines choosing the wrong retry, applying the wrong fee rule, and mislabeling exactly paid orders.
+2. It ran each fault independently on a **qualification pool** (generated fixtures with seeds separate from the public, development, and evaluation splits). A combination could be ranked only when the loop could assign three distinct cases that exposed each fault, for nine focused cases in total. **699 combinations qualified for ranking.**
+3. The ranking spread the selected tasks across different fault stages and favored cases that isolate a single fault. Each selected starter had to fail at least four of nine stress cases (inputs that combine trickier conditions). All 100 failed six or more in that check.
+4. On the held-out split, we reran each task with only one of its three faults left in the code. The grader caught every one of the **300 faults** on three separate cases. These **900 witnesses** (cases showing a specific bug) confirm that each fault matters even after the other two are repaired.
+
+This process measures how well the tests expose known faults. A live run will measure how hard the tasks are for a coding model. [Qualification code](patch_benchmark/calibration.py) · [Selected tasks and qualification results](patch_benchmark/advanced_tasks.json)
 
 | What can go wrong | What the new tests do |
 | --- | --- |
@@ -55,7 +64,7 @@ The first 24 tasks have four repair families. One fixes the whole reconciliation
 | A repair turns large integer cents into approximate numbers. | Check balances beyond the range where a floating-point number (an approximate numeric representation) can keep every integer exact. |
 | The report gets exact or zero balances wrong, includes extra fields, or sorts the input list itself. | Check the status boundaries, exact output shape, and whether the original inputs changed. |
 
-The advanced evaluation includes **1,224 familiar cases and 576 shifted cases**. A shifted case uses a rule combination left out of development. Each advanced task has nine general cases and nine focused cases, with three cases aimed at each of its three faults. For example, a precision task gets general tests for retries and empty input plus focused tests that exercise large amounts. Validation also checks each deliberately introduced bug on its own and requires three distinct held-out examples that expose it. Each fixture has a **seed** (a number that lets us generate that case again).
+The advanced evaluation includes **1,224 familiar cases and 576 shifted cases**. A shifted case uses a rule combination left out of development. Each advanced task has nine general cases and nine focused cases. For example, a precision task gets general tests for retries and empty input plus focused tests that exercise large amounts. Each fixture has a **seed** (a number that lets us generate that case again).
 
 ## 4. How the pieces fit together
 
@@ -110,15 +119,26 @@ Here, an existing model writes a Python patch from the task description and publ
 2. **Revision** means we show the model what happened on public examples and ask for one complete revised patch.
 3. We score both patches with both graders using the same held-out tests. That gives us one comparison for which grader catches more mistakes and another for whether a second attempt with feedback helped.
 
-The full study is 100 tasks with two model calls each, or **200 calls**, plus a separate one-task **pilot** (a small trial to verify the whole setup). The model results are still pending. [Experiment protocol](PATCH_EXPERIMENT.md)
+The full study is 100 tasks with two model calls each, or **200 calls**, plus a separate one-task **pilot** (a small trial to verify the whole setup). The live pilot is complete. Both attempts failed strict diff validation and passed all 18 cases when the saved edits were graded in Docker under recount. The 100-task paired study is pending. [Experiment protocol](PATCH_EXPERIMENT.md)
 
 ## 6. What we know so far
 
 - In the original offline audit, the grand-total grader accepted **3 of 5** deliberately faulty implementations. The strict grader caught all five.
 - In the advanced offline fault audit, the grand-total grader accepted **588 of 1,800** outputs from the broken starters. The strict grader rejected **426** of those accepted outputs.
-- The independent grader audit checked **2,340 fixtures** on four delivery variants and compared **3,600 grader decisions** with a separately calculated verdict. It also checked 38 known outcomes and four worker process behaviors.
-- Every advanced task has three distinct faults, and each of the 300 faults has three targeted held-out witnesses. A known repair passed all 1,800 evaluation cases.
-- The code and release preview are saved locally. Publishing to GitHub awaits review and approval.
+- An authored repair passed all **1,800 advanced evaluation cases**. The independent audit also checked the unchanged starters. It agreed with both production graders across **3,600 patch-and-case comparisons**. [Verifier results](results/verifier-audit.json)
+- A clean checkout passed **34 tests**. The installed version 0.3.0 package reproduced the same verifier audit. An offline dry run with authored patches verified all ten shards and 200 attempt records.
+- **Docker integration.** All five tests passed on the Mac host in **14.618 seconds** using Docker Engine 29.10.1 and `python:3.12-slim` image `sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016`. They covered an authored patch, replay, exact large integer cents, all four advanced delivery variants, and the distinction between timeouts and execution errors. The successful run used the local checkout based on `4fdcbeb`.
+
+### First live paired pilot
+
+`gpt-6-luna` via Codex CLI submitted a patch for `advanced-global-refunds-fees-01`, then submitted a revision after receiving the public patch error. Both diffs gave Git incorrect line counts in their **hunk headers** (the lines that declare how many original and replacement lines a section contains). The diff bodies described the same program.
+
+| Evaluation patch policy | First attempt | After public feedback |
+| --- | --- | --- |
+| Strict, which uses the submitted line counts | Invalid patch before execution | Invalid patch before execution |
+| Recount, which tells Git to infer the counts from the submitted edits | 18/18 under both graders in Docker | 18/18 under both graders in Docker |
+
+Each recount attempt ran 72 Docker batches, covering four delivery variants per case. Both reconstructed patches compiled to identical Python, so the revision produced no improvement on this task. Public feedback in this pilot used strict patch validation. A separate recount report applied that policy to evaluation only. For the 100-task study, the planned protocol uses recount for both public feedback and evaluation. The original responses and both pilot reports are stored locally under `runs/revision-pilot.t5ujxlpm/pilot/`. [Experiment protocol](PATCH_EXPERIMENT.md)
 
 If you want to see the first idea in action, run this from the project folder. It uses the hand-written implementations and runs without Docker or a model account.
 
@@ -134,7 +154,7 @@ Look for `wrong_order`. The grand-total grader accepted **24/24** cases. The str
 2. **Build the correct answer.** The generator records the real payments in a fictional ledger first. It calculates expected balances from that ledger, then adds duplicate, conflicting, or reordered deliveries. The correct answer comes from the clean ledger. The raw deliveries become the puzzle.
 3. **Make a task bundle.** The bundle (the files sent to the model) contains the contract, broken starter, and the public example file. The model prompt (the text the model sees) tells it to edit only `starter.py` and return a diff. Development and evaluation cases stay outside that prompt.
 4. **Collect a patch.** The runner sends a model request and saves the response verbatim. It extracts a diff, checks that it edits only the starter file, applies it in a temporary directory, and checks that the resulting Python code compiles (can be read as valid Python syntax). An invalid patch has its own recorded status.
-5. **Execute twice.** A worker (small program that runs the candidate function) gets the patched source and one batch. On an advanced task, it runs four times. It sees the original deliveries, just the same deliveries in reverse, a full replay, and a replay with copies interleaved. Each batch runs in its own container. The worker also checks for input mutation (whether the candidate changed its input data).
+5. **Execute the delivery variants.** A worker (small program that runs the candidate function) gets the patched source and one batch. The earlier suites use the original and a full replay. An advanced task adds a pure reorder and an interleaved retry, for four runs per fixture. The Docker runner uses a fresh container for each variant. The worker checks for input mutation (whether the candidate changed its input data).
 6. **Grade outside the container.** The graders compare the results with the oracle. The container gets the input batch. The grader keeps the expected answer on the host side, where the benchmark runner is running.
 7. **Save and compare.** The report gives each case a grand-total verdict and strict verdict. A task clears a grader only when its patch clears every evaluation case for that task. The study reports counts by task, repair family, and familiar or shifted group.
 
@@ -175,7 +195,7 @@ With 100 tasks, collection can be split into ten **shards** (disjoint groups of 
 | A plain diff could end with a blank context line (an unchanged line Git needs to locate the edit). | Stripping whitespace could remove that line and reject a valid patch. We preserved the diff and added a regression test (a test that catches the bug if it comes back). |
 | A run could stop after contacting the provider and before saving the reply. | The runner records that a request started, publishes file records atomically (a completed file appears in one step), and resumes without sending the same uncertain request again. |
 | Codex CLI was signed in, but it could not start its app-server client in this workspace. | A pilot attempt stopped before producing a patch. We also added the direct OpenAI API route. That route requires a usable API key and network access. |
-| Docker Desktop was installed on the Mac, but this session could not access its engine socket (the local connection to Docker). | The workspace denied access and rejected the permission escalation. We prepared a host Terminal runner and an equivalent GitHub Actions workflow. Docker integration still needs a successful run. |
+| Docker Desktop was installed on the Mac, but this session could not access its engine socket (the local connection to Docker). | The workspace denied access and rejected the permission escalation. The runner now surfaces Docker's exact error. All five tests passed through the Mac Terminal runner, which saved the host run log under `runs/`. |
 | GitHub could not be reached from the workspace. | The session could not resolve GitHub's host name. Git history and a checksummed release preview were verified locally. Publication remains subject to review and approval. |
 | A local on-device model was tested as another route. | Its generation call failed. It did not produce a benchmark response. |
 
@@ -191,8 +211,7 @@ The test responses used to verify collection are authored fixtures. The offline 
 
 Start with the two-order example, then run the authored audit. Once the difference between the two graders is clear, read the [experiment guide](PATCH_EXPERIMENT.md) for the practical commands and the [reward study](REWARD_STUDY.md) for the training details.
 
-
-## 11. Reproduce the harder tasks and check the judge
+## 11. How we checked the grader itself
 
 ```sh
 python3 -m patch_benchmark calibrate
@@ -200,4 +219,15 @@ python3 -m patch_benchmark validate --suite full
 python3 -m patch_benchmark verify-grader
 ```
 
-Calibration builds and ranks candidate task combinations on separate fixtures. Validation checks that each chosen task has a known correct repair and that each deliberately broken stage is caught. The verifier audit starts with the original ledger records, independently recovers them from the noisy deliveries, recalculates the amounts and report, checks four delivery schedules, and compares its own verdict to the production grader. These operations run locally on authored fixtures. The Docker integration and live coding-model study are separate checks. [Saved verifier audit](results/verifier-audit.json)
+The verifier audit uses a separate implementation to recalculate the correct answer and judge the output. That matters because a bug in the benchmark itself could otherwise make a good patch fail or give a bad patch credit.
+
+| Step | What the independent audit checks |
+| --- | --- |
+| Inputs | Orders and deliveries follow the contract, including positive amounts and integer sequence numbers. |
+| Delivery identity | Retries of the same event are grouped under the right ID scope. The earliest valid record supplies the order, kind, and amount. Copies tied on sequence agree. |
+| Ledger calculation | Captures go to the correct order. Applicable refunds and fees reduce its balance, and large integer amounts stay exact. |
+| Report | Every expected order has the correct amount and status, including zero and negative balances. |
+| Delivery variants | The same ledger answer holds for the original batch, the reversed batch, the reverse followed by a full repeat, and a repeat interleaved with the originals. |
+| Grader verdict and worker | The audit compares both graders with an independent verdict. It also checks deliberate edge cases such as missing rows, invalid amounts, input mutation, and timeouts. Four local worker checks cover exact large cents, detection of in-place sorting, malformed output, and execution errors. |
+
+The audit passed on **2,340 fixtures and 9,360 delivery variants**. It matched both graders on **3,600 authored patch-and-case comparisons** and passed **38 known-outcome checks**. The Docker execution path also passed its five tests on the Mac host. Both live pilot responses passed all 18 cases when rescored in Docker with the recount policy. The full paired study and GitHub publication are pending. [Saved verifier audit](results/verifier-audit.json)

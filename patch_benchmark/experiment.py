@@ -12,7 +12,7 @@ from patch_benchmark.artifacts import (
     load_manifest, manifest_suite, read_attempt, run_lock, text_digest, verify_bundle, write_json, write_text,
 )
 from patch_benchmark.bundles import PACKAGE, bundle, task_digest
-from patch_benchmark.execution import InvalidPatch, apply_patch
+from patch_benchmark.execution import PATCH_POLICIES, InvalidPatch, apply_patch
 from patch_benchmark.fixtures import SUITES, TASKS, cases
 from patch_benchmark.grading import grade_case, summarize
 
@@ -21,12 +21,12 @@ MODEL_TIMEOUT = 180
 PATCH_FENCE = re.compile(r"```(?:diff|patch)?\s*\n(.*?)\n```", re.DOTALL)
 
 
-def score_patch(task_id, patch, split, sandbox, model_status="ok"):
+def score_patch(task_id, patch, split, sandbox, model_status="ok", *, patch_policy="strict"):
     source, patch_error = None, None
     patch_status = model_status
     if model_status == "ok":
         try:
-            source = apply_patch(patch, bundle(task_id)["starter.py"])
+            source = apply_patch(patch, bundle(task_id)["starter.py"], patch_policy=patch_policy)
         except InvalidPatch as error:
             patch_status = "invalid_patch"
             patch_error = str(error)
@@ -128,7 +128,12 @@ def scorer_digest():
     return scorer.hexdigest()
 
 
-def collect(model, root, task_ids, attempts, sandbox, *, suite="core", resume=False, shard=None):
+def collect(
+    model, root, task_ids, attempts, sandbox, *, suite="core", resume=False, shard=None,
+    patch_policy="strict",
+):
+    if patch_policy not in PATCH_POLICIES:
+        raise ValueError(f"Unknown patch policy {patch_policy}")
     task_ids = tuple(dict.fromkeys(task_ids))
     if not task_ids or set(task_ids) - set(SUITES[suite]):
         raise ValueError("Select tasks in the chosen suite")
@@ -152,6 +157,7 @@ def collect(model, root, task_ids, attempts, sandbox, *, suite="core", resume=Fa
         "model_command": model.command,
         "model_timeout_seconds": MODEL_TIMEOUT,
         "attempts_per_task": attempts,
+        "patch_policy": patch_policy,
         "public_feedback_image_id": sandbox.image_id if sandbox else None,
         "public_feedback_timeout_seconds": sandbox.timeout if sandbox else None,
         "public_feedback_scorer_sha256": scorer_digest() if sandbox else None,
@@ -164,6 +170,7 @@ def collect(model, root, task_ids, attempts, sandbox, *, suite="core", resume=Fa
             previous_suite = manifest_suite(manifest)
             previous = {
                 "suite_task_count": len(SUITES[previous_suite]),
+                "patch_policy": "strict",
                 **manifest,
                 "suite": previous_suite,
             }
@@ -174,11 +181,11 @@ def collect(model, root, task_ids, attempts, sandbox, *, suite="core", resume=Fa
             manifest = {"started_at": datetime.now(timezone.utc).isoformat(), **configuration}
             write_json(root / "manifest.json", manifest)
         for task_id in manifest["tasks"]:
-            collect_task(model, root, task_id, attempts, sandbox)
+            collect_task(model, root, task_id, attempts, sandbox, patch_policy)
     return manifest
 
 
-def collect_task(model, root, task_id, attempts, sandbox):
+def collect_task(model, root, task_id, attempts, sandbox, patch_policy):
     directory = root / task_id
     bundle_dir = directory / "bundle"
     files = bundle(task_id)
@@ -217,24 +224,32 @@ def collect_task(model, root, task_id, attempts, sandbox):
             if feedback_path.is_file():
                 feedback = json.loads(feedback_path.read_text(encoding="utf-8"))
             else:
-                feedback = score_patch(task_id, patch, "public", sandbox, metadata["status"])
+                feedback = score_patch(
+                    task_id, patch, "public", sandbox, metadata["status"], patch_policy=patch_policy,
+                )
                 write_json(feedback_path, feedback)
             prompt = revision_prompt(prompt, reply, feedback)
 
 
-def rescore(root, sandbox):
+def rescore(root, sandbox, *, patch_policy=None):
     with run_lock(root, exclusive=False):
-        return score_run(root, load_manifest(root), sandbox)
+        return score_run(root, load_manifest(root), sandbox, patch_policy=patch_policy)
 
 
-def score_run(root, manifest, sandbox):
+def score_run(root, manifest, sandbox, *, patch_policy=None):
     suite = manifest_suite(manifest)
+    collection_policy = manifest.get("patch_policy", "strict")
+    grading_policy = patch_policy if patch_policy is not None else collection_policy
+    if grading_policy not in PATCH_POLICIES:
+        raise ValueError(f"Unknown patch policy {grading_policy}")
     report = {
         "model": manifest["model"],
         "suite": suite,
         "suite_task_count": len(SUITES[suite]),
         "shard": manifest.get("shard"),
         "task_digests": {task_id: item["digest"] for task_id, item in manifest["tasks"].items()},
+        "patch_policy": grading_policy,
+        "public_feedback_patch_policy": collection_policy if manifest["attempts_per_task"] > 1 else None,
         "model_provider": manifest.get("model_provider", "codex-cli"),
         "model_settings": manifest.get("model_settings", {}),
         "model_cli": manifest.get("model_cli"),
@@ -258,7 +273,9 @@ def score_run(root, manifest, sandbox):
                 "cohort": TASKS[task_id].cohort,
                 "family": TASKS[task_id].family,
                 "model_request": request,
-                **score_patch(task_id, patch, "evaluation", sandbox, request["status"]),
+                **score_patch(
+                    task_id, patch, "evaluation", sandbox, request["status"], patch_policy=grading_policy,
+                ),
             }
         arm = "one_shot" if attempt == 1 else "after_public_feedback"
         report["arms"][arm] = group_scores(tasks)

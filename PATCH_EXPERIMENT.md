@@ -48,11 +48,22 @@ python3 -m patch_benchmark report runs/pilot
 
 Set `LEDGER_MODEL_ID` to a model available with your provider. To score a saved patch on its own, run `python3 -m patch_benchmark score global-captures /path/to/patch.diff`. The default split is evaluation. Use `--split public` to reproduce feedback or `--split development` for a familiar task's development cases.
 
+## Diagnose malformed diffs
+
+The default `strict` patch policy uses the line counts from a model's unified diff. The optional `recount` policy lets Git infer those counts from the diff body. Both policies require a single text edit to `starter.py` with matching context and compilable code. Use the same policy for public feedback and evaluation in a new paired study. Set it on the collection command with `--patch-policy recount` when you want to measure the code edits with Git inferring the counts. [Git patch options](https://git-scm.com/docs/git-apply#Documentation/git-apply.txt---recount)
+
+For a saved run, an explicit override produces a separate report, such as `report.recount.json`. The original report and raw patches stay in the run directory. The new report records the policy used for evaluation and the policy that produced any public feedback.
+
+```sh
+python3 -m patch_benchmark rescore runs/pilot --patch-policy recount
+python3 -m patch_benchmark report runs/pilot --patch-policy recount
+```
+
 ## Run and resume the paired study
 
 ```sh
 python3 -m patch_benchmark collect --model "$LEDGER_MODEL_ID" \
-  --suite full --attempts 2 runs/paired-study
+  --suite full --patch-policy recount --attempts 2 runs/paired-study
 python3 -m patch_benchmark verify-run runs/paired-study
 python3 -m patch_benchmark rescore runs/paired-study
 python3 -m patch_benchmark report runs/paired-study
@@ -67,7 +78,7 @@ A **shard** (one disjoint part of a larger run) lets you collect and score subse
 ```sh
 python3 -m patch_benchmark list --suite full --shard 1/10
 python3 -m patch_benchmark collect --model "$LEDGER_MODEL_ID" \
-  --suite full --shard 1/10 --attempts 2 runs/shard-01
+  --suite full --shard 1/10 --patch-policy recount --attempts 2 runs/shard-01
 python3 -m patch_benchmark verify-run runs/shard-01
 python3 -m patch_benchmark rescore runs/shard-01
 ```
@@ -82,7 +93,7 @@ python3 -m patch_benchmark report runs/combined
 
 The merger rejects overlapping tasks, changed task fingerprints, or mismatched model, grader, and image settings. The combined summary states how many tasks were covered. Use `--suite v1` or `--suite v2` to select the frozen earlier suites. For an interrupted run, use the original scorer and image recorded in its manifest.
 
-On GitHub, set `OPENAI_API_KEY` as an Actions repository secret and open **Actions → Model patch experiment**. The default is a one-task pilot with the `gpt-5.4-mini-2026-03-17` snapshot. A full paired run pins one Docker image, uses ten shard jobs with up to three active at once, and publishes a combined report only after all 100 tasks are accounted for. Separate artifacts retain the original prompts, patches, and per-shard scores. [Manually run a workflow](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) · [GitHub artifact handling](https://github.com/actions/download-artifact)
+On GitHub, set `OPENAI_API_KEY` as an Actions repository secret and open **Actions → Model patch experiment**. The workflow defaults to a one-task pilot with the `gpt-5.4-mini-2026-03-17` snapshot and the recount patch policy. A full paired run pins one Docker image, uses ten shard jobs with up to three active at once, and publishes a combined report only after all 100 tasks are accounted for. Separate artifacts retain the original prompts, patches, and per-shard scores. [Manually run a workflow](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) · [GitHub artifact handling](https://github.com/actions/download-artifact)
 
 ## Analyze the results
 
@@ -90,4 +101,4 @@ On GitHub, set `OPENAI_API_KEY` as an Actions repository secret and open **Actio
 - **Revision effect.** Each task has one initial call and, in the paired study, one revision call containing the original prompt, first response, and strict feedback on the separate public examples. The evaluation cases stay outside both calls. The request timeout is 180 seconds. The core suite budgets 12 calls, V1 budgets 48, and V2 and the advanced suite each budget 200. The comparison measures the joint effect of one extra call with public feedback. Measuring feedback alone would require another arm with a second call without feedback.
 - **Coverage and failures.** The report includes paired task changes, invalid patches, interrupted or failed model requests, batch timeouts, and observed failure examples. Missing and invalid submissions count as failed tasks. Each patch is shared across a task's cases, so case counts measure case coverage. Task-level counts show how often a single patch solves its entire task.
 
-Real coding-model results are pending.
+The one-task pilot has recorded live responses and Docker scores. The 100-task paired study is pending. [Pilot findings](info.md#first-live-paired-pilot)

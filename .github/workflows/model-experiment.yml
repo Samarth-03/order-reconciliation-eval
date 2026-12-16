@@ -8,6 +8,13 @@ on:
         default: gpt-5.4-mini-2026-03-17
         type: string
         required: true
+      patch_policy:
+        description: Patch validation policy for both public feedback and evaluation
+        default: recount
+        type: choice
+        options:
+          - recount
+          - strict
       paired_study:
         description: Run both arms on the selected suite instead of the one-task pilot
         default: false
@@ -80,20 +87,22 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           LEDGER_MODEL_ID: ${{ inputs.model }}
+          LEDGER_PATCH_POLICY: ${{ inputs.patch_policy }}
           LEDGER_PAIRED_STUDY: ${{ inputs.paired_study }}
           LEDGER_SUITE: ${{ inputs.suite }}
           LEDGER_SHARD: ${{ matrix.shard.index }}/${{ matrix.shard.count }}
         run: |
           if [[ "$LEDGER_PAIRED_STUDY" == "true" ]]; then
             python -m patch_benchmark collect --provider openai --model "$LEDGER_MODEL_ID" \
-              --suite "$LEDGER_SUITE" --shard "$LEDGER_SHARD" --attempts 2 --image "$LEDGER_IMAGE" runs/experiment
+              --suite "$LEDGER_SUITE" --shard "$LEDGER_SHARD" --attempts 2 \
+              --patch-policy "$LEDGER_PATCH_POLICY" --image "$LEDGER_IMAGE" runs/experiment
           else
             pilot=global-refunds-fees
             if [[ "$LEDGER_SUITE" == "full" ]]; then
               pilot=advanced-global-refunds-fees-01
             fi
             python -m patch_benchmark collect --provider openai --model "$LEDGER_MODEL_ID" \
-              --task "$pilot" runs/experiment
+              --task "$pilot" --patch-policy "$LEDGER_PATCH_POLICY" runs/experiment
           fi
       - name: Rescore and summarize
         run: |
