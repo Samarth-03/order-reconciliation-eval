@@ -39,6 +39,7 @@ def merge_reports(reports):
     first = reports[0]
     signature = {key: first.get(key) for key in COMPATIBILITY_FIELDS}
     submission_format = first.get("submission_format", "diff")
+    protocol = first.get("experiment_protocol")
     suite_order = SUITES[first["suite"]]
     arms = {name: {} for name in first["arms"]}
     digests, shards = {}, []
@@ -46,6 +47,8 @@ def merge_reports(reports):
         changed = [key for key, expected in signature.items() if report.get(key) != expected]
         if report.get("submission_format", "diff") != submission_format:
             changed.append("submission_format")
+        if report.get("experiment_protocol") != protocol:
+            changed.append("experiment_protocol")
         if changed:
             raise ValueError("Cannot merge reports with different settings: " + ", ".join(changed))
         if report["arms"].keys() != arms.keys():
@@ -69,6 +72,7 @@ def merge_reports(reports):
     return {
         **signature,
         **({"submission_format": submission_format} if any("submission_format" in report for report in reports) else {}),
+        **({"experiment_protocol": protocol} if protocol else {}),
         "shards": shards,
         "task_digests": {task_id: digests[task_id] for task_id in ordered},
         "arms": {

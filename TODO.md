@@ -28,6 +28,6 @@
 
 ## Research follow-up
 
-- [ ] Compare a second call with and without public feedback to estimate the effect of the feedback itself.
+- [ ] Run a live pilot for the new [matched revision protocol](CONTROLLED_EXPERIMENT.md), then collect the full comparison with and without public feedback.
 - [ ] Compare diff and source submissions on a larger set with repeated runs.
 - [ ] Add protected evaluation cases and a grader with a separate trusted process before offering competitive submissions.

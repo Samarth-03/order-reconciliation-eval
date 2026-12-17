@@ -17,8 +17,9 @@ from patch_benchmark.execution import PATCH_POLICIES, InvalidPatch, apply_patch
 from patch_benchmark.fixtures import SUITES, TASKS, cases
 from patch_benchmark.grading import grade_case, summarize
 from patch_benchmark.score_records import group_scores
+from patch_benchmark.study import ARM_ORDER, CONTROLLED_PROTOCOL, FEEDBACK, INITIAL, attempt_order, controlled_orders
 from patch_benchmark.submission import (
-    SUBMISSION_FORMATS, diff_from_source, extract_patch, initial_prompt, revision_prompt,
+    SUBMISSION_FORMATS, diff_from_source, extract_patch, initial_prompt, prompt_for_arm,
 )
 
 
@@ -127,14 +128,15 @@ def collect(
     task_ids = tuple(dict.fromkeys(task_ids))
     if not task_ids or set(task_ids) - set(SUITES[suite]):
         raise ValueError("Select tasks in the chosen suite")
-    if attempts not in {1, 2} or (attempts == 2 and sandbox is None):
-        raise ValueError("A paired run needs two attempts and a sandbox for public feedback")
+    if attempts not in {1, 2, 3} or (attempts > 1 and sandbox is None):
+        raise ValueError("Use one, two, or three attempts. Revisions require a sandbox for public feedback.")
     if resume:
         if not root.is_dir():
             raise ValueError(f"No run directory to resume: {root}")
     else:
         root.mkdir(parents=True, exist_ok=False)
 
+    orders = controlled_orders(suite) if attempts == 3 else {}
     configuration = {
         "schema_version": 2,
         "suite": suite,
@@ -149,11 +151,18 @@ def collect(
         "attempts_per_task": attempts,
         "patch_policy": patch_policy,
         "submission_format": submission_format,
+        **({"experiment_protocol": CONTROLLED_PROTOCOL} if orders else {}),
         "public_feedback_image_id": sandbox.image_id if sandbox else None,
         "public_feedback_timeout_seconds": sandbox.timeout if sandbox else None,
         "public_feedback_scorer_sha256": scorer_digest() if sandbox else None,
-        "tasks": {task_id: {"cohort": TASKS[task_id].cohort, "digest": task_digest(task_id)}
-                  for task_id in task_ids},
+        "tasks": {
+            task_id: {
+                "cohort": TASKS[task_id].cohort,
+                "digest": task_digest(task_id),
+                **({"attempt_order": orders[task_id]} if orders else {}),
+            }
+            for task_id in task_ids
+        },
     }
     with run_lock(root, exclusive=True):
         if resume:
@@ -174,11 +183,12 @@ def collect(
             manifest = {"started_at": datetime.now(timezone.utc).isoformat(), **configuration}
             write_json(root / "manifest.json", manifest)
         for task_id in manifest["tasks"]:
-            collect_task(model, root, task_id, attempts, sandbox, patch_policy, submission_format)
+            order = attempt_order(manifest, task_id)
+            collect_task(model, root, task_id, order, sandbox, patch_policy, submission_format)
     return manifest
 
 
-def collect_task(model, root, task_id, attempts, sandbox, patch_policy, submission_format):
+def collect_task(model, root, task_id, order, sandbox, patch_policy, submission_format):
     directory = root / task_id
     bundle_dir = directory / "bundle"
     files = bundle(task_id)
@@ -187,10 +197,12 @@ def collect_task(model, root, task_id, attempts, sandbox, patch_policy, submissi
     for name, content in files.items():
         if not (bundle_dir / name).exists():
             write_text(bundle_dir / name, content)
-    prompt = initial_prompt(files, submission_format)
-    for attempt in range(1, attempts + 1):
+    first_prompt = initial_prompt(files, submission_format)
+    first_reply, feedback = "", None
+    for attempt, arm in enumerate(order, 1):
         prefix = directory / f"attempt-{attempt}"
         metadata, patch, reply = read_attempt(root, task_id, attempt, schema=2)
+        prompt = prompt_for_arm(first_prompt, first_reply, feedback, submission_format, arm, controlled=len(order) == 3)
         prompt_hash = text_digest(prompt)
         if metadata["status"] == "missing_attempt":
             prefix.mkdir(exist_ok=True)
@@ -213,7 +225,8 @@ def collect_task(model, root, task_id, attempts, sandbox, patch_policy, submissi
             # A request might have reached the model before collection stopped.
             write_json(prefix / "request.json", metadata)
 
-        if attempt < attempts:
+        if arm == INITIAL and FEEDBACK in order:
+            first_reply = reply
             feedback_path = prefix / "public-feedback.json"
             feedback = read_public_feedback(prefix, task_id, metadata)
             if feedback is None:
@@ -221,11 +234,11 @@ def collect_task(model, root, task_id, attempts, sandbox, patch_policy, submissi
                     task_id, patch, "public", sandbox, metadata["status"], patch_policy=patch_policy,
                 )
                 write_json(feedback_path, feedback)
-            revision_started = (directory / "attempt-2" / "request.json").is_file()
+            feedback_index = order.index(FEEDBACK) + 1
+            revision_started = (directory / f"attempt-{feedback_index}" / "request.json").is_file()
             if "public_feedback_sha256" not in metadata and not revision_started:
                 content = feedback_path.read_bytes().decode("utf-8")
                 write_json(prefix / "request.json", {**metadata, "public_feedback_sha256": text_digest(content)})
-            prompt = revision_prompt(prompt, reply, feedback, submission_format)
 
 
 def rescore(root, sandbox, *, patch_policy=None):
@@ -241,6 +254,8 @@ def score_run(root, manifest, sandbox, *, patch_policy=None):
     grading_policy = patch_policy if patch_policy is not None else collection_policy
     if grading_policy not in PATCH_POLICIES:
         raise ValueError(f"Unknown patch policy {grading_policy}")
+    attempts = manifest["attempts_per_task"]
+    controlled = attempts == 3
     report = {
         "model": manifest["model"],
         "suite": suite,
@@ -249,7 +264,8 @@ def score_run(root, manifest, sandbox, *, patch_policy=None):
         "task_digests": {task_id: item["digest"] for task_id, item in manifest["tasks"].items()},
         "patch_policy": grading_policy,
         **({"submission_format": manifest["submission_format"]} if "submission_format" in manifest else {}),
-        "public_feedback_patch_policy": collection_policy if manifest["attempts_per_task"] > 1 else None,
+        **({"experiment_protocol": manifest["experiment_protocol"]} if controlled else {}),
+        "public_feedback_patch_policy": collection_policy if attempts > 1 else None,
         "model_provider": manifest.get("model_provider", "codex-cli"),
         "model_settings": manifest.get("model_settings", {}),
         "model_cli": manifest.get("model_cli"),
@@ -263,20 +279,21 @@ def score_run(root, manifest, sandbox, *, patch_policy=None):
         "scoring_timeout_seconds": sandbox.timeout,
         "arms": {},
     }
-    for attempt in range(1, manifest["attempts_per_task"] + 1):
+    for arm in ARM_ORDER[:attempts]:
         tasks = {}
         for task_id in manifest["tasks"]:
+            attempt = attempt_order(manifest, task_id).index(arm) + 1
             request, patch, _ = read_attempt(root, task_id, attempt, manifest["schema_version"])
             if request["status"] not in {"missing_attempt", "interrupted_attempt"}:
                 verify_bundle(root / task_id / "bundle", task_id, required=True)
             tasks[task_id] = {
                 "cohort": TASKS[task_id].cohort,
                 "family": TASKS[task_id].family,
+                **({"call_index": attempt} if controlled else {}),
                 "model_request": request,
                 **score_patch(
                     task_id, patch, "evaluation", sandbox, request["status"], patch_policy=grading_policy,
                 ),
             }
-        arm = "one_shot" if attempt == 1 else "after_public_feedback"
         report["arms"][arm] = group_scores(tasks)
     return report

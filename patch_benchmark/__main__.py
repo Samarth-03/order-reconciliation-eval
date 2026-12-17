@@ -30,7 +30,8 @@ def collection_options(command):
                          help="may repeat, defaults to every task in the suite")
     command.add_argument("--shard", type=parse_shard, metavar="INDEX/COUNT", help="collect one disjoint part of the tasks")
     command.add_argument("--resume", action="store_true", help="continue an existing run with the same settings")
-    command.add_argument("--attempts", type=int, choices=(1, 2), default=1)
+    command.add_argument("--attempts", type=int, choices=(1, 2, 3), default=1,
+                         help="three calls compare revisions of the same reply with and without feedback")
     command.add_argument("--submission-format", choices=SUBMISSION_FORMATS, default="diff",
                          help="ask for a Git diff or generate one from replacement Python source")
     command.add_argument("directory", type=Path)
@@ -112,11 +113,11 @@ def main():
             if set(explicit_tasks) - set(SUITES[suite]):
                 parser.error("selected task is outside the chosen suite")
             tasks = partition(explicit_tasks or SUITES[suite], args.shard)
-            sandbox = DockerSandbox(args.image, args.batch_timeout) if bridge or args.attempts == 2 else None
+            sandbox = DockerSandbox(args.image, args.batch_timeout) if bridge or args.attempts > 1 else None
             model = (CodexModel(args.model, require_chatgpt=bridge) if bridge or args.provider == "codex"
                      else OpenAIModel(args.model, MODEL_TIMEOUT))
             manifest = collect(
-                model, args.directory, tasks, args.attempts, sandbox if args.attempts == 2 else None,
+                model, args.directory, tasks, args.attempts, sandbox if args.attempts > 1 else None,
                 suite=suite, resume=args.resume, shard=args.shard, patch_policy=args.patch_policy,
                 submission_format=args.submission_format,
             )

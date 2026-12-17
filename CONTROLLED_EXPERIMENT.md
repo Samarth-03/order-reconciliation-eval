@@ -1,0 +1,21 @@
+# Does public feedback improve coding repairs?
+
+The archived 100-task study observed 56 first-submission passes and 81 passes after one revision with public feedback. This protocol measures how much feedback adds when both revisions receive the same number of model calls and start from the same repair.
+
+## Protocol
+
+1. Ask the model for an initial repair using the task contract, starter, and public examples.
+2. Make two independent revision calls. Both contain the original prompt and first reply. The feedback condition includes the public grader's result. The other condition includes a placeholder where feedback would appear. Neither revision sees the other revision or the held-out inputs.
+3. Score all three submissions using the same held-out cases, both graders, the same patch policy, and the same Docker image. A strict task pass requires a single submitted repair to pass every evaluation case.
+
+The task is the unit of comparison. The runner assigns the feedback condition to the second call for half of each full-suite cohort and to the third call for the other half. It determines the order from task IDs before making requests and stores each task's assignment. Sharded runs preserve those assignments. Both revisions use the same model settings and request timeout. Report observed token use because the feedback payload can increase prompt length.
+
+## Readout
+
+- **Primary outcome.** For each task, record whether only the feedback revision passed, only the revision without feedback passed, both passed, or both failed. Report the strict task pass rate with feedback minus the rate without feedback. Count invalid patches, model failures, and missing submissions as task failures.
+- **Secondary outcomes.** Report the comparison by familiar and shifted cohort. Count invalid patches and case-level false accepts so readers can see whether improvements come through submission validity or ledger correctness. Keep case outcomes connected to the task that produced them.
+- **Scope.** Use a fresh run for both revision conditions. The archived 200-call study remains the earlier comparison. The full protocol gives one paired comparison per task for one model configuration.
+
+## Run budget
+
+Run one task to check prompts, scoring, and reports. The pilot uses three calls. The full suite uses 300 calls. Keep the model, submission format, patch policy, and Docker image fixed across shards. [Commands](PATCH_EXPERIMENT.md#compare-revisions-with-and-without-feedback)

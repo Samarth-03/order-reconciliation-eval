@@ -4,9 +4,10 @@ from collections import Counter
 from html import escape
 
 from patch_benchmark.score_records import validate_report
+from patch_benchmark.study import FEEDBACK, INITIAL, NO_FEEDBACK
 
 
-ARM_LABELS = {"one_shot": "One shot", "after_public_feedback": "After public feedback"}
+ARM_LABELS = {INITIAL: "One shot", FEEDBACK: "After public feedback", NO_FEEDBACK: "Revision without feedback"}
 
 
 def code(value):
@@ -20,6 +21,36 @@ def strict_task_pass(task):
 def transitions(pairs):
     counts = Counter(pairs)
     return counts[False, True], counts[True, False], counts[True, True], counts[False, False]
+
+
+def feedback_comparison(arms):
+    with_feedback = arms[FEEDBACK]["tasks"]
+    without_feedback = arms[NO_FEEDBACK]["tasks"]
+    lines = [
+        "", "## Matched comparison of revisions", "",
+        "| Cohort | Task pairs | Feedback scheduled first | Only feedback passed | Only no feedback passed |"
+        " Both passed | Both failed | Strict pass difference |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for cohort in ("all", "familiar", "shifted"):
+        results = [
+            (without_feedback[task_id], task) for task_id, task in with_feedback.items()
+            if cohort == "all" or task["cohort"] == cohort
+        ]
+        if results:
+            wins, losses, both, neither = transitions(
+                (strict_task_pass(control), strict_task_pass(treatment)) for control, treatment in results
+            )
+            total = len(results)
+            feedback_first = sum(treatment["call_index"] == 2 for _, treatment in results)
+            difference = 100 * (wins - losses) / total
+            lines.append(f"| {cohort} | {total} | {feedback_first} | {wins} | {losses} |"
+                         f" {both} | {neither} | {difference:+.1f} pp |")
+    lines.extend([
+        "", "Both revisions start from the same initial reply. The difference is the strict task pass rate"
+        " with feedback minus the rate without feedback. Missing and invalid submissions count as failures.",
+    ])
+    return lines
 
 
 def failure_examples(arms):
@@ -119,6 +150,8 @@ def markdown(report):
         lines.append("Authentication used the local ChatGPT sign-in.")
     if "submission_format" in report:
         lines.append(f"Model submission format {code(report['submission_format'])}.")
+    if "experiment_protocol" in report:
+        lines.append(f"Experiment protocol {code(report['experiment_protocol'])}.")
     lines.append(f"Evaluation patch policy {code(policy)}.")
     if feedback_policy or "after_public_feedback" in arms:
         lines.append(f"Public feedback patch policy {code(feedback_policy or 'strict')}.")
@@ -184,6 +217,9 @@ def markdown(report):
             "", "Each task is paired with its own initial submission. A task passes only if all its"
             " evaluation cases pass. Missing and invalid submissions count as failed tasks.",
         ])
+
+    if NO_FEEDBACK in arms:
+        lines.extend(feedback_comparison(arms))
 
     examples = failure_examples(arms)
     if examples:

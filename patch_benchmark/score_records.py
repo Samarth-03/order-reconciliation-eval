@@ -1,7 +1,8 @@
 """Validate saved verdicts and recompute their summaries without running candidates."""
 
-from patch_benchmark.fixtures import TASKS, cases
+from patch_benchmark.fixtures import SUITES, TASKS, cases
 from patch_benchmark.grading import summarize
+from patch_benchmark.study import ARM_ORDER, CONTROLLED_PROTOCOL, INITIAL, NO_FEEDBACK, controlled_orders
 
 
 BATCH_STATUSES = {"ok", "timeout", "execution_error", "output_limit", "invalid_output"}
@@ -75,8 +76,17 @@ def group_scores(tasks):
 
 def validate_report(report):
     arms = report.get("arms", {}) if isinstance(report, dict) else {}
-    if not isinstance(arms, dict) or "one_shot" not in arms or arms.keys() - {"one_shot", "after_public_feedback"}:
+    if not isinstance(arms, dict) or INITIAL not in arms or arms.keys() - set(ARM_ORDER):
         raise ValueError("invalid experiment arms in scored report")
+    protocol = report.get("experiment_protocol")
+    orders = {}
+    if protocol is not None:
+        suite = report.get("suite")
+        if protocol != CONTROLLED_PROTOCOL or arms.keys() != set(ARM_ORDER) or suite not in SUITES:
+            raise ValueError("invalid controlled experiment settings in scored report")
+        orders = controlled_orders(suite)
+    elif NO_FEEDBACK in arms:
+        raise ValueError("revision without feedback requires the controlled experiment protocol")
     task_ids = None
     for arm_name, arm in arms.items():
         tasks = arm.get("tasks", {}) if isinstance(arm, dict) else {}
@@ -92,6 +102,9 @@ def validate_report(report):
                 raise ValueError(f"invalid scored task or cohort for {task_id}")
             if score.get("family", task.family) != task.family:
                 raise ValueError(f"invalid repair family for {task_id}")
+            if orders and (task_id not in orders or type(score.get("call_index")) is not int
+                           or score["call_index"] != orders[task_id].index(arm_name) + 1):
+                raise ValueError(f"invalid call order for {task_id} in {arm_name}")
             request = score.get("model_request")
             if not isinstance(request, dict) or type(request.get("status")) is not str:
                 raise ValueError(f"missing model request status for {task_id}")

@@ -112,6 +112,18 @@ On GitHub, set `OPENAI_API_KEY` as an Actions repository secret and open **Actio
 - **Revision effect.** Each task has one initial call and, in the paired study, one revision call containing the original prompt, first response, and strict feedback on the separate public examples. The evaluation cases stay outside both calls. The request timeout is 180 seconds. The core suite budgets 12 calls, V1 budgets 48, and V2 and the advanced suite each budget 200. The comparison measures the joint effect of one extra call with public feedback. Measuring feedback alone would require another arm with a second call without feedback.
 - **Coverage and failures.** The report includes paired task changes, invalid patches, interrupted or failed model requests, batch timeouts, and observed failure examples. Missing and invalid submissions count as failed tasks. Each patch is shared across a task's cases, so case counts measure case coverage. Task-level counts show how often a single patch solves its entire task.
 
+## Compare revisions with and without feedback
+
+The controlled protocol uses three calls per task. Both revision calls start from the same first reply and receive the same instructions. One sees public grader feedback and the other gets a placeholder that says feedback was withheld. The call order is balanced within each cohort of the full suite and is recorded with the run. [Protocol and analysis plan](CONTROLLED_EXPERIMENT.md)
+
+```sh
+python3 -m patch_benchmark run-codex --model "$LEDGER_MODEL_ID" \
+  --attempts 3 --task advanced-global-refunds-02 --submission-format source \
+  --patch-policy recount runs/controlled-pilot
+```
+
+This pilot makes three calls. A full controlled run uses 300 calls across 100 tasks. Use a new run directory, and merge only shards from the same controlled protocol and run settings.
+
 ## Completed 100-task study
 
 The December 16, 2026 run used `gpt-6-luna` via Codex CLI `0.177.3` and collected two replies for each task across ten shards. It used unified-diff submissions and Git's `recount` policy for public feedback and held-out evaluation. Grading used Python 3.12 Slim image `sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016` with five seconds per batch.

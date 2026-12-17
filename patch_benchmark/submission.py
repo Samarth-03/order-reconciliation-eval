@@ -6,6 +6,7 @@ import json
 import re
 
 from patch_benchmark.execution import MAX_PATCH_BYTES
+from patch_benchmark.study import FEEDBACK, INITIAL
 
 
 SUBMISSION_FORMATS = ("diff", "source")
@@ -29,21 +30,38 @@ def initial_prompt(files, submission_format="diff"):
     )
 
 
-def revision_prompt(prompt, reply, feedback, submission_format="diff"):
-    instructions = (
-        "Return one complete final diff against the original starter.py. If the first diff "
-        "is already correct, return it again."
-    )
+def revision_instructions(submission_format):
     if submission_format == "source":
-        instructions = (
+        return (
             "Return the complete replacement Python source for starter.py. Include every "
             "function and import needed by the file. If the first source is correct, return it again."
         )
     return (
+        "Return one complete final diff against the original starter.py. If the first diff "
+        "is already correct, return it again."
+    )
+
+
+def revision_prompt(prompt, reply, feedback, submission_format="diff"):
+    return (
         f"{prompt}\n\nYour first response follows. Public test feedback follows it. "
-        f"{instructions}\n\n"
+        f"{revision_instructions(submission_format)}\n\n"
         f"<first_response>\n{reply}\n</first_response>\n\n"
         f"<public_feedback>\n{json.dumps(feedback, indent=2)}\n</public_feedback>"
+    )
+
+
+def prompt_for_arm(prompt, reply, feedback, submission_format, arm, *, controlled):
+    if arm == INITIAL:
+        return prompt
+    if not controlled:
+        return revision_prompt(prompt, reply, feedback, submission_format)
+    visible_feedback = json.dumps(feedback, indent=2) if arm == FEEDBACK else "Public test feedback is withheld for this revision."
+    return (
+        f"{prompt}\n\nReview your first response and the public feedback section. "
+        f"{revision_instructions(submission_format)}\n\n"
+        f"<first_response>\n{reply}\n</first_response>\n\n"
+        f"<public_feedback>\n{visible_feedback}\n</public_feedback>"
     )
 
 

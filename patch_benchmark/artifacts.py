@@ -11,7 +11,8 @@ import tempfile
 from patch_benchmark.bundles import bundle, task_digest
 from patch_benchmark.fixtures import SUITES, TASKS
 from patch_benchmark.score_records import validate_score
-from patch_benchmark.submission import diff_from_source, extract_patch, initial_prompt, revision_prompt
+from patch_benchmark.study import CONTROLLED_PROTOCOL, FEEDBACK, INITIAL, attempt_order, controlled_orders
+from patch_benchmark.submission import diff_from_source, extract_patch, initial_prompt, prompt_for_arm
 
 
 @contextmanager
@@ -55,11 +56,20 @@ def load_manifest(root):
     if manifest.get("schema_version") not in {1, 2}:
         raise ValueError("unsupported run schema")
     attempts = manifest.get("attempts_per_task")
-    if type(attempts) is not int or attempts not in {1, 2} or not manifest.get("tasks"):
-        raise ValueError("run manifest must have tasks and one or two attempts per task")
+    if type(attempts) is not int or attempts not in {1, 2, 3} or not manifest.get("tasks"):
+        raise ValueError("run manifest must have tasks and one, two, or three attempts per task")
+    protocol = manifest.get("experiment_protocol")
+    if (attempts == 3 and (protocol != CONTROLLED_PROTOCOL or manifest.get("suite") not in SUITES
+                           or manifest["schema_version"] < 2)) or (
+        attempts != 3 and protocol is not None
+    ):
+        raise ValueError("invalid controlled experiment settings in run manifest")
+    orders = controlled_orders(manifest["suite"]) if attempts == 3 else {}
     for task_id, metadata in manifest["tasks"].items():
         if task_id not in TASKS or metadata["digest"] != task_digest(task_id):
             raise ValueError(f"task bundle or evaluation cases changed for {task_id}")
+        if (attempts == 3 and task_id not in orders) or metadata.get("attempt_order") != orders.get(task_id):
+            raise ValueError(f"invalid attempt order for {task_id}")
     return manifest
 
 
@@ -128,19 +138,26 @@ def read_public_feedback(prefix, task_id, request, *, required=False):
 
 def verify_attempts(root, manifest):
     schema = manifest["schema_version"]
-    attempts = manifest["attempts_per_task"]
+    controlled = manifest["attempts_per_task"] == 3
     submission_format = manifest.get("submission_format", "diff")
     counts = Counter()
     for task_id in manifest["tasks"]:
         task_dir = root / task_id
         files = bundle(task_id)
-        prompt = initial_prompt(files, submission_format)
-        for attempt in range(1, attempts + 1):
+        first_prompt = initial_prompt(files, submission_format)
+        first_reply, feedback = "", None
+        order = attempt_order(manifest, task_id)
+        for attempt, arm in enumerate(order, 1):
             request, patch, reply = read_attempt(root, task_id, attempt, schema)
             status = request["status"]
             counts[status] += 1
+            if arm == INITIAL and status == "missing_attempt" and any(
+                (task_dir / f"attempt-{index}" / "request.json").is_file() for index in range(2, len(order) + 1)
+            ):
+                raise ValueError(f"stored revision has no initial attempt record for {task_id}")
+            prompt = prompt_for_arm(first_prompt, first_reply, feedback, submission_format, arm, controlled=controlled)
             if schema >= 2 and status != "missing_attempt" and request.get("prompt_sha256") != text_digest(prompt):
-                part = "public feedback or revision prompt" if attempt == 2 else "initial prompt"
+                part = "initial prompt" if arm == INITIAL else "public feedback or revision prompt"
                 raise ValueError(f"stored {part} differs from the collection protocol for {task_id}")
             if status not in {"missing_attempt", "interrupted_attempt"}:
                 verify_bundle(task_dir / "bundle", task_id, required=True)
@@ -150,12 +167,12 @@ def verify_attempts(root, manifest):
                     )
                     if patch != expected_patch:
                         raise ValueError(f"stored patch does not match the model response for {task_id}, attempt {attempt}")
-            if attempt < attempts:
-                revision_saved = (task_dir / "attempt-2" / "request.json").is_file()
+            if arm == INITIAL and FEEDBACK in order:
+                first_reply = reply
+                feedback_index = order.index(FEEDBACK) + 1
+                revision_saved = (task_dir / f"attempt-{feedback_index}" / "request.json").is_file()
                 feedback = read_public_feedback(task_dir / "attempt-1", task_id, request,
                                                 required=schema >= 2 and revision_saved)
-                if feedback is not None:
-                    prompt = revision_prompt(prompt, reply, feedback, submission_format)
     return counts
 
 

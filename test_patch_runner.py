@@ -21,6 +21,7 @@ from patch_benchmark.fixtures import TASKS, cases
 from patch_benchmark.partitions import merge_reports
 from patch_benchmark.reporting import markdown
 from patch_benchmark.starters import focused_starter
+from patch_benchmark.study import FEEDBACK, INITIAL, NO_FEEDBACK, controlled_orders
 
 
 TASK = "global-captures"
@@ -108,15 +109,16 @@ class RunnerTests(unittest.TestCase):
         model.settings = {"authentication": "chatgpt"}
         with TemporaryDirectory() as temp:
             root = Path(temp) / "run"
-            argv = ["ledger-benchmark", "run-codex", "--model", model.model, "--task", TASK, "--attempts", "2", str(root)]
+            argv = ["ledger-benchmark", "run-codex", "--model", model.model, "--task", TASK, "--attempts", "3", str(root)]
             with patch.object(sys, "argv", argv), redirect_stdout(StringIO()) as stdout, \
                     patch("patch_benchmark.__main__.CodexModel", return_value=model) as make_model, \
                     patch("patch_benchmark.__main__.DockerSandbox", return_value=AuthoredTestSandbox()):
                 main()
             make_model.assert_called_once_with(model.model, require_chatgpt=True)
-            self.assertEqual(verify_run(root)["attempt_status_counts"], {"ok": 2})
+            self.assertEqual(verify_run(root)["attempt_status_counts"], {"ok": 3})
             report = json.loads((root / "report.json").read_bytes())
-            self.assertEqual(report["arms"]["after_public_feedback"]["tasks"][TASK]["summary"]["strict_pass"], 4)
+            self.assertEqual(report["arms"][FEEDBACK]["tasks"][TASK]["summary"]["strict_pass"], 4)
+            self.assertEqual(report["arms"][NO_FEEDBACK]["tasks"][TASK]["summary"]["strict_pass"], 4)
             summary = (root / "summary.md").read_text(encoding="utf-8")
             self.assertEqual(stdout.getvalue(), summary)
             self.assertIn("Authentication used the local ChatGPT sign-in.", summary)
@@ -244,6 +246,67 @@ class RunnerTests(unittest.TestCase):
         self.assertIn("| familiar | 1 | 1 | 1 | 0 | 0 | 0 |", summary)
         self.assertIn("Grand-total false accept", summary)
         self.assertIn("3/4", summary)
+
+    def test_controlled_revisions_share_first_reply_and_score_by_arm(self):
+        class FeedbackSensitiveModel(ScriptedTestModel):
+            def request(self, prompt):
+                self.prompts.append(prompt)
+                source = AUTHORED_REPAIR
+                if "missing order" not in prompt:
+                    source = source.replace("in totals.items()\n", "in totals.items() if paid\n")
+                return {"status": "ok"}, diff(source)
+
+        model, sandbox = FeedbackSensitiveModel(), AuthoredTestSandbox()
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / "run"
+            manifest = collect(model, root, [TASK], 3, sandbox)
+            order = manifest["tasks"][TASK]["attempt_order"]
+            self.assertEqual(order, controlled_orders("core")[TASK])
+            self.assertEqual(verify_run(root)["attempt_status_counts"], {"ok": 3})
+            report = rescore(root, sandbox)
+            collect(model, root, [TASK], 3, sandbox, resume=True)
+            self.assertEqual(len(model.prompts), 3)
+            treatment = model.prompts[order.index(FEEDBACK)]
+            control = model.prompts[order.index(NO_FEEDBACK)]
+            self.assertEqual(treatment.split("<public_feedback>")[0], control.split("<public_feedback>")[0])
+            self.assertIn("missing order", treatment)
+            self.assertNotIn("missing order", control)
+            self.assertNotIn("/evaluation/", treatment)
+            self.assertNotIn("/evaluation/", control)
+            for arm, strict_cases in ((INITIAL, 1), (FEEDBACK, 4), (NO_FEEDBACK, 1)):
+                score = report["arms"][arm]["tasks"][TASK]
+                self.assertEqual(score["call_index"], order.index(arm) + 1)
+                self.assertEqual(score["summary"]["strict_pass"], strict_cases)
+            self.assertIn("Matched comparison of revisions", markdown(report))
+            self.assertIn("+100.0 pp", markdown(report))
+
+            manifest["tasks"][TASK]["attempt_order"] = [INITIAL, *reversed(order[1:])]
+            (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "invalid attempt order"):
+                verify_run(root)
+
+    def test_full_suite_balances_revision_order_within_cohorts(self):
+        assignments = controlled_orders("full")
+        for cohort, expected in (("familiar", 34), ("shifted", 16)):
+            orders = [order for task, order in assignments.items() if TASKS[task].cohort == cohort]
+            self.assertEqual(sum(order[1] == FEEDBACK for order in orders), expected)
+            self.assertEqual(sum(order[1] == NO_FEEDBACK for order in orders), expected)
+
+    def test_controlled_shards_preserve_both_revision_orders(self):
+        reports = []
+        with TemporaryDirectory() as temp:
+            for index, task_id in enumerate((TASK, "global-refunds"), 1):
+                root = Path(temp) / task_id
+                model, sandbox = ScriptedTestModel(), AuthoredTestSandbox()
+                manifest = collect(model, root, [task_id], 3, sandbox, shard={"index": index, "count": 2})
+                order = manifest["tasks"][task_id]["attempt_order"]
+                self.assertIn("withheld", model.prompts[order.index(NO_FEEDBACK)])
+                self.assertIn("missing order", model.prompts[order.index(FEEDBACK)])
+                reports.append(rescore(root, sandbox))
+        merged = merge_reports(reports)
+        scored = merged["arms"][FEEDBACK]["tasks"]
+        self.assertEqual({task["call_index"] for task in scored.values()}, {2, 3})
+        self.assertIn("| all | 2 | 1 |", markdown(merged))
 
     def test_resume_reuses_completed_attempt_after_feedback_failure(self):
         class FailingFeedback(AuthoredTestSandbox):
