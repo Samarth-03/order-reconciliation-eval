@@ -6,6 +6,30 @@ The strict grader passed **56/100** first submissions and **81/100** revisions. 
 
 [The evidence archive](diff-study.zip) contains the original manifests, prompts, replies, extracted patches, public feedback, and Docker scores from all ten shards. It also contains the combined JSON report and Markdown summary. Task and input data are synthetic. [SHA-256 checksums](SHA256SUMS)
 
+## Source-format pilot
+
+On December 17, 2026, we requested the same model to repair `advanced-global-refunds-02` using complete Python source. We selected this task because the original first diff did not parse. The pilot used the same task fingerprint, Docker image, scorer, and recount policy as the earlier run.
+
+| Submission format | First submission | After public feedback |
+| --- | --- | --- |
+| Model-written diff in the 100-task study | Invalid diff, 0/18 strict cases | Valid diff, 10/18 strict cases |
+| Complete Python source in the pilot | Valid generated diff, 10/18 strict cases | Valid generated diff, 10/18 strict cases |
+
+Both source replies produced the same patch. It repaired order attribution and the exact-paid status, but it still subtracted fees that the contract says to ignore. One of the two public examples exposed the fee error, and the revision repeated the first answer. All 144 evaluation batches ran. [Pilot archive](source-pilot.zip) · [Generated pilot summary](source-pilot.md)
+
+To verify the source pilot and reproduce its summary from the saved scores, run from the repository root.
+
+```bash
+set -e
+set -o pipefail
+(cd results/live-model-study && shasum -a 256 -c SHA256SUMS)
+pilot_dir="$(mktemp -d)"
+python3 -m zipfile -e results/live-model-study/source-pilot.zip "$pilot_dir"
+python3 -m patch_benchmark verify-run "$pilot_dir"
+python3 -m patch_benchmark report "$pilot_dir" |
+  diff -u results/live-model-study/source-pilot.md -
+```
+
 ## Inspect three first submissions
 
 | Example | What happened |

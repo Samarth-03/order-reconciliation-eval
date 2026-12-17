@@ -61,6 +61,8 @@ python3 -m patch_benchmark report runs/pilot --patch-policy recount
 
 For a new run, `--submission-format source` asks the model for the complete replacement `starter.py`. The runner records the raw reply and creates a Git diff against the exact starter. The generated patch goes through the same patch validation, Docker execution, and graders. The option avoids asking the model to write hunk headers and match context lines. The default `diff` asks for a unified diff, as in the completed study. Use separate run directories to compare the two formats. Resume and report merging check format compatibility.
 
+In a targeted live source pilot on `advanced-global-refunds-02`, both generated diffs applied and ran in Docker. Both passed 10 of 18 strict cases because the repaired program still subtracted fees. The original first diff for this task failed before execution. [Pilot evidence and reproduction commands](results/live-model-study/README.md#source-format-pilot)
+
 ```sh
 python3 -m patch_benchmark collect --model "$LEDGER_MODEL_ID" \
   --task advanced-global-refunds-fees-01 --attempts 2 \
@@ -128,7 +130,7 @@ The December 16, 2026 run used `gpt-6-luna` via Codex CLI `0.177.3` and collecte
 | Model replies excluded for tool use | 2 | 0 |
 | Cases with a batch timeout | 0 | 0 |
 
-Across the 100 pairs, 27 tasks went from fail to pass, two went from pass to fail, 54 passed twice, and 17 failed twice. Some failures happened before the repaired code ran. Across both arms, 39 diffs failed to apply, 10 failed to parse, and one produced Python that failed to compile. The full comparison measures an additional model call with public feedback. The source submission format was added after this run and has no live result in this report.
+Across the 100 pairs, 27 tasks went from fail to pass, two went from pass to fail, 54 passed twice, and 17 failed twice. Some failures happened before the repaired code ran. Across both arms, 39 diffs failed to apply, 10 failed to parse, and one produced Python that failed to compile. The full comparison measures an additional model call with public feedback. We tested the source submission format in a later one-task pilot. [Pilot evidence](results/live-model-study/README.md#source-format-pilot)
 
 - **Wrong status.** For `advanced-global-captures-02/evaluation/neighboring-due`, both patches reported the correct grand total of 111 cents. Both labeled a 36-cent order `paid` when it was `underpaid`.
 - **Wrong order.** On `advanced-peraccount-refunds-fees-02/evaluation/shared-sequence`, the first patch reported the correct total of 573 cents while assigning zero to an order that received 77 cents.
