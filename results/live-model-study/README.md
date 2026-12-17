@@ -40,7 +40,7 @@ python3 -m patch_benchmark report "$pilot_dir" |
 
 ## Verify and recreate the report offline
 
-Run from the repository root. The merge recalculates the task and case totals from the saved scores. Python and Git are sufficient for the checks below.
+Run `bash scripts/verify-evidence.sh` from the repository root to check both archives and reproduce their reports. The merge recalculates the task and case totals from the saved scores. The study commands are also shown below.
 
 ```bash
 set -e
@@ -66,5 +66,7 @@ python3 -m patch_benchmark score advanced-global-captures-02 \
   results/live-model-study/examples/wrong-status.diff --patch-policy recount \
   --image sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 ```
+
+Run `bash scripts/verify-evidence.sh --docker` to compare every case record from the replay with the archived result. It uses `python:3.12-slim` by default. Set `LEDGER_REPLAY_IMAGE` to select an installed image, such as the recorded image ID.
 
 To execute all saved submissions again, use `rescore` on one extracted shard at a time. Each shard directory contains the original run records. Use a separate extract when you want to keep the saved Docker scores alongside the new ones.

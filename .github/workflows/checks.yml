@@ -25,6 +25,8 @@ jobs:
           python -m patch_benchmark calibrate | diff -u patch_benchmark/advanced_tasks.json -
           python -m patch_benchmark validate --suite full | diff -u results/full-suite-validation.json -
           python -m patch_benchmark verify-grader | diff -u results/verifier-audit.json -
+      - name: Reproduce the archived live reports
+        run: bash scripts/verify-evidence.sh
       - name: Verify the installed command
         run: |
           set -o pipefail
@@ -36,3 +38,4 @@ jobs:
         run: |
           docker pull python:3.12-slim
           LEDGER_TEST_DOCKER=1 python -m unittest -v test_patch_runner.DockerTests
+          bash scripts/verify-evidence.sh --docker

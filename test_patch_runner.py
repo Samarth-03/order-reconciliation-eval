@@ -1,3 +1,4 @@
+from copy import deepcopy
 import difflib
 import json
 import os
@@ -221,6 +222,32 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(len(model.prompts), 2)
             self.assertIn("missing order", model.prompts[1])
 
+    def test_public_feedback_is_bound_to_new_and_archived_revision_records(self):
+        model, sandbox = ScriptedTestModel(), AuthoredTestSandbox()
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / "run"
+            collect(model, root, [TASK], 2, sandbox)
+            first = root / TASK / "attempt-1"
+            feedback_path = first / "public-feedback.json"
+            original = feedback_path.read_bytes()
+            feedback = json.loads(original)
+            feedback["audit_note"] = "changed after collection"
+            feedback_path.write_text(json.dumps(feedback), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "stored public feedback changed"):
+                verify_run(root)
+            with self.assertRaisesRegex(ValueError, "stored public feedback changed"):
+                collect(model, root, [TASK], 2, sandbox, resume=True)
+            self.assertEqual(len(model.prompts), 2)
+
+            request_path = first / "request.json"
+            request = json.loads(request_path.read_bytes())
+            del request["public_feedback_sha256"]
+            request_path.write_text(json.dumps(request), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "public feedback or revision prompt differs"):
+                verify_run(root)
+            feedback_path.write_bytes(original)
+            self.assertEqual(verify_run(root)["attempt_status_counts"], {"ok": 2})
+
     def test_resume_counts_an_inflight_request_without_sending_it_again(self):
         class InterruptedModel(ScriptedTestModel):
             def request(self, prompt):
@@ -306,6 +333,22 @@ class RunnerTests(unittest.TestCase):
             merge_reports([reports[0], changed])
         with self.assertRaisesRegex(ValueError, "different settings: submission_format"):
             merge_reports([reports[0], {**reports[1], "submission_format": "source"}])
+
+        for kind in ("verdict", "coverage", "summary"):
+            corrupted = deepcopy(reports[0])
+            arm = corrupted["arms"]["one_shot"]
+            rows = arm["tasks"][TASK]["results"]
+            if kind == "verdict":
+                rows[0]["false_accept"] = not rows[0]["false_accept"]
+            elif kind == "coverage":
+                rows.pop()
+            else:
+                arm["cohorts"]["familiar"]["tasks_strict_pass"] = 99
+            with self.subTest(kind=kind):
+                with self.assertRaisesRegex(ValueError, kind):
+                    merge_reports([corrupted, reports[1]])
+                with self.assertRaisesRegex(ValueError, kind):
+                    markdown(corrupted)
 
 
 @unittest.skipUnless(os.getenv("LEDGER_TEST_DOCKER") == "1", "Docker integration is opt-in")

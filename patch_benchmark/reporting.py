@@ -3,6 +3,8 @@
 from collections import Counter
 from html import escape
 
+from patch_benchmark.score_records import validate_report
+
 
 ARM_LABELS = {"one_shot": "One shot", "after_public_feedback": "After public feedback"}
 
@@ -70,6 +72,7 @@ def failure_examples(arms):
 
 
 def markdown(report):
+    validate_report(report)
     arms = report["arms"]
     tasks = len(arms["one_shot"]["tasks"])
     suite_size = report.get("suite_task_count", tasks)

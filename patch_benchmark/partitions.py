@@ -1,8 +1,8 @@
 """Partition model collection and combine compatible, disjoint scoring reports."""
 
 from patch_benchmark.bundles import task_digest
-from patch_benchmark.experiment import group_scores
 from patch_benchmark.fixtures import SUITES
+from patch_benchmark.score_records import group_scores, validate_report
 
 
 def parse_shard(value):
@@ -58,6 +58,7 @@ def merge_reports(reports):
         for task_id, digest in current.items():
             if task_id not in suite_order or task_digest(task_id) != digest:
                 raise ValueError(f"Task bundle or evaluation cases changed for {task_id}")
+        validate_report(report)
         digests.update(current)
         if report.get("shard"):
             shards.append(report["shard"])

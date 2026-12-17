@@ -82,7 +82,7 @@ python3 -m patch_benchmark rescore runs/paired-study
 python3 -m patch_benchmark report runs/paired-study
 ```
 
-Add `--resume` to the original collection command to fill remaining slots with the same model, tasks, and feedback settings. Completed attempts are reused. If collection stops after starting a request and before saving its response, that slot is recorded as interrupted and excluded from model scoring. This avoids sending the same billed request again when its outcome is unknown. `verify-run` checks the task fingerprints and saved artifact hashes without Docker or model access. `rescore` requires Docker and uses the stored patches offline.
+Add `--resume` to the original collection command to fill remaining slots with the same model, tasks, and feedback settings. Completed attempts are reused. If collection stops after starting a request and before saving its response, that slot is recorded as interrupted and excluded from model scoring. This avoids sending the same billed request again when its outcome is unknown. `verify-run` checks task fingerprints, saved artifact hashes, and how the prompts and patches were built. It rebuilds each saved revision prompt from the first reply and public feedback. New runs also record a checksum for the feedback file. `rescore` runs these checks and grades the stored patches in Docker without model access.
 
 ## Split a large study into independent shards
 
@@ -104,7 +104,7 @@ python3 -m patch_benchmark merge-reports runs/shard-* > runs/combined/report.jso
 python3 -m patch_benchmark report runs/combined
 ```
 
-The merger rejects overlapping tasks, changed task fingerprints, or mismatched model, grader, and image settings. The combined summary states how many tasks were covered. Use `--suite v1` or `--suite v2` to select the frozen earlier suites. For an interrupted run, use the original scorer and image recorded in its manifest.
+The merger rejects overlapping tasks, changed task fingerprints, mismatched run settings, and inconsistent scores. It verifies case coverage, verdicts, and totals before combining the shards. The report command applies the same score checks before rendering a summary. Use `--suite v1` or `--suite v2` to select the frozen earlier suites. For an interrupted run, use the original scorer and image recorded in its manifest.
 
 On GitHub, set `OPENAI_API_KEY` as an Actions repository secret and open **Actions → Model patch experiment**. The workflow defaults to a one-task pilot with the `gpt-5.4-mini-2026-03-17` snapshot and the recount patch policy. A full paired run pins one Docker image, uses ten shard jobs with up to three active at once, and publishes a combined report only after all 100 tasks are accounted for. Separate artifacts retain the original prompts, patches, and per-shard scores. [Manually run a workflow](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) · [GitHub artifact handling](https://github.com/actions/download-artifact)
 

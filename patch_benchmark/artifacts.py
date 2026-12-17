@@ -10,6 +10,8 @@ import tempfile
 
 from patch_benchmark.bundles import bundle, task_digest
 from patch_benchmark.fixtures import SUITES, TASKS
+from patch_benchmark.score_records import validate_score
+from patch_benchmark.submission import diff_from_source, extract_patch, initial_prompt, revision_prompt
 
 
 @contextmanager
@@ -105,17 +107,62 @@ def read_attempt(root, task_id, attempt, schema):
     return request, patch, reply
 
 
+def read_public_feedback(prefix, task_id, request, *, required=False):
+    path = prefix / "public-feedback.json"
+    checksum = request.get("public_feedback_sha256")
+    if not path.is_file():
+        if required or checksum is not None:
+            raise ValueError(f"missing public feedback for {task_id}")
+        return None
+    content = path.read_bytes().decode("utf-8")
+    if checksum is not None and checksum != text_digest(content):
+        raise ValueError(f"stored public feedback changed for {task_id}")
+    feedback = json.loads(content)
+    validate_score(task_id, "public", feedback)
+    status = request["status"]
+    allowed = {"ok", "invalid_patch"} if status == "ok" else {status}
+    if feedback["patch_status"] not in allowed:
+        raise ValueError(f"public feedback disagrees with the first request for {task_id}")
+    return feedback
+
+
+def verify_attempts(root, manifest):
+    schema = manifest["schema_version"]
+    attempts = manifest["attempts_per_task"]
+    submission_format = manifest.get("submission_format", "diff")
+    counts = Counter()
+    for task_id in manifest["tasks"]:
+        task_dir = root / task_id
+        files = bundle(task_id)
+        prompt = initial_prompt(files, submission_format)
+        for attempt in range(1, attempts + 1):
+            request, patch, reply = read_attempt(root, task_id, attempt, schema)
+            status = request["status"]
+            counts[status] += 1
+            if schema >= 2 and status != "missing_attempt" and request.get("prompt_sha256") != text_digest(prompt):
+                part = "public feedback or revision prompt" if attempt == 2 else "initial prompt"
+                raise ValueError(f"stored {part} differs from the collection protocol for {task_id}")
+            if status not in {"missing_attempt", "interrupted_attempt"}:
+                verify_bundle(task_dir / "bundle", task_id, required=True)
+                if schema >= 2:
+                    expected_patch = (
+                        diff_from_source(reply, files["starter.py"]) if submission_format == "source" else extract_patch(reply)
+                    )
+                    if patch != expected_patch:
+                        raise ValueError(f"stored patch does not match the model response for {task_id}, attempt {attempt}")
+            if attempt < attempts:
+                revision_saved = (task_dir / "attempt-2" / "request.json").is_file()
+                feedback = read_public_feedback(task_dir / "attempt-1", task_id, request,
+                                                required=schema >= 2 and revision_saved)
+                if feedback is not None:
+                    prompt = revision_prompt(prompt, reply, feedback, submission_format)
+    return counts
+
+
 def verify_run(root):
     with run_lock(root, exclusive=False):
         manifest = load_manifest(root)
-        counts = Counter()
-        for task_id in manifest["tasks"]:
-            bundle_dir = root / task_id / "bundle"
-            for attempt in range(1, manifest["attempts_per_task"] + 1):
-                request, _, _ = read_attempt(root, task_id, attempt, manifest["schema_version"])
-                counts[request["status"]] += 1
-                if request["status"] not in {"missing_attempt", "interrupted_attempt"}:
-                    verify_bundle(bundle_dir, task_id, required=True)
+        counts = verify_attempts(root, manifest)
         return {
             "model": manifest["model"],
             "suite": manifest_suite(manifest),

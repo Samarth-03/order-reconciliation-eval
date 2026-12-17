@@ -1,28 +1,27 @@
 """Collect model patches once and rescore the saved artifacts offline."""
 
 from datetime import datetime, timezone
-from difflib import unified_diff
 import hashlib
-from io import StringIO
 import json
-import re
 import shutil
 import subprocess
 import tempfile
 
 from patch_benchmark.artifacts import (
-    load_manifest, manifest_suite, read_attempt, run_lock, text_digest, verify_bundle, write_json, write_text,
+    load_manifest, manifest_suite, read_attempt, read_public_feedback, run_lock, text_digest,
+    verify_attempts, verify_bundle, write_json, write_text,
 )
 from patch_benchmark.bundles import PACKAGE, bundle, task_digest
-from patch_benchmark.execution import MAX_PATCH_BYTES, PATCH_POLICIES, InvalidPatch, apply_patch
+from patch_benchmark.execution import PATCH_POLICIES, InvalidPatch, apply_patch
 from patch_benchmark.fixtures import SUITES, TASKS, cases
 from patch_benchmark.grading import grade_case, summarize
+from patch_benchmark.score_records import group_scores
+from patch_benchmark.submission import (
+    SUBMISSION_FORMATS, diff_from_source, extract_patch, initial_prompt, revision_prompt,
+)
 
 
 MODEL_TIMEOUT = 180
-SUBMISSION_FORMATS = ("diff", "source")
-PATCH_FENCE = re.compile(r"```(?:diff|patch)?\s*\n(.*?)\n```", re.DOTALL)
-SOURCE_FENCE = re.compile(r"```(?:python|py)?[^\S\n]*\n(.*?)\n```", re.DOTALL)
 
 
 def score_patch(task_id, patch, split, sandbox, model_status="ok", *, patch_policy="strict"):
@@ -45,64 +44,6 @@ def score_patch(task_id, patch, split, sandbox, model_status="ok", *, patch_poli
         "patch_status": patch_status, "patch_error": patch_error,
         "summary": summarize(results), "results": results,
     }
-
-
-def initial_prompt(files, submission_format="diff"):
-    sections = "\n\n".join(f"<file name=\"{name}\">\n{content}</file>" for name, content in files.items())
-    if submission_format == "source":
-        return (
-            "Repair this Python payment ledger. Use only the files in this message. "
-            "Do not call tools or access other files. For this run, return only the complete "
-            "replacement Python source for starter.py. The runner creates the diff from your "
-            "source, which fulfills the submission instruction in TASK.md.\n\n" + sections
-        )
-    return (
-        "Repair this Python payment ledger. Use only the files in this message. "
-        "Do not call tools or access other files. Return only a unified diff against the "
-        "original starter.py, with paths a/starter.py and b/starter.py.\n\n" + sections
-    )
-
-
-def revision_prompt(prompt, reply, feedback, submission_format="diff"):
-    instructions = (
-        "Return one complete final diff against the original starter.py. If the first diff "
-        "is already correct, return it again."
-    )
-    if submission_format == "source":
-        instructions = (
-            "Return the complete replacement Python source for starter.py. Include every "
-            "function and import needed by the file. If the first source is correct, return it again."
-        )
-    return (
-        f"{prompt}\n\nYour first response follows. Public test feedback follows it. "
-        f"{instructions}\n\n"
-        f"<first_response>\n{reply}\n</first_response>\n\n"
-        f"<public_feedback>\n{json.dumps(feedback, indent=2)}\n</public_feedback>"
-    )
-
-
-def extract_patch(reply):
-    if not reply.strip():
-        return ""
-    text = reply.strip("\r\n")
-    match = PATCH_FENCE.fullmatch(text.strip())
-    if match:
-        text = match.group(1)
-    return text + "\n"
-
-
-def diff_from_source(reply, starter):
-    source = reply.replace("\r\n", "\n").replace("\r", "\n")
-    match = SOURCE_FENCE.fullmatch(source.strip())
-    if match:
-        source = match.group(1) + "\n"
-    if not source.strip() or len(source.encode("utf-8")) > MAX_PATCH_BYTES:
-        return ""
-    if not source.endswith("\n"):
-        source += "\n"
-    return "".join(unified_diff(
-        list(StringIO(starter)), list(StringIO(source)), fromfile="a/starter.py", tofile="b/starter.py",
-    ))
 
 
 class CodexModel:
@@ -214,6 +155,7 @@ def collect(
             differences = [key for key, value in configuration.items() if previous.get(key) != value]
             if differences:
                 raise ValueError("Cannot resume with changed settings: " + ", ".join(differences))
+            verify_attempts(root, manifest)
         else:
             manifest = {"started_at": datetime.now(timezone.utc).isoformat(), **configuration}
             write_json(root / "manifest.json", manifest)
@@ -244,10 +186,11 @@ def collect_task(model, root, task_id, attempts, sandbox, patch_policy, submissi
             patch = diff_from_source(reply, files["starter.py"]) if submission_format == "source" else extract_patch(reply)
             write_text(prefix / "response.txt", reply)
             write_text(prefix / "patch.diff", patch)
-            write_json(prefix / "request.json", {
+            metadata = {
                 **metadata, "prompt_sha256": prompt_hash, "response_sha256": text_digest(reply),
                 "patch_sha256": text_digest(patch),
-            })
+            }
+            write_json(prefix / "request.json", metadata)
             if metadata["status"] == "model_http_error" and metadata.get("http_status") in {401, 403, 404}:
                 raise RuntimeError(f"Model endpoint returned HTTP {metadata['http_status']}. See {prefix / 'request.json'}.")
         elif metadata.get("prompt_sha256") != prompt_hash:
@@ -258,19 +201,24 @@ def collect_task(model, root, task_id, attempts, sandbox, patch_policy, submissi
 
         if attempt < attempts:
             feedback_path = prefix / "public-feedback.json"
-            if feedback_path.is_file():
-                feedback = json.loads(feedback_path.read_text(encoding="utf-8"))
-            else:
+            feedback = read_public_feedback(prefix, task_id, metadata)
+            if feedback is None:
                 feedback = score_patch(
                     task_id, patch, "public", sandbox, metadata["status"], patch_policy=patch_policy,
                 )
                 write_json(feedback_path, feedback)
+            revision_started = (directory / "attempt-2" / "request.json").is_file()
+            if "public_feedback_sha256" not in metadata and not revision_started:
+                content = feedback_path.read_bytes().decode("utf-8")
+                write_json(prefix / "request.json", {**metadata, "public_feedback_sha256": text_digest(content)})
             prompt = revision_prompt(prompt, reply, feedback, submission_format)
 
 
 def rescore(root, sandbox, *, patch_policy=None):
     with run_lock(root, exclusive=False):
-        return score_run(root, load_manifest(root), sandbox, patch_policy=patch_policy)
+        manifest = load_manifest(root)
+        verify_attempts(root, manifest)
+        return score_run(root, manifest, sandbox, patch_policy=patch_policy)
 
 
 def score_run(root, manifest, sandbox, *, patch_policy=None):
@@ -318,18 +266,3 @@ def score_run(root, manifest, sandbox, *, patch_policy=None):
         arm = "one_shot" if attempt == 1 else "after_public_feedback"
         report["arms"][arm] = group_scores(tasks)
     return report
-
-
-def group_scores(tasks):
-    cohorts = {}
-    for cohort in ("familiar", "shifted"):
-        group = [task for task in tasks.values() if task["cohort"] == cohort]
-        counts = summarize([case for task in group for case in task["results"]])
-        strict_tasks = sum(all(case["strict_pass"] for case in task["results"]) for task in group)
-        aggregate_tasks = sum(all(case["aggregate_pass"] for case in task["results"]) for task in group)
-        counts.update(
-            tasks=len(group), tasks_strict_pass=strict_tasks, tasks_aggregate_pass=aggregate_tasks,
-            tasks_false_accept=aggregate_tasks - strict_tasks,
-        )
-        cohorts[cohort] = counts
-    return {"cohorts": cohorts, "tasks": tasks}
