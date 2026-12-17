@@ -12,7 +12,7 @@ from unittest.mock import patch
 from patch_benchmark.artifacts import verify_run
 from patch_benchmark.bundles import PACKAGE, bundle
 from patch_benchmark.execution import DockerSandbox, InvalidPatch, SandboxError, apply_patch, read_limited
-from patch_benchmark.experiment import collect, extract_patch, rescore, score_patch
+from patch_benchmark.experiment import collect, diff_from_source, extract_patch, rescore, score_patch
 from patch_benchmark.fixtures import TASKS, cases
 from patch_benchmark.partitions import merge_reports
 from patch_benchmark.reporting import markdown
@@ -121,6 +121,45 @@ class RunnerTests(unittest.TestCase):
         ))
         self.assertTrue(patch.endswith(" \n"))
         self.assertEqual(apply_patch(extract_patch(patch), before), after)
+
+    def test_source_collection_builds_a_patch_and_preserves_the_provider_reply(self):
+        first_source = AUTHORED_REPAIR.replace("in totals.items()\n", "in totals.items() if paid\n")
+        first_reply = ("```python\n" + first_source + "```\n").replace("\n", "\r\n")
+
+        class SourceModel(ScriptedTestModel):
+            def request(self, prompt):
+                self.prompts.append(prompt)
+                reply = first_reply if len(self.prompts) == 1 else AUTHORED_REPAIR.rstrip("\n")
+                return {"status": "ok"}, reply
+
+        model = SourceModel()
+        sandbox = AuthoredTestSandbox()
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / "run"
+            manifest = collect(model, root, [TASK], 2, sandbox, submission_format="source")
+            first = root / TASK / "attempt-1"
+            self.assertEqual((first / "response.txt").read_bytes(), first_reply.encode("utf-8"))
+            self.assertEqual(apply_patch((first / "patch.diff").read_text(), STARTER), first_source)
+            self.assertEqual(verify_run(root)["attempt_status_counts"], {"ok": 2})
+            with self.assertRaisesRegex(ValueError, "changed settings: submission_format"):
+                collect(model, root, [TASK], 2, sandbox, resume=True)
+            collect(model, root, [TASK], 2, sandbox, submission_format="source", resume=True)
+            report = rescore(root, sandbox)
+        self.assertEqual(manifest["submission_format"], "source")
+        self.assertEqual(report["submission_format"], "source")
+        self.assertIn("complete replacement Python source", model.prompts[1])
+        self.assertIn("missing order", model.prompts[1])
+        self.assertNotIn("/evaluation/", model.prompts[1])
+        self.assertEqual(len(model.prompts), 2)
+        self.assertEqual(report["arms"]["one_shot"]["tasks"][TASK]["summary"]["strict_pass"], 1)
+        self.assertEqual(report["arms"]["after_public_feedback"]["tasks"][TASK]["summary"]["strict_pass"], 4)
+
+    def test_source_submission_still_requires_an_edit_and_valid_python(self):
+        self.assertEqual(diff_from_source("", STARTER), "")
+        self.assertEqual(diff_from_source(STARTER, STARTER), "")
+        self.assertEqual(diff_from_source("x" * (64 * 1024 + 1), STARTER), "")
+        with self.assertRaisesRegex(InvalidPatch, "does not compile"):
+            apply_patch(diff_from_source("def reconcile(\n", STARTER), STARTER)
 
     def test_docker_preflight_shows_engine_error(self):
         failure = subprocess.CompletedProcess(
@@ -265,6 +304,8 @@ class RunnerTests(unittest.TestCase):
         changed = {**reports[1], "scoring_image_id": "a-different-image"}
         with self.assertRaisesRegex(ValueError, "different settings"):
             merge_reports([reports[0], changed])
+        with self.assertRaisesRegex(ValueError, "different settings: submission_format"):
+            merge_reports([reports[0], {**reports[1], "submission_format": "source"}])
 
 
 @unittest.skipUnless(os.getenv("LEDGER_TEST_DOCKER") == "1", "Docker integration is opt-in")
@@ -303,7 +344,7 @@ class DockerTests(unittest.TestCase):
         task_id = "advanced-global-refunds-fees-01"
         starter = bundle(task_id)["starter.py"]
         repaired = focused_starter(TASKS[task_id])
-        report = score_patch(task_id, diff(repaired, starter=starter), "public", self.sandbox)
+        report = score_patch(task_id, diff_from_source(repaired, starter), "public", self.sandbox)
         self.assertEqual(report["summary"]["strict_pass"], 2)
         self.assertEqual(report["summary"]["batch_status_counts"], {"ok": 8})
         for case in report["results"]:

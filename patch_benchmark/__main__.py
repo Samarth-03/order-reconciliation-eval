@@ -9,7 +9,7 @@ from patch_benchmark.artifacts import verify_run, write_json
 from patch_benchmark.bundles import case_data, write_bundle
 from patch_benchmark.calibration import calibrate
 from patch_benchmark.execution import BATCH_TIMEOUT, IMAGE, PATCH_POLICIES, DockerSandbox
-from patch_benchmark.experiment import MODEL_TIMEOUT, CodexModel, collect, rescore, score_patch
+from patch_benchmark.experiment import MODEL_TIMEOUT, SUBMISSION_FORMATS, CodexModel, collect, rescore, score_patch
 from patch_benchmark.fixtures import SUITES, TASKS, cases
 from patch_benchmark.openai_model import OpenAIModel
 from patch_benchmark.partitions import merge_reports, parse_shard, partition
@@ -50,7 +50,7 @@ def main():
     score.add_argument("--split", choices=("public", "development", "evaluation"), default="evaluation")
     score.add_argument("--patch-policy", choices=PATCH_POLICIES, default="strict")
     sandbox_options(score)
-    run = subcommands.add_parser("collect", help="collect model patches")
+    run = subcommands.add_parser("collect", help="collect model repairs")
     run.add_argument("--model", required=True)
     run.add_argument("--provider", choices=("codex", "openai"), default="codex")
     run.add_argument("--suite", choices=SUITES, help="defaults to core unless an extended task is selected")
@@ -58,6 +58,8 @@ def main():
     run.add_argument("--shard", type=parse_shard, metavar="INDEX/COUNT", help="collect one disjoint part of the tasks")
     run.add_argument("--resume", action="store_true", help="continue an existing run with the same settings")
     run.add_argument("--attempts", type=int, choices=(1, 2), default=1)
+    run.add_argument("--submission-format", choices=SUBMISSION_FORMATS, default="diff",
+                     help="ask for a Git diff or generate one from replacement Python source")
     run.add_argument("directory", type=Path)
     run.add_argument("--patch-policy", choices=PATCH_POLICIES, default="strict")
     sandbox_options(run)
@@ -107,6 +109,7 @@ def main():
             manifest = collect(
                 model, args.directory, tasks, args.attempts, sandbox,
                 suite=suite, resume=args.resume, shard=args.shard, patch_policy=args.patch_policy,
+                submission_format=args.submission_format,
             )
             print(json.dumps(manifest, indent=2))
             if not any(

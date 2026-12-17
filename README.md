@@ -4,6 +4,10 @@ A Python benchmark for testing whether coding models can repair a synthetic paym
 
 The package contains **100 three-fault repair tasks and 1,800 evaluation cases**. It builds model-visible task bundles, collects patches, runs candidates in Docker, and produces reports that can be regenerated from saved artifacts.
 
+## Live model results
+
+In a 200-call study with `gpt-6-luna` via Codex CLI, **56 of 100 tasks passed strict grading on the first submission and 81 passed after one revision with public feedback**. A task passed only when the same patch passed all 18 held-out cases. On the initial patches, the strict grader rejected **7 of the 1,079 cases** the totals-only grader accepted. One patch got the grand total right while marking an underpaid order as paid. [Run evidence and reproduction commands](results/live-model-study/README.md) · [Experiment design](PATCH_EXPERIMENT.md#completed-100-task-study)
+
 ## Quick start
 
 Use Python 3.8 or later on macOS or Linux. Validation and bundle creation work offline from a checkout.
@@ -45,7 +49,7 @@ On the advanced suite, the grand-total grader accepted **588 of 1,800** case out
 
 The [reward study](REWARD_STUDY.md) tests a small policy that chooses among 27 predefined plans. Changing the reward from grand-total grading to per-order replay grading reduced the expected false-accept rate on 256 standard holdouts from **7.13% to 1.18%**. Both policies passed **223/256** with their top-ranked plan and **0/128** on the shifted split. Trying up to five plans with feedback on separate public examples gave **128/128** on that shifted split with either feedback grader. [Saved reward-study output](results/baseline-reward-study.json)
 
-These measurements come from independent references, deliberately faulty implementations, and the fixed 27-plan policy study. The one-task live pilot passed all 18 cases after Git recounted the diff headers. Under strict patch validation, both attempts had invalid diffs. The 100-task live study is pending. [Pilot findings](info.md#first-live-paired-pilot) All payment data is synthetic. This is an AI-assisted project.
+All payment data is synthetic. This is an AI-assisted project.
 
 ## Reproduce the saved results
 

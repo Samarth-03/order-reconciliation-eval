@@ -111,7 +111,10 @@ def markdown(report):
     served_models = sorted({request["served_model"] for request in requests if request.get("served_model")})
     status = Counter(request["status"] for request in requests)
     attempted = len(requests) - status["missing_attempt"]
-    lines.extend(["", f"Evaluation patch policy {code(policy)}."])
+    lines.append("")
+    if "submission_format" in report:
+        lines.append(f"Model submission format {code(report['submission_format'])}.")
+    lines.append(f"Evaluation patch policy {code(policy)}.")
     if feedback_policy or "after_public_feedback" in arms:
         lines.append(f"Public feedback patch policy {code(feedback_policy or 'strict')}.")
     lines.append(f"Recorded calls or call failures for {attempted} of {len(requests)} planned slots.")

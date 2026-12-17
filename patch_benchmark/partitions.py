@@ -38,11 +38,14 @@ def merge_reports(reports):
         raise ValueError("at least two scored runs are needed")
     first = reports[0]
     signature = {key: first.get(key) for key in COMPATIBILITY_FIELDS}
+    submission_format = first.get("submission_format", "diff")
     suite_order = SUITES[first["suite"]]
     arms = {name: {} for name in first["arms"]}
     digests, shards = {}, []
     for report in reports:
         changed = [key for key, expected in signature.items() if report.get(key) != expected]
+        if report.get("submission_format", "diff") != submission_format:
+            changed.append("submission_format")
         if changed:
             raise ValueError("Cannot merge reports with different settings: " + ", ".join(changed))
         if report["arms"].keys() != arms.keys():
@@ -64,6 +67,7 @@ def merge_reports(reports):
     ordered = [task_id for task_id in suite_order if task_id in digests]
     return {
         **signature,
+        **({"submission_format": submission_format} if any("submission_format" in report for report in reports) else {}),
         "shards": shards,
         "task_digests": {task_id: digests[task_id] for task_id in ordered},
         "arms": {

@@ -59,6 +59,17 @@ python3 -m patch_benchmark rescore runs/pilot --patch-policy recount
 python3 -m patch_benchmark report runs/pilot --patch-policy recount
 ```
 
+For a new run, `--submission-format source` asks the model for the complete replacement `starter.py`. The runner records the raw reply and creates a Git diff against the exact starter. The generated patch goes through the same patch validation, Docker execution, and graders. The option avoids asking the model to write hunk headers and match context lines. The default `diff` asks for a unified diff, as in the completed study. Use separate run directories to compare the two formats. Resume and report merging check format compatibility.
+
+```sh
+python3 -m patch_benchmark collect --model "$LEDGER_MODEL_ID" \
+  --task advanced-global-refunds-fees-01 --attempts 2 \
+  --submission-format source runs/source-pilot
+python3 -m patch_benchmark verify-run runs/source-pilot
+python3 -m patch_benchmark rescore runs/source-pilot
+python3 -m patch_benchmark report runs/source-pilot
+```
+
 ## Run and resume the paired study
 
 ```sh
@@ -101,4 +112,26 @@ On GitHub, set `OPENAI_API_KEY` as an Actions repository secret and open **Actio
 - **Revision effect.** Each task has one initial call and, in the paired study, one revision call containing the original prompt, first response, and strict feedback on the separate public examples. The evaluation cases stay outside both calls. The request timeout is 180 seconds. The core suite budgets 12 calls, V1 budgets 48, and V2 and the advanced suite each budget 200. The comparison measures the joint effect of one extra call with public feedback. Measuring feedback alone would require another arm with a second call without feedback.
 - **Coverage and failures.** The report includes paired task changes, invalid patches, interrupted or failed model requests, batch timeouts, and observed failure examples. Missing and invalid submissions count as failed tasks. Each patch is shared across a task's cases, so case counts measure case coverage. Task-level counts show how often a single patch solves its entire task.
 
-The one-task pilot has recorded live responses and Docker scores. The 100-task paired study is pending. [Pilot findings](info.md#first-live-paired-pilot)
+## Completed 100-task study
+
+The December 16, 2026 run used `gpt-6-luna` via Codex CLI `0.177.3` and collected two replies for each task across ten shards. It used unified-diff submissions and Git's `recount` policy for public feedback and held-out evaluation. Grading used Python 3.12 Slim image `sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016` with five seconds per batch.
+
+| Metric | First submission | After one revision |
+| --- | ---: | ---: |
+| Strict tasks passed | 56/100 | 81/100 |
+| Familiar strict tasks passed | 42/68 | 60/68 |
+| Shifted strict tasks passed | 14/32 | 21/32 |
+| Strict evaluation cases passed | 1,072/1,800 | 1,487/1,800 |
+| Grand-total evaluation cases passed | 1,079/1,800 | 1,488/1,800 |
+| False accepts among grand-total passes | 7/1,079 | 1/1,488 |
+| Invalid patches | 35 | 15 |
+| Model replies excluded for tool use | 2 | 0 |
+| Cases with a batch timeout | 0 | 0 |
+
+Across the 100 pairs, 27 tasks went from fail to pass, two went from pass to fail, 54 passed twice, and 17 failed twice. Some failures happened before the repaired code ran. Across both arms, 39 diffs failed to apply, 10 failed to parse, and one produced Python that failed to compile. The full comparison measures an additional model call with public feedback. The source submission format was added after this run and has no live result in this report.
+
+- **Wrong status.** For `advanced-global-captures-02/evaluation/neighboring-due`, both patches reported the correct grand total of 111 cents. Both labeled a 36-cent order `paid` when it was `underpaid`.
+- **Wrong order.** On `advanced-peraccount-refunds-fees-02/evaluation/shared-sequence`, the first patch reported the correct total of 573 cents while assigning zero to an order that received 77 cents.
+- **Invalid diff.** On `advanced-global-refunds-02`, the first reply used bare `@@` lines without hunk ranges. Git's recount option still requires valid hunk headers, so that patch failed before execution.
+
+The evidence package contains the original prompts, replies, patches, and scores for all ten shards. Its reproduction commands verify the stored attempt files and regenerate the combined report from the saved Docker scores without making model calls. [Evidence package and commands](results/live-model-study/README.md) · [One-task pilot](info.md#first-live-paired-pilot)

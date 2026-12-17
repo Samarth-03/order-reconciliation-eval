@@ -15,6 +15,13 @@ on:
         options:
           - recount
           - strict
+      submission_format:
+        description: Ask the model for a diff or the complete replacement source
+        default: diff
+        type: choice
+        options:
+          - diff
+          - source
       paired_study:
         description: Run both arms on the selected suite instead of the one-task pilot
         default: false
@@ -88,6 +95,7 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           LEDGER_MODEL_ID: ${{ inputs.model }}
           LEDGER_PATCH_POLICY: ${{ inputs.patch_policy }}
+          LEDGER_SUBMISSION_FORMAT: ${{ inputs.submission_format }}
           LEDGER_PAIRED_STUDY: ${{ inputs.paired_study }}
           LEDGER_SUITE: ${{ inputs.suite }}
           LEDGER_SHARD: ${{ matrix.shard.index }}/${{ matrix.shard.count }}
@@ -95,14 +103,16 @@ jobs:
           if [[ "$LEDGER_PAIRED_STUDY" == "true" ]]; then
             python -m patch_benchmark collect --provider openai --model "$LEDGER_MODEL_ID" \
               --suite "$LEDGER_SUITE" --shard "$LEDGER_SHARD" --attempts 2 \
-              --patch-policy "$LEDGER_PATCH_POLICY" --image "$LEDGER_IMAGE" runs/experiment
+              --submission-format "$LEDGER_SUBMISSION_FORMAT" --patch-policy "$LEDGER_PATCH_POLICY" \
+              --image "$LEDGER_IMAGE" runs/experiment
           else
             pilot=global-refunds-fees
             if [[ "$LEDGER_SUITE" == "full" ]]; then
               pilot=advanced-global-refunds-fees-01
             fi
             python -m patch_benchmark collect --provider openai --model "$LEDGER_MODEL_ID" \
-              --task "$pilot" --patch-policy "$LEDGER_PATCH_POLICY" runs/experiment
+              --task "$pilot" --submission-format "$LEDGER_SUBMISSION_FORMAT" \
+              --patch-policy "$LEDGER_PATCH_POLICY" runs/experiment
           fi
       - name: Rescore and summarize
         run: |

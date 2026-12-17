@@ -1,0 +1,2 @@
+# Preserve submitted patch bytes, including blank unified-diff context lines.
+*.diff -text -whitespace

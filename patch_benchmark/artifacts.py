@@ -29,7 +29,7 @@ def run_lock(root, exclusive):
 
 def write_text(path, text):
     with tempfile.NamedTemporaryFile(
-        mode="w", encoding="utf-8", dir=path.parent, delete=False,
+        mode="w", encoding="utf-8", newline="", dir=path.parent, delete=False,
     ) as stream:
         temporary = Path(stream.name)
         try:
@@ -86,18 +86,18 @@ def read_attempt(root, task_id, attempt, schema):
         return {"status": "missing_attempt"}, "", ""
     request = json.loads(metadata_path.read_text(encoding="utf-8"))
     if request["status"] in {"in_progress", "interrupted_attempt"}:
-        prompt = (prefix / "prompt.txt").read_text(encoding="utf-8")
+        prompt = (prefix / "prompt.txt").read_bytes().decode("utf-8")
         if request.get("prompt_sha256") != text_digest(prompt):
             raise ValueError(f"stored prompt changed for {task_id}, attempt {attempt}")
         return {**request, "status": "interrupted_attempt"}, "", ""
 
-    patch = (prefix / "patch.diff").read_text(encoding="utf-8")
+    patch = (prefix / "patch.diff").read_bytes().decode("utf-8")
     if (schema >= 2 or "patch_sha256" in request) and request.get("patch_sha256") != text_digest(patch):
         raise ValueError(f"stored patch changed for {task_id}, attempt {attempt}")
     reply = ""
     if schema >= 2:
-        prompt = (prefix / "prompt.txt").read_text(encoding="utf-8")
-        reply = (prefix / "response.txt").read_text(encoding="utf-8")
+        prompt = (prefix / "prompt.txt").read_bytes().decode("utf-8")
+        reply = (prefix / "response.txt").read_bytes().decode("utf-8")
         if request.get("prompt_sha256") != text_digest(prompt):
             raise ValueError(f"stored prompt changed for {task_id}, attempt {attempt}")
         if request.get("response_sha256") != text_digest(reply):

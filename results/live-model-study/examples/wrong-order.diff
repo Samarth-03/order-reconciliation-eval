@@ -1,0 +1,21 @@
+--- a/starter.py
++++ b/starter.py
+@@ -23,9 +23,7 @@ def reconcile(orders, events):
+ def payment_status(cents, due):
+     if cents == 0:
+         return "unpaid"
+-    if cents <= due:
++    if cents < due:
+         return "underpaid"
+     if cents == due:
+         return "paid"
+@@ -37,7 +35,7 @@ def payment_delta(event):
+     if kind == "capture":
+         return event["cents"]
+     if kind == "refund" and ACCOUNTING_RULE != "capturesOnly":
+-        return -event["cents"]
++        return -event["cents"]
+     if kind == "fee" and ACCOUNTING_RULE != "subtractRefundsAndFees":
+-        return -event["cents"]
++        return -event["cents"]
+     return 0

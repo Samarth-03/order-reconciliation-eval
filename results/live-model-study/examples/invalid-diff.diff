@@ -1,0 +1,24 @@
+--- a/starter.py
++++ b/starter.py
+@@
+ def payment_status(cents, due):
+     if cents == 0:
+         return "unpaid"
+-    if cents <= due:
++    if cents < due:
+         return "underpaid"
+     if cents == due:
+         return "paid"
+     return "overpaid"
+@@
+     totals = dict.fromkeys(orders, 0)
+-    account_orders = {}
+     for event in select_deliveries(events):
+-        order = account_orders.setdefault(event["account_id"], event["order_id"])
+-        totals[order] += payment_delta(event)
++        totals[event["order_id"]] += payment_delta(event)
+ 
+     return [
+         {"order_id": order, "paid_cents": cents, "status": payment_status(cents, orders[order])}
+         for order, cents in totals.items()
+     ]

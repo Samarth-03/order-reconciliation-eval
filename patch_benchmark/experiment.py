@@ -1,7 +1,9 @@
 """Collect model patches once and rescore the saved artifacts offline."""
 
 from datetime import datetime, timezone
+from difflib import unified_diff
 import hashlib
+from io import StringIO
 import json
 import re
 import shutil
@@ -12,13 +14,15 @@ from patch_benchmark.artifacts import (
     load_manifest, manifest_suite, read_attempt, run_lock, text_digest, verify_bundle, write_json, write_text,
 )
 from patch_benchmark.bundles import PACKAGE, bundle, task_digest
-from patch_benchmark.execution import PATCH_POLICIES, InvalidPatch, apply_patch
+from patch_benchmark.execution import MAX_PATCH_BYTES, PATCH_POLICIES, InvalidPatch, apply_patch
 from patch_benchmark.fixtures import SUITES, TASKS, cases
 from patch_benchmark.grading import grade_case, summarize
 
 
 MODEL_TIMEOUT = 180
+SUBMISSION_FORMATS = ("diff", "source")
 PATCH_FENCE = re.compile(r"```(?:diff|patch)?\s*\n(.*?)\n```", re.DOTALL)
+SOURCE_FENCE = re.compile(r"```(?:python|py)?[^\S\n]*\n(.*?)\n```", re.DOTALL)
 
 
 def score_patch(task_id, patch, split, sandbox, model_status="ok", *, patch_policy="strict"):
@@ -43,8 +47,15 @@ def score_patch(task_id, patch, split, sandbox, model_status="ok", *, patch_poli
     }
 
 
-def initial_prompt(files):
+def initial_prompt(files, submission_format="diff"):
     sections = "\n\n".join(f"<file name=\"{name}\">\n{content}</file>" for name, content in files.items())
+    if submission_format == "source":
+        return (
+            "Repair this Python payment ledger. Use only the files in this message. "
+            "Do not call tools or access other files. For this run, return only the complete "
+            "replacement Python source for starter.py. The runner creates the diff from your "
+            "source, which fulfills the submission instruction in TASK.md.\n\n" + sections
+        )
     return (
         "Repair this Python payment ledger. Use only the files in this message. "
         "Do not call tools or access other files. Return only a unified diff against the "
@@ -52,12 +63,20 @@ def initial_prompt(files):
     )
 
 
-def revision_prompt(prompt, patch, feedback):
+def revision_prompt(prompt, reply, feedback, submission_format="diff"):
+    instructions = (
+        "Return one complete final diff against the original starter.py. If the first diff "
+        "is already correct, return it again."
+    )
+    if submission_format == "source":
+        instructions = (
+            "Return the complete replacement Python source for starter.py. Include every "
+            "function and import needed by the file. If the first source is correct, return it again."
+        )
     return (
         f"{prompt}\n\nYour first response follows. Public test feedback follows it. "
-        "Return one complete final diff against the original starter.py. If the first diff "
-        "is already correct, return it again.\n\n"
-        f"<first_response>\n{patch}\n</first_response>\n\n"
+        f"{instructions}\n\n"
+        f"<first_response>\n{reply}\n</first_response>\n\n"
         f"<public_feedback>\n{json.dumps(feedback, indent=2)}\n</public_feedback>"
     )
 
@@ -70,6 +89,20 @@ def extract_patch(reply):
     if match:
         text = match.group(1)
     return text + "\n"
+
+
+def diff_from_source(reply, starter):
+    source = reply.replace("\r\n", "\n").replace("\r", "\n")
+    match = SOURCE_FENCE.fullmatch(source.strip())
+    if match:
+        source = match.group(1) + "\n"
+    if not source.strip() or len(source.encode("utf-8")) > MAX_PATCH_BYTES:
+        return ""
+    if not source.endswith("\n"):
+        source += "\n"
+    return "".join(unified_diff(
+        list(StringIO(starter)), list(StringIO(source)), fromfile="a/starter.py", tofile="b/starter.py",
+    ))
 
 
 class CodexModel:
@@ -130,10 +163,12 @@ def scorer_digest():
 
 def collect(
     model, root, task_ids, attempts, sandbox, *, suite="core", resume=False, shard=None,
-    patch_policy="strict",
+    patch_policy="strict", submission_format="diff",
 ):
     if patch_policy not in PATCH_POLICIES:
         raise ValueError(f"Unknown patch policy {patch_policy}")
+    if submission_format not in SUBMISSION_FORMATS:
+        raise ValueError(f"Unknown submission format {submission_format}")
     task_ids = tuple(dict.fromkeys(task_ids))
     if not task_ids or set(task_ids) - set(SUITES[suite]):
         raise ValueError("Select tasks in the chosen suite")
@@ -158,6 +193,7 @@ def collect(
         "model_timeout_seconds": MODEL_TIMEOUT,
         "attempts_per_task": attempts,
         "patch_policy": patch_policy,
+        "submission_format": submission_format,
         "public_feedback_image_id": sandbox.image_id if sandbox else None,
         "public_feedback_timeout_seconds": sandbox.timeout if sandbox else None,
         "public_feedback_scorer_sha256": scorer_digest() if sandbox else None,
@@ -171,6 +207,7 @@ def collect(
             previous = {
                 "suite_task_count": len(SUITES[previous_suite]),
                 "patch_policy": "strict",
+                "submission_format": "diff",
                 **manifest,
                 "suite": previous_suite,
             }
@@ -181,11 +218,11 @@ def collect(
             manifest = {"started_at": datetime.now(timezone.utc).isoformat(), **configuration}
             write_json(root / "manifest.json", manifest)
         for task_id in manifest["tasks"]:
-            collect_task(model, root, task_id, attempts, sandbox, patch_policy)
+            collect_task(model, root, task_id, attempts, sandbox, patch_policy, submission_format)
     return manifest
 
 
-def collect_task(model, root, task_id, attempts, sandbox, patch_policy):
+def collect_task(model, root, task_id, attempts, sandbox, patch_policy, submission_format):
     directory = root / task_id
     bundle_dir = directory / "bundle"
     files = bundle(task_id)
@@ -194,7 +231,7 @@ def collect_task(model, root, task_id, attempts, sandbox, patch_policy):
     for name, content in files.items():
         if not (bundle_dir / name).exists():
             write_text(bundle_dir / name, content)
-    prompt = initial_prompt(files)
+    prompt = initial_prompt(files, submission_format)
     for attempt in range(1, attempts + 1):
         prefix = directory / f"attempt-{attempt}"
         metadata, patch, reply = read_attempt(root, task_id, attempt, schema=2)
@@ -204,7 +241,7 @@ def collect_task(model, root, task_id, attempts, sandbox, patch_policy):
             write_text(prefix / "prompt.txt", prompt)
             write_json(prefix / "request.json", {"status": "in_progress", "prompt_sha256": prompt_hash})
             metadata, reply = model.request(prompt)
-            patch = extract_patch(reply)
+            patch = diff_from_source(reply, files["starter.py"]) if submission_format == "source" else extract_patch(reply)
             write_text(prefix / "response.txt", reply)
             write_text(prefix / "patch.diff", patch)
             write_json(prefix / "request.json", {
@@ -228,7 +265,7 @@ def collect_task(model, root, task_id, attempts, sandbox, patch_policy):
                     task_id, patch, "public", sandbox, metadata["status"], patch_policy=patch_policy,
                 )
                 write_json(feedback_path, feedback)
-            prompt = revision_prompt(prompt, reply, feedback)
+            prompt = revision_prompt(prompt, reply, feedback, submission_format)
 
 
 def rescore(root, sandbox, *, patch_policy=None):
@@ -249,6 +286,7 @@ def score_run(root, manifest, sandbox, *, patch_policy=None):
         "shard": manifest.get("shard"),
         "task_digests": {task_id: item["digest"] for task_id, item in manifest["tasks"].items()},
         "patch_policy": grading_policy,
+        **({"submission_format": manifest["submission_format"]} if "submission_format" in manifest else {}),
         "public_feedback_patch_policy": collection_policy if manifest["attempts_per_task"] > 1 else None,
         "model_provider": manifest.get("model_provider", "codex-cli"),
         "model_settings": manifest.get("model_settings", {}),

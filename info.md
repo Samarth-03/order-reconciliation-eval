@@ -119,7 +119,7 @@ Here, an existing model writes a Python patch from the task description and publ
 2. **Revision** means we show the model what happened on public examples and ask for one complete revised patch.
 3. We score both patches with both graders using the same held-out tests. That gives us one comparison for which grader catches more mistakes and another for whether a second attempt with feedback helped.
 
-The full study is 100 tasks with two model calls each, or **200 calls**, plus a separate one-task **pilot** (a small trial to verify the whole setup). The live pilot is complete. Both attempts failed strict diff validation and passed all 18 cases when the saved edits were graded in Docker under recount. The 100-task paired study is pending. [Experiment protocol](PATCH_EXPERIMENT.md)
+The full study ran 100 tasks with two model calls each, or **200 calls**, using `gpt-6-luna` through Codex CLI. Both attempts were scored in Docker on 18 held-out cases per task. We ran a separate one-task **pilot** (a small trial to verify the whole setup) first. [Experiment protocol](PATCH_EXPERIMENT.md)
 
 ## 6. What we know so far
 
@@ -138,7 +138,15 @@ The full study is 100 tasks with two model calls each, or **200 calls**, plus a 
 | Strict, which uses the submitted line counts | Invalid patch before execution | Invalid patch before execution |
 | Recount, which tells Git to infer the counts from the submitted edits | 18/18 under both graders in Docker | 18/18 under both graders in Docker |
 
-Each recount attempt ran 72 Docker batches, covering four delivery variants per case. Both reconstructed patches compiled to identical Python, so the revision produced no improvement on this task. Public feedback in this pilot used strict patch validation. A separate recount report applied that policy to evaluation only. For the 100-task study, the planned protocol uses recount for both public feedback and evaluation. The original responses and both pilot reports are stored locally under `runs/revision-pilot.t5ujxlpm/pilot/`. [Experiment protocol](PATCH_EXPERIMENT.md)
+Each recount attempt ran 72 Docker batches, covering four delivery variants per case. Both reconstructed patches compiled to identical Python, so the revision produced no improvement on this task. Public feedback in this pilot used strict patch validation. A separate recount report applied that policy to evaluation only. The full study used recount for both public feedback and evaluation. The original responses and both pilot reports are stored locally under `runs/revision-pilot.t5ujxlpm/pilot/`. [Experiment protocol](PATCH_EXPERIMENT.md)
+
+### Completed 100-task model study
+
+The strict grader passed **56 of 100 tasks** on the first submission and **81 of 100** after one revision with public feedback. A task passes only when one patch solves all 18 of its evaluation cases. Of the 44 initial failures, 27 passed on revision. Two initial passes failed on revision. The result combines the extra model call and the feedback it received.
+
+The grand-total grader passed 1,079 first-submission cases. The strict grader rejected seven of those. For example, a patch correctly added the payments to 111 cents but called an underpaid order `paid`. After revision, the grand-total grader passed 1,488 cases and the strict grader rejected one of those. Familiar strict task passes rose from **42/68 to 60/68**. Shifted strict task passes rose from **14/32 to 21/32**. The repository includes an archive of the run (all ten shards, with the prompts, replies, patches, and scores) and three example patches you can inspect directly. [Full results and failures](PATCH_EXPERIMENT.md#completed-100-task-study) · [Saved run evidence](results/live-model-study/README.md)
+
+Git rejected 35 first submissions and 15 revisions before Docker could run their code. Most were diffs whose unchanged lines did not match the starter. Two first replies were excluded because the model used a tool, which the prompt prohibited. The new `--submission-format source` option lets future runs ask for the whole replacement Python file. The runner makes the diff from that file and the exact starter so Git handles the patch from there. The full study used model-written diffs. [Submission formats](PATCH_EXPERIMENT.md#diagnose-malformed-diffs)
 
 If you want to see the first idea in action, run this from the project folder. It uses the hand-written implementations and runs without Docker or a model account.
 
@@ -146,14 +154,14 @@ If you want to see the first idea in action, run this from the project folder. I
 python3 -m patch_benchmark.audit
 ```
 
-Look for `wrong_order`. The grand-total grader accepted **24/24** cases. The strict grader accepted **6/24**, so the grand-total grader missed the mistake on **18** cases. That is the kind of gap we plan to measure on real model patches. [Core audit result](results/patch-verifier-audit.json)
+Look for `wrong_order`. The grand-total grader accepted **24/24** cases. The strict grader accepted **6/24**, so the grand-total grader missed the mistake on **18** cases. [Core audit result](results/patch-verifier-audit.json)
 
 ## 7. Follow one repair from start to finish
 
 1. **Define the contract.** A contract (the exact rules for this task) specifies which deliveries refer to the same event and which refunds and fees affect a balance. The orders input maps order IDs to what each order owes. Events carry an event ID, account ID, order ID, sequence, event kind, and amount. The candidate returns one row per order with its ID, paid cents, and status. Row order can vary.
 2. **Build the correct answer.** The generator records the real payments in a fictional ledger first. It calculates expected balances from that ledger, then adds duplicate, conflicting, or reordered deliveries. The correct answer comes from the clean ledger. The raw deliveries become the puzzle.
-3. **Make a task bundle.** The bundle (the files sent to the model) contains the contract, broken starter, and the public example file. The model prompt (the text the model sees) tells it to edit only `starter.py` and return a diff. Development and evaluation cases stay outside that prompt.
-4. **Collect a patch.** The runner sends a model request and saves the response verbatim. It extracts a diff, checks that it edits only the starter file, applies it in a temporary directory, and checks that the resulting Python code compiles (can be read as valid Python syntax). An invalid patch has its own recorded status.
+3. **Make a task bundle.** The bundle (the files sent to the model) contains the contract, broken starter, and the public example file. The model prompt (the text the model sees) asks for a change to `starter.py`. The default format is a diff. A future run can ask for the complete replacement source. Development and evaluation cases stay outside that prompt.
+4. **Collect a patch.** The runner sends a model request and saves the response verbatim. It extracts a submitted diff or builds one from the full source. It checks that the diff edits only the starter file, applies it in a temporary directory, and checks that the resulting Python code compiles (can be read as valid Python syntax). An invalid patch has its own recorded status.
 5. **Execute the delivery variants.** A worker (small program that runs the candidate function) gets the patched source and one batch. The earlier suites use the original and a full replay. An advanced task adds a pure reorder and an interleaved retry, for four runs per fixture. The Docker runner uses a fresh container for each variant. The worker checks for input mutation (whether the candidate changed its input data).
 6. **Grade outside the container.** The graders compare the results with the oracle. The container gets the input batch. The grader keeps the expected answer on the host side, where the benchmark runner is running.
 7. **Save and compare.** The report gives each case a grand-total verdict and strict verdict. A task clears a grader only when its patch clears every evaluation case for that task. The study reports counts by task, repair family, and familiar or shifted group.
@@ -178,7 +186,7 @@ Look for `wrong_order`. The grand-total grader accepted **24/24** cases. The str
 
 ### Read the output of a model run
 
-A run begins with `manifest.json`, which records the provider, requested model, selected tasks, and settings. Each task gets an `attempt-1` directory. A paired run (two linked attempts on the same task) also gives it `attempt-2`. Inside each attempt, `prompt.txt` is the text sent to the model, `response.txt` is its final reply, `patch.diff` is the extracted change, and `request.json` records status, file fingerprints, and provider metadata when available. Public grader feedback is saved separately and feeds only the revision request.
+A run begins with `manifest.json`, which records the provider, requested model, selected tasks, and settings. Each task gets an `attempt-1` directory. A paired run (two linked attempts on the same task) also gives it `attempt-2`. Inside each attempt, `prompt.txt` is the text sent to the model, `response.txt` is its final reply, `patch.diff` is the submitted or generated change, and `request.json` records status, file fingerprints, and provider metadata when available. Public grader feedback is saved separately and feeds only the revision request.
 
 `verify-run` checks these records without Docker or a model account. `rescore` executes the saved patches and writes `report.json`. `report` turns that JSON into a readable Markdown summary with passes, false accepts, invalid submissions, timeouts, and examples. Reporting both “false accepts out of all cases” and “false accepts out of cases the weak grader accepted” answers two different questions about frequency.
 
@@ -193,6 +201,7 @@ With 100 tasks, collection can be split into ten **shards** (disjoint groups of 
 | A full model study grew to 200 calls. | We split collection into independently resumable shards and added a merger so a single long job is no longer required. |
 | A correct total hid incorrect orders. | Authored faulty submissions made the problem concrete. The strict grader now checks the per-order result and replay. |
 | A plain diff could end with a blank context line (an unchanged line Git needs to locate the edit). | Stripping whitespace could remove that line and reject a valid patch. We preserved the diff and added a regression test (a test that catches the bug if it comes back). |
+| In the full run, 39 diffs were rejected because Git could not match their context. Another 10 could not be parsed. | Recount can infer line counts, but Git still needs valid headers and matching context. The optional source format generates those mechanical details directly from the full Python file and the exact starter. |
 | A run could stop after contacting the provider and before saving the reply. | The runner records that a request started, publishes file records atomically (a completed file appears in one step), and resumes without sending the same uncertain request again. |
 | Codex CLI was signed in, but it could not start its app-server client in this workspace. | A pilot attempt stopped before producing a patch. We also added the direct OpenAI API route. That route requires a usable API key and network access. |
 | Docker Desktop was installed on the Mac, but this session could not access its engine socket (the local connection to Docker). | The workspace denied access and rejected the permission escalation. The runner now surfaces Docker's exact error. All five tests passed through the Mac Terminal runner, which saved the host run log under `runs/`. |
@@ -230,4 +239,4 @@ The verifier audit uses a separate implementation to recalculate the correct ans
 | Delivery variants | The same ledger answer holds for the original batch, the reversed batch, the reverse followed by a full repeat, and a repeat interleaved with the originals. |
 | Grader verdict and worker | The audit compares both graders with an independent verdict. It also checks deliberate edge cases such as missing rows, invalid amounts, input mutation, and timeouts. Four local worker checks cover exact large cents, detection of in-place sorting, malformed output, and execution errors. |
 
-The audit passed on **2,340 fixtures and 9,360 delivery variants**. It matched both graders on **3,600 authored patch-and-case comparisons** and passed **38 known-outcome checks**. The Docker execution path also passed its five tests on the Mac host. Both live pilot responses passed all 18 cases when rescored in Docker with the recount policy. The full paired study and GitHub publication are pending. [Saved verifier audit](results/verifier-audit.json)
+The audit passed on **2,340 fixtures and 9,360 delivery variants**. It matched both graders on **3,600 authored patch-and-case comparisons** and passed **38 known-outcome checks**. The Docker execution path also passed its five tests on the Mac host. Both live pilot responses passed all 18 cases when rescored in Docker with the recount policy. The full paired study has a verified local report. [Saved verifier audit](results/verifier-audit.json) · [Full study](PATCH_EXPERIMENT.md#completed-100-task-study)
