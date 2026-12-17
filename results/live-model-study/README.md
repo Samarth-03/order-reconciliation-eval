@@ -30,6 +30,10 @@ python3 -m patch_benchmark report "$pilot_dir" |
   diff -u results/live-model-study/source-pilot.md -
 ```
 
+## Controlled revision pilot
+
+On December 17, 2026, the three-call protocol ran on `advanced-global-refunds-02` with `gpt-6-luna` through Codex CLI. The runner collected the first reply, then the revision without feedback, then the revision with feedback. All three replies produced the same patch, and each passed **18/18** strict cases. All 216 evaluation batches ran. The result verifies collection, arm assignment, scoring, and reporting on one task. The full 100-task comparison is planned separately. [Pilot archive](controlled-pilot.zip) · [Generated pilot summary](controlled-pilot.md) · [Protocol](../../CONTROLLED_EXPERIMENT.md)
+
 ## Inspect three first submissions
 
 | Example | What happened |
@@ -40,7 +44,7 @@ python3 -m patch_benchmark report "$pilot_dir" |
 
 ## Verify and recreate the report offline
 
-Run `bash scripts/verify-evidence.sh` from the repository root to check both archives and reproduce their reports. The merge recalculates the task and case totals from the saved scores. The study commands are also shown below.
+Run `bash scripts/verify-evidence.sh` from the repository root to check all three archives and reproduce their reports. The merge recalculates the task and case totals from the saved scores. The study commands are also shown below.
 
 ```bash
 set -e

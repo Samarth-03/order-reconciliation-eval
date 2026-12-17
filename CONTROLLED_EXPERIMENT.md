@@ -18,7 +18,7 @@ The task is the unit of comparison. The runner assigns the feedback condition to
 
 ## Run budget
 
-Run one task to check prompts, scoring, and reports. The pilot uses three calls. The full suite uses 300 calls. Keep the model, submission format, patch policy, and Docker image fixed across shards. [Commands](PATCH_EXPERIMENT.md#compare-revisions-with-and-without-feedback)
+The one-task pilot verified all three arms on `advanced-global-refunds-02`. The model returned the same patch each time and all three submissions passed 18 of 18 held-out cases. The full study uses 300 calls. Keep the model, submission format, patch policy, and Docker image fixed across shards. [Pilot evidence](results/live-model-study/README.md#controlled-revision-pilot) · [Commands](PATCH_EXPERIMENT.md#compare-revisions-with-and-without-feedback)
 
 The local runner uses the existing Codex CLI ChatGPT login and grades in Docker. Run these commands from the repository root with an installed Python 3.12 Slim image.
 

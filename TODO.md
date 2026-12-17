@@ -24,11 +24,13 @@
 - Includes recorded evidence from the 200-call Codex study. Strict task passes were 56/100 on the first response and 81/100 after one revision with public feedback.
 - Includes a separate source-format pilot and an offline reward study. The pilot ran both model replies in Docker and scored 10/18 cases per reply. The reward study reduced expected false accepts from 7.13% to 1.18% in a 27-plan policy.
 - Adds `run-codex` for collection and Docker grading through a local Codex CLI ChatGPT sign-in. A live bridge smoke test passed all four cases on `global-captures`.
-- Run `python3 -m unittest` for the offline tests and `bash scripts/verify-evidence.sh` to check both archived model runs and recreate their reports. [Full reproduction commands](README.md#reproduce-the-saved-results)
+- Adds a matched comparison of revisions with and without public feedback. All three submissions passed 18/18 cases in the one-task live pilot.
+- Run `python3 -m unittest` for the offline tests and `bash scripts/verify-evidence.sh` to check the archived study and both pilots. [Full reproduction commands](README.md#reproduce-the-saved-results)
 
 ## Research follow-up
 
 - [x] Add a local runner for the [matched revision protocol](CONTROLLED_EXPERIMENT.md) with a three-call pilot and a resumable ten-shard study.
-- [ ] Run the live pilot, then collect and analyze the full comparison with and without public feedback.
+- [x] Run and archive the three-call live pilot. All three submissions produced the same patch and passed 18/18 cases.
+- [ ] Collect and analyze the full comparison with and without public feedback.
 - [ ] Compare diff and source submissions on a larger set with repeated runs.
 - [ ] Add protected evaluation cases and a grader with a separate trusted process before offering competitive submissions.

@@ -25,15 +25,17 @@ for line in (root / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
 PY
 
 python3 -m zipfile -e "$evidence/diff-study.zip" "$scratch/study"
-python3 -m zipfile -e "$evidence/source-pilot.zip" "$scratch/pilot"
 for shard in "$scratch/study"/shard-*; do
   python3 -m patch_benchmark verify-run "$shard" >/dev/null
 done
-python3 -m patch_benchmark verify-run "$scratch/pilot" >/dev/null
 python3 -m patch_benchmark merge-reports "$scratch/study"/shard-* | cmp "$scratch/study/report.json" -
 python3 -m patch_benchmark report "$scratch/study" | cmp "$evidence/summary.md" -
-python3 -m patch_benchmark report "$scratch/pilot" | cmp "$evidence/source-pilot.md" -
-printf 'Evidence checks passed for the paired study and source pilot.\n'
+for pilot in source-pilot controlled-pilot; do
+  python3 -m zipfile -e "$evidence/$pilot.zip" "$scratch/$pilot"
+  python3 -m patch_benchmark verify-run "$scratch/$pilot" >/dev/null
+  python3 -m patch_benchmark report "$scratch/$pilot" | cmp "$evidence/$pilot.md" -
+done
+printf 'Evidence checks passed for the paired study, source pilot, and controlled pilot.\n'
 
 if [[ "${1:-}" == "--docker" ]]; then
   task=advanced-global-captures-02
