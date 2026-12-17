@@ -33,7 +33,7 @@ The calibration pool uses separate seeds from public, development, and evaluatio
 
 ## Run the pilot
 
-Use Python 3.8 or later on macOS or Linux, Git, and a Linux Docker engine. Collection can use an authenticated Codex CLI or an OpenAI API key. To use the API, put `OPENAI_API_KEY` in the environment and add `--provider openai` to the collection command. The API collector uses an independent text-only request per attempt with a 2,048-token output cap. The model ID is recorded alongside any provider-returned model ID, request and response IDs, and available token usage. [Codex CLI](https://developers.openai.com/codex/cli/) · [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create)
+Use Python 3.8 or later on macOS or Linux, Git, and a Linux Docker engine. The archived live runs used an authenticated Codex CLI. An optional API collector has mocked request and response tests. To use the API, put `OPENAI_API_KEY` in the environment and add `--provider openai` to the collection command. The API collector uses an independent text-only request per attempt with a 2,048-token output cap. The model ID is recorded alongside any provider-returned model ID, request and response IDs, and available token usage. [Codex CLI](https://developers.openai.com/codex/cli/) · [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create)
 
 ```sh
 docker pull python:3.12-slim
