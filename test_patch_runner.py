@@ -15,6 +15,7 @@ from unittest.mock import patch
 from patch_benchmark.__main__ import main
 from patch_benchmark.artifacts import verify_run
 from patch_benchmark.bundles import PACKAGE, bundle
+from patch_benchmark.controlled_analysis import load_study, markdown_analysis
 from patch_benchmark.execution import DockerSandbox, InvalidPatch, SandboxError, apply_patch, read_limited
 from patch_benchmark.experiment import CodexModel, collect, diff_from_source, extract_patch, rescore, score_patch
 from patch_benchmark.fixtures import TASKS, cases
@@ -296,14 +297,25 @@ class RunnerTests(unittest.TestCase):
         reports = []
         with TemporaryDirectory() as temp:
             for index, task_id in enumerate((TASK, "global-refunds"), 1):
-                root = Path(temp) / task_id
+                root = Path(temp) / f"shard-{index:02}"
                 model, sandbox = ScriptedTestModel(), AuthoredTestSandbox()
                 manifest = collect(model, root, [task_id], 3, sandbox, shard={"index": index, "count": 2})
                 order = manifest["tasks"][task_id]["attempt_order"]
                 self.assertIn("withheld", model.prompts[order.index(NO_FEEDBACK)])
                 self.assertIn("missing order", model.prompts[order.index(FEEDBACK)])
-                reports.append(rescore(root, sandbox))
-        merged = merge_reports(reports)
+                report = rescore(root, sandbox)
+                (root / "report.json").write_text(json.dumps(report), encoding="utf-8")
+                reports.append(report)
+            merged = merge_reports(reports)
+            combined = Path(temp) / "report.json"
+            combined.write_text(json.dumps(merged), encoding="utf-8")
+            analysis = markdown_analysis(load_study(Path(temp)))
+            self.assertIn("Coverage was 2/6 tasks and 6 planned model calls", analysis)
+            self.assertIn("| Feedback scheduled first | 1 |", analysis)
+            self.assertIn("| Feedback scheduled second | 1 |", analysis)
+            combined.write_text("{}", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Combined report differs"):
+                load_study(Path(temp))
         scored = merged["arms"][FEEDBACK]["tasks"]
         self.assertEqual({task["call_index"] for task in scored.values()}, {2, 3})
         self.assertIn("| all | 2 | 1 |", markdown(merged))
