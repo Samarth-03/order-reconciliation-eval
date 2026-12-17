@@ -28,6 +28,7 @@
 
 ## Research follow-up
 
-- [ ] Run a live pilot for the new [matched revision protocol](CONTROLLED_EXPERIMENT.md), then collect the full comparison with and without public feedback.
+- [x] Add a local runner for the [matched revision protocol](CONTROLLED_EXPERIMENT.md) with a three-call pilot and a resumable ten-shard study.
+- [ ] Run the live pilot, then collect and analyze the full comparison with and without public feedback.
 - [ ] Compare diff and source submissions on a larger set with repeated runs.
 - [ ] Add protected evaluation cases and a grader with a separate trusted process before offering competitive submissions.

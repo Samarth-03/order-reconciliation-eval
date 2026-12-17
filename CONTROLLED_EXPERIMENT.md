@@ -19,3 +19,12 @@ The task is the unit of comparison. The runner assigns the feedback condition to
 ## Run budget
 
 Run one task to check prompts, scoring, and reports. The pilot uses three calls. The full suite uses 300 calls. Keep the model, submission format, patch policy, and Docker image fixed across shards. [Commands](PATCH_EXPERIMENT.md#compare-revisions-with-and-without-feedback)
+
+The local runner uses the existing Codex CLI ChatGPT login and grades in Docker. Run these commands from the repository root with an installed Python 3.12 Slim image.
+
+```bash
+bash scripts/run-controlled-study.sh pilot gpt-6-luna
+bash scripts/run-controlled-study.sh full gpt-6-luna runs/controlled-full
+```
+
+The full command runs ten shards in sequence and writes a combined `report.json` and `summary.md`. Repeat it with the same model and directory to fill remaining call slots and rescore saved submissions. Set `LEDGER_STUDY_IMAGE` to select a different installed Docker image before starting a run. The runner resolves the image to an ID before collecting replies.
