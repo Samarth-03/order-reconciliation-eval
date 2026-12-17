@@ -68,3 +68,7 @@ python3 -m patch_benchmark verify-grader | diff -u results/verifier-audit.json -
 ```
 
 The repository also includes the [original duplicate-payment coding task](repair_eval/TASK.md) and the earlier [CSV answer-grading exercise](benchmark.py). Run `python3 benchmark.py grade examples/hand-written` to score the hand-written responses.
+
+## License
+
+The benchmark software and documentation are available under the [MIT License](LICENSE).
