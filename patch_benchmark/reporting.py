@@ -115,6 +115,8 @@ def markdown(report):
     status = Counter(request["status"] for request in requests)
     attempted = len(requests) - status["missing_attempt"]
     lines.append("")
+    if report["model_settings"].get("authentication") == "chatgpt":
+        lines.append("Authentication used the local ChatGPT sign-in.")
     if "submission_format" in report:
         lines.append(f"Model submission format {code(report['submission_format'])}.")
     lines.append(f"Evaluation patch policy {code(policy)}.")

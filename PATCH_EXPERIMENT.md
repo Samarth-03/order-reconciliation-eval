@@ -33,20 +33,18 @@ The calibration pool uses separate seeds from public, development, and evaluatio
 
 ## Run the pilot
 
-Use Python 3.8 or later on macOS or Linux, Git, and a Linux Docker engine. The archived live runs used an authenticated Codex CLI. An optional API collector has mocked request and response tests. To use the API, put `OPENAI_API_KEY` in the environment and add `--provider openai` to the collection command. The API collector uses an independent text-only request per attempt with a 2,048-token output cap. The model ID is recorded alongside any provider-returned model ID, request and response IDs, and available token usage. [Codex CLI](https://developers.openai.com/codex/cli/) · [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create)
+Use Python 3.8 or later on macOS or Linux, Git, a local Docker engine, and Codex CLI signed in with ChatGPT. `run-codex` uses the existing CLI authentication. It checks the sign-in and Docker image, collects replies, verifies the saved artifacts, and writes `report.json` and `summary.md`. Use `codex login` if `codex login status` shows you are signed out. [Codex authentication](https://learn.chatgpt.com/docs/auth) · [Non-interactive Codex CLI](https://learn.chatgpt.com/docs/non-interactive-mode)
 
 ```sh
+codex login status
 docker pull python:3.12-slim
-LEDGER_TEST_DOCKER=1 python3 -m unittest -v test_patch_runner.DockerTests
-
-python3 -m patch_benchmark collect --model "$LEDGER_MODEL_ID" \
-  --task advanced-global-refunds-fees-01 runs/pilot
-python3 -m patch_benchmark verify-run runs/pilot
-python3 -m patch_benchmark rescore runs/pilot
-python3 -m patch_benchmark report runs/pilot
+python3 -m patch_benchmark run-codex --model "$LEDGER_MODEL_ID" \
+  --task advanced-global-refunds-fees-01 --submission-format source runs/codex-pilot
 ```
 
-Set `LEDGER_MODEL_ID` to a model available with your provider. To score a saved patch on its own, run `python3 -m patch_benchmark score global-captures /path/to/patch.diff`. The default split is evaluation. Use `--split public` to reproduce feedback or `--split development` for a familiar task's development cases.
+Set `LEDGER_MODEL_ID` to a model available in your Codex account before running the command. Add `--attempts 2` for a paired run, or use `--suite full --shard 1/10` for a shard. Use `--resume` with the same settings and directory to continue a local run. To score a saved patch on its own, run `python3 -m patch_benchmark score global-captures /path/to/patch.diff`. The default split is evaluation. Use `--split public` to reproduce feedback or `--split development` for a familiar task's development cases.
+
+The optional OpenAI API collector has mocked request and response tests. It uses a separate Platform API key and a 2,048-token output cap. [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create)
 
 ## Diagnose malformed diffs
 

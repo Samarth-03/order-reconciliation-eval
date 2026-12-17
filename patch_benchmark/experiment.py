@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -50,16 +51,29 @@ class CodexModel:
     provider = "codex-cli"
     settings = {}
 
-    def __init__(self, model):
+    def __init__(self, model, *, require_chatgpt=False):
         if shutil.which("codex") is None:
             raise RuntimeError("Codex CLI is required for collect")
         self.model = model
+        self.env = None
+        if require_chatgpt:
+            auth_overrides = {"OPENAI_API_KEY", "CODEX_API_KEY", "CODEX_ACCESS_TOKEN"}
+            self.env = {name: value for name, value in os.environ.items() if name not in auth_overrides}
+            status = subprocess.run(
+                ["codex", "login", "status"], env=self.env, capture_output=True, text=True, timeout=10,
+            )
+            lines = (status.stdout + "\n" + status.stderr).splitlines()
+            if status.returncode or not any(line.strip().lower().startswith("logged in using chatgpt") for line in lines):
+                raise RuntimeError("A ChatGPT sign-in is required for run-codex. Run codex login in your terminal.")
+            self.settings = {"authentication": "chatgpt"}
         self.command = [
             "codex", "-a", "never", "exec", "--json", "--ephemeral",
             "--ignore-user-config", "--skip-git-repo-check",
             "--sandbox", "read-only", "--model", model, "-",
         ]
-        result = subprocess.run(["codex", "--version"], capture_output=True, text=True, timeout=10, check=True)
+        result = subprocess.run(
+            ["codex", "--version"], env=self.env, capture_output=True, text=True, timeout=10, check=True,
+        )
         self.version = result.stdout.strip()
 
     def request(self, prompt):
@@ -67,7 +81,7 @@ class CodexModel:
             try:
                 result = subprocess.run(
                     self.command, cwd=directory, input=prompt, capture_output=True,
-                    encoding="utf-8", errors="replace", timeout=MODEL_TIMEOUT,
+                    encoding="utf-8", errors="replace", timeout=MODEL_TIMEOUT, env=self.env,
                 )
             except subprocess.TimeoutExpired:
                 return {"status": "model_timeout"}, ""

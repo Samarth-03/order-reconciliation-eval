@@ -1,5 +1,7 @@
+from contextlib import redirect_stdout
 from copy import deepcopy
 import difflib
+from io import StringIO
 import json
 import os
 import re
@@ -10,10 +12,11 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from patch_benchmark.__main__ import main
 from patch_benchmark.artifacts import verify_run
 from patch_benchmark.bundles import PACKAGE, bundle
 from patch_benchmark.execution import DockerSandbox, InvalidPatch, SandboxError, apply_patch, read_limited
-from patch_benchmark.experiment import collect, diff_from_source, extract_patch, rescore, score_patch
+from patch_benchmark.experiment import CodexModel, collect, diff_from_source, extract_patch, rescore, score_patch
 from patch_benchmark.fixtures import TASKS, cases
 from patch_benchmark.partitions import merge_reports
 from patch_benchmark.reporting import markdown
@@ -81,6 +84,43 @@ class ScriptedTestModel:
 
 
 class RunnerTests(unittest.TestCase):
+    def test_chatgpt_codex_uses_the_saved_login_without_key_overrides(self):
+        event = json.dumps({"type": "item.completed", "item": {"type": "agent_message", "text": "authored reply"}})
+        mode = subprocess.CompletedProcess(["codex", "login", "status"], 0, "", "Logged in using ChatGPT\n")
+        api_mode = subprocess.CompletedProcess(mode.args, 0, "", "Logged in using an API key\n")
+        version = subprocess.CompletedProcess(["codex", "--version"], 0, "codex-cli test\n", "")
+        reply = subprocess.CompletedProcess(["codex", "exec"], 0, event, "")
+        overrides = {name: "unit-test-placeholder" for name in ("OPENAI_API_KEY", "CODEX_API_KEY", "CODEX_ACCESS_TOKEN")}
+        with patch.dict(os.environ, overrides), patch("patch_benchmark.experiment.shutil.which", return_value="codex"):
+            with patch("patch_benchmark.experiment.subprocess.run", side_effect=[mode, version, reply]) as run:
+                model = CodexModel("unit-test-model", require_chatgpt=True)
+                request, text = model.request("synthetic public prompt")
+            with patch("patch_benchmark.experiment.subprocess.run", return_value=api_mode):
+                with self.assertRaisesRegex(RuntimeError, "ChatGPT sign-in is required"):
+                    CodexModel("unit-test-model", require_chatgpt=True)
+        self.assertEqual(run.call_args_list[0].args[0], ["codex", "login", "status"])
+        self.assertTrue(all(not (overrides.keys() & call.kwargs["env"].keys()) for call in run.call_args_list))
+        self.assertEqual(model.settings, {"authentication": "chatgpt"})
+        self.assertEqual((request["status"], text), ("ok", "authored reply"))
+
+    def test_run_codex_grades_and_saves_a_verified_report(self):
+        model = ScriptedTestModel()
+        model.settings = {"authentication": "chatgpt"}
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / "run"
+            argv = ["ledger-benchmark", "run-codex", "--model", model.model, "--task", TASK, "--attempts", "2", str(root)]
+            with patch.object(sys, "argv", argv), redirect_stdout(StringIO()) as stdout, \
+                    patch("patch_benchmark.__main__.CodexModel", return_value=model) as make_model, \
+                    patch("patch_benchmark.__main__.DockerSandbox", return_value=AuthoredTestSandbox()):
+                main()
+            make_model.assert_called_once_with(model.model, require_chatgpt=True)
+            self.assertEqual(verify_run(root)["attempt_status_counts"], {"ok": 2})
+            report = json.loads((root / "report.json").read_bytes())
+            self.assertEqual(report["arms"]["after_public_feedback"]["tasks"][TASK]["summary"]["strict_pass"], 4)
+            summary = (root / "summary.md").read_text(encoding="utf-8")
+            self.assertEqual(stdout.getvalue(), summary)
+            self.assertIn("Authentication used the local ChatGPT sign-in.", summary)
+
     def test_bundle_contains_only_public_cases(self):
         public = json.loads(bundle(TASK)["examples.json"])
         self.assertEqual([example["case_id"] for example in public], [f"{TASK}/public/mixed"])

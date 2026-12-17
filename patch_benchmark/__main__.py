@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from patch_benchmark.artifacts import verify_run, write_json
+from patch_benchmark.artifacts import verify_run, write_json, write_text
 from patch_benchmark.bundles import case_data, write_bundle
 from patch_benchmark.calibration import calibrate
 from patch_benchmark.execution import BATCH_TIMEOUT, IMAGE, PATCH_POLICIES, DockerSandbox
@@ -21,6 +21,21 @@ from patch_benchmark.verifier_audit import audit_verifier
 def sandbox_options(command):
     command.add_argument("--image", default=IMAGE)
     command.add_argument("--batch-timeout", type=int, default=BATCH_TIMEOUT)
+
+
+def collection_options(command):
+    command.add_argument("--model", required=True)
+    command.add_argument("--suite", choices=SUITES, help="defaults to core unless an extended task is selected")
+    command.add_argument("--task", action="append", choices=TASKS, metavar="TASK_ID",
+                         help="may repeat, defaults to every task in the suite")
+    command.add_argument("--shard", type=parse_shard, metavar="INDEX/COUNT", help="collect one disjoint part of the tasks")
+    command.add_argument("--resume", action="store_true", help="continue an existing run with the same settings")
+    command.add_argument("--attempts", type=int, choices=(1, 2), default=1)
+    command.add_argument("--submission-format", choices=SUBMISSION_FORMATS, default="diff",
+                         help="ask for a Git diff or generate one from replacement Python source")
+    command.add_argument("directory", type=Path)
+    command.add_argument("--patch-policy", choices=PATCH_POLICIES, default="strict")
+    sandbox_options(command)
 
 
 def report_path(directory, override_policy):
@@ -51,18 +66,10 @@ def main():
     score.add_argument("--patch-policy", choices=PATCH_POLICIES, default="strict")
     sandbox_options(score)
     run = subcommands.add_parser("collect", help="collect model repairs")
-    run.add_argument("--model", required=True)
     run.add_argument("--provider", choices=("codex", "openai"), default="codex")
-    run.add_argument("--suite", choices=SUITES, help="defaults to core unless an extended task is selected")
-    run.add_argument("--task", action="append", choices=TASKS, help="may repeat, defaults to every task in the suite")
-    run.add_argument("--shard", type=parse_shard, metavar="INDEX/COUNT", help="collect one disjoint part of the tasks")
-    run.add_argument("--resume", action="store_true", help="continue an existing run with the same settings")
-    run.add_argument("--attempts", type=int, choices=(1, 2), default=1)
-    run.add_argument("--submission-format", choices=SUBMISSION_FORMATS, default="diff",
-                     help="ask for a Git diff or generate one from replacement Python source")
-    run.add_argument("directory", type=Path)
-    run.add_argument("--patch-policy", choices=PATCH_POLICIES, default="strict")
-    sandbox_options(run)
+    collection_options(run)
+    local_run = subcommands.add_parser("run-codex", help="collect, grade, and report using the local ChatGPT sign-in")
+    collection_options(local_run)
     rerun = subcommands.add_parser("rescore", help="score stored model patches without a model call")
     rerun.add_argument("directory", type=Path)
     rerun.add_argument("--patch-policy", choices=PATCH_POLICIES, help="grade into a separate policy report")
@@ -98,20 +105,29 @@ def main():
                 patch_policy=args.patch_policy,
             )
             print(json.dumps(report, indent=2))
-        elif args.command == "collect":
-            sandbox = DockerSandbox(args.image, args.batch_timeout) if args.attempts == 2 else None
+        elif args.command in {"collect", "run-codex"}:
+            bridge = args.command == "run-codex"
             explicit_tasks = list(dict.fromkeys(args.task or []))
             suite = args.suite or next(name for name, members in SUITES.items() if set(explicit_tasks) <= set(members))
             if set(explicit_tasks) - set(SUITES[suite]):
                 parser.error("selected task is outside the chosen suite")
             tasks = partition(explicit_tasks or SUITES[suite], args.shard)
-            model = OpenAIModel(args.model, MODEL_TIMEOUT) if args.provider == "openai" else CodexModel(args.model)
+            sandbox = DockerSandbox(args.image, args.batch_timeout) if bridge or args.attempts == 2 else None
+            model = (CodexModel(args.model, require_chatgpt=bridge) if bridge or args.provider == "codex"
+                     else OpenAIModel(args.model, MODEL_TIMEOUT))
             manifest = collect(
-                model, args.directory, tasks, args.attempts, sandbox,
+                model, args.directory, tasks, args.attempts, sandbox if args.attempts == 2 else None,
                 suite=suite, resume=args.resume, shard=args.shard, patch_policy=args.patch_policy,
                 submission_format=args.submission_format,
             )
-            print(json.dumps(manifest, indent=2))
+            if bridge:
+                result = rescore(args.directory, sandbox)
+                summary = markdown(result)
+                write_json(report_path(args.directory, None), result)
+                write_text(args.directory / "summary.md", summary)
+                print(summary, end="")
+            else:
+                print(json.dumps(manifest, indent=2))
             if not any(
                 json.loads(path.read_text(encoding="utf-8"))["status"] == "ok"
                 for path in args.directory.glob("*/attempt-*/request.json")

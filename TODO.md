@@ -6,9 +6,10 @@
 - [x] Reject inconsistent case verdicts, missing coverage, and incorrect report summaries before merging or rendering results.
 - [x] Add archived study and pilot checks to the GitHub Actions workflow.
 - [x] Reproduce all eight offline outputs, both live summaries, and the installed CLI from a clean checkout.
-- [ ] Regrade a saved submission with Docker on a fresh checkout. The Mac Terminal helper is `bash runs/verify-release-docker.sh`.
+- [x] Regrade a saved submission with Docker on a fresh checkout. All five integration tests passed, and all 18 case records matched the archive on the recorded image.
 - [ ] Record the repository owner's license choice and include the chosen license. Awaiting the owner's selection.
-- [ ] Exercise the optional OpenAI API collector with a live one-task request. This check needs an `OPENAI_API_KEY` in the environment.
+- [x] Add a local command that collects, grades, and reports using the existing Codex CLI ChatGPT sign-in.
+- [ ] Verify the local command with one live repair from the signed-in Mac Terminal.
 
 ## Publication
 
