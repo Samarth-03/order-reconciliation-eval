@@ -42,8 +42,33 @@ fi
 
 for ((index=1; index<=10; index++)); do
   printf -v label '%02d' "$index"
+  directory="$output/shard-$label"
+  if [[ -f "$directory/report.json" ]]; then
+    python3 - "$directory" "$model" "$image" "$index" <<'PY'
+from pathlib import Path
+import sys
+
+from patch_benchmark.controlled_analysis import verify_scored_run
+from patch_benchmark.fixtures import SUITES
+from patch_benchmark.partitions import partition
+
+path, model, image, index = sys.argv[1:]
+shard = {"index": int(index), "count": 10}
+report = verify_scored_run(Path(path))
+expected = {
+    "suite": "full", "shard": shard, "model": model, "scoring_image_id": image,
+    "submission_format": "source", "patch_policy": "recount",
+}
+if any(report.get(key) != value for key, value in expected.items()):
+    raise SystemExit(f"Saved report uses different study settings: {path}")
+if set(report["task_digests"]) != set(partition(SUITES["full"], shard)):
+    raise SystemExit(f"Saved report has the wrong tasks for shard {index}: {path}")
+PY
+    printf 'Shard %s of 10. Reusing the verified report.\n' "$label"
+    continue
+  fi
   printf 'Shard %s of 10. Up to 30 model calls.\n' "$label"
-  run_tasks "$output/shard-$label" --shard "$index/10" >/dev/null
+  run_tasks "$directory" --shard "$index/10" >/dev/null
 done
 
 combined="$(mktemp -d "$output/.combined.XXXXXXXX")"

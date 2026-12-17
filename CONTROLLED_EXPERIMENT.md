@@ -27,7 +27,7 @@ bash scripts/run-controlled-study.sh pilot gpt-6-luna
 bash scripts/run-controlled-study.sh full gpt-6-luna runs/controlled-full
 ```
 
-The full command runs ten shards in sequence and writes a combined `report.json` and `summary.md`. Repeat it with the same model and directory to fill remaining call slots and rescore saved submissions. Set `LEDGER_STUDY_IMAGE` to select a different installed Docker image before starting a run. The runner resolves the image to an ID before collecting replies.
+The full command runs ten shards in sequence and writes a combined `report.json` and `summary.md`. Repeat it with the same model and directory to reuse verified shard reports, grade collected submissions on unfinished shards, and fill remaining call slots. Set `LEDGER_STUDY_IMAGE` to select a different installed Docker image before starting a run. The runner resolves the image to an ID before collecting replies.
 
 After collection, verify the saved request records and merged report, then break down the matched outcomes by initial result and call order. This check uses the saved files and requires neither Docker nor model access.
 
