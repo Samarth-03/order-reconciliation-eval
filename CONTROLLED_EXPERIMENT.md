@@ -2,6 +2,16 @@
 
 The archived 100-task study observed 56 first-submission passes and 81 passes after one revision with public feedback. This protocol measures how much feedback adds when both revisions receive the same number of model calls and start from the same repair.
 
+## Results
+
+The controlled study collected 300 successful replies from `gpt-6-luna` across 100 tasks. Each condition passed **98/100** strict tasks. Feedback was the only passing revision on two tasks, and the revision without feedback was the only passing revision on two. Both revisions passed the other 96 tasks. Feedback added 41,530 input tokens across its 100 revision calls compared with the no-feedback condition. [Verified analysis](results/live-model-study/controlled-study-analysis.md) · [Saved run](results/live-model-study/controlled-study.zip)
+
+- On `advanced-global-captures-07` and `advanced-global-captures-08`, public examples exposed a refund-counting bug. Feedback lifted the repairs from 7/18 and 9/18 cases to 18/18. The no-feedback revisions kept the original scores.
+- On `advanced-global-captures-14`, the feedback revision introduced a refund subtraction even though the initial repair had passed both public examples. The held-out score fell from 18/18 to 6/18.
+- On `advanced-peraccount-captures-10`, the two revision patches were byte-identical. Two replay batches timed out in the feedback arm, giving it 16/18 against 18/18 without feedback. The primary comparison counts these timeouts as failures under the planned rule.
+
+An exploratory replay of the saved scores kept the first patch whenever its public tests passed and selected the saved feedback revision on the two tasks that failed a public test. That rule selected a strict pass on all 100 tasks and corresponds to a 102-call budget on this run. It was evaluated after collection on these same submissions.
+
 ## Protocol
 
 1. Ask the model for an initial repair using the task contract, starter, and public examples.

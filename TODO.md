@@ -31,6 +31,6 @@
 
 - [x] Add a local runner for the [matched revision protocol](CONTROLLED_EXPERIMENT.md) with a three-call pilot and a resumable ten-shard study.
 - [x] Run and archive the three-call live pilot. All three submissions produced the same patch and passed 18/18 cases.
-- [ ] Collect and analyze the full comparison with and without public feedback.
+- [x] Collect and analyze the full comparison with and without public feedback. All 300 calls are verified, and all three conditions scored 98/100 strict task passes. [Full results](CONTROLLED_EXPERIMENT.md#results)
 - [ ] Compare diff and source submissions on a larger set with repeated runs.
 - [ ] Add protected evaluation cases and a grader with a separate trusted process before offering competitive submissions.

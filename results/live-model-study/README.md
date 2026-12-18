@@ -32,7 +32,11 @@ python3 -m patch_benchmark report "$pilot_dir" |
 
 ## Controlled revision pilot
 
-On December 17, 2026, the three-call protocol ran on `advanced-global-refunds-02` with `gpt-6-luna` through Codex CLI. The runner collected the first reply, then the revision without feedback, then the revision with feedback. All three replies produced the same patch, and each passed **18/18** strict cases. All 216 evaluation batches ran. The result verifies collection, arm assignment, scoring, and reporting on one task. The full 100-task comparison is planned separately. [Pilot archive](controlled-pilot.zip) · [Generated pilot summary](controlled-pilot.md) · [Protocol](../../CONTROLLED_EXPERIMENT.md)
+On December 17, 2026, the three-call protocol ran on `advanced-global-refunds-02` with `gpt-6-luna` through Codex CLI. The runner collected the first reply, then the revision without feedback, then the revision with feedback. All three replies produced the same patch, and each passed **18/18** strict cases. All 216 evaluation batches ran. The result verifies collection, arm assignment, scoring, and reporting on one task. [Pilot archive](controlled-pilot.zip) · [Generated pilot summary](controlled-pilot.md) · [Protocol](../../CONTROLLED_EXPERIMENT.md)
+
+## Controlled revision study
+
+The full three-call study recorded all 300 replies and scores for 100 tasks. The initial submission, revision with feedback, and revision without feedback each passed **98/100** strict tasks. Feedback won two matched tasks and lost two. One loss came from an accounting change. The other came from two replay timeouts on a patch identical to the one scored for the no-feedback revision. [Generated analysis](controlled-study-analysis.md) · [Full archive](controlled-study.zip) · [Interpretation](../../CONTROLLED_EXPERIMENT.md#results)
 
 ## Inspect three first submissions
 
@@ -44,7 +48,7 @@ On December 17, 2026, the three-call protocol ran on `advanced-global-refunds-02
 
 ## Verify and recreate the report offline
 
-Run `bash scripts/verify-evidence.sh` from the repository root to check all three archives and reproduce their reports. The merge recalculates the task and case totals from the saved scores. The study commands are also shown below.
+Run `bash scripts/verify-evidence.sh` from the repository root to check the two archived studies and both pilots. The merge recalculates the task and case totals from the saved scores. The original study commands are also shown below.
 
 ```bash
 set -e

@@ -8,6 +8,8 @@ The package contains **100 three-fault repair tasks and 1,800 evaluation cases**
 
 In a 200-call study with `gpt-6-luna` via Codex CLI, **56 of 100 tasks passed strict grading on the first submission and 81 passed after one revision with public feedback**. A task passed only when the same patch passed all 18 held-out cases. On the initial patches, the strict grader rejected **7 of the 1,079 cases** the totals-only grader accepted. One patch got the grand total right while marking an underpaid order as paid. [Run evidence and reproduction commands](results/live-model-study/README.md) · [Experiment design](PATCH_EXPERIMENT.md#completed-100-task-study)
 
+A separate 300-call controlled study used full-source replies and compared two revisions of each initial repair. The first attempt and both revisions passed **98/100** strict tasks. Feedback rescued two repairs and lost two passes in the matched comparison. [Controlled study results](CONTROLLED_EXPERIMENT.md#results)
+
 ## Quick start
 
 Use Python 3.8 or later on macOS or Linux. Validation and bundle creation work offline from a checkout.

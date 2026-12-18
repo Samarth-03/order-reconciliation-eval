@@ -35,7 +35,10 @@ for pilot in source-pilot controlled-pilot; do
   python3 -m patch_benchmark verify-run "$scratch/$pilot" >/dev/null
   python3 -m patch_benchmark report "$scratch/$pilot" | cmp "$evidence/$pilot.md" -
 done
-printf 'Evidence checks passed for the paired study, source pilot, and controlled pilot.\n'
+python3 -m zipfile -e "$evidence/controlled-study.zip" "$scratch/controlled-study"
+python3 -m patch_benchmark.controlled_analysis "$scratch/controlled-study" | cmp "$evidence/controlled-study-analysis.md" -
+python3 -m patch_benchmark report "$scratch/controlled-study" | cmp "$scratch/controlled-study/summary.md" -
+printf 'Evidence checks passed for both studies and both pilots.\n'
 
 if [[ "${1:-}" == "--docker" ]]; then
   task=advanced-global-captures-02
