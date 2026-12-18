@@ -16,6 +16,7 @@ from patch_benchmark.bundles import PACKAGE, bundle, task_digest
 from patch_benchmark.execution import PATCH_POLICIES, InvalidPatch, apply_patch
 from patch_benchmark.fixtures import SUITES, TASKS, cases
 from patch_benchmark.grading import grade_case, summarize
+from patch_benchmark.reporting import markdown
 from patch_benchmark.score_records import group_scores
 from patch_benchmark.study import ARM_ORDER, CONTROLLED_PROTOCOL, FEEDBACK, INITIAL, attempt_order, controlled_orders
 from patch_benchmark.submission import (
@@ -86,7 +87,7 @@ class CodexModel:
                 )
             except subprocess.TimeoutExpired:
                 return {"status": "model_timeout"}, ""
-        messages, usage, seen_items = [], None, set()
+        reply, usage, seen_items, completed = "", None, set(), False
         try:
             for line in result.stdout.splitlines():
                 event = json.loads(line)
@@ -94,19 +95,29 @@ class CodexModel:
                     item = event["item"]
                     seen_items.add(item["type"])
                     if event["type"] == "item.completed" and item["type"] == "agent_message":
-                        messages.append(item["text"])
+                        reply = item["text"]
+                        if not isinstance(reply, str):
+                            raise ValueError("invalid message text")
                 if event["type"] == "turn.completed":
+                    completed = True
                     usage = event.get("usage")
-        except (TypeError, KeyError, ValueError):
+            if any(not isinstance(kind, str) for kind in seen_items):
+                raise ValueError("invalid event item type")
+            if usage is not None and (not isinstance(usage, dict) or any(
+                type(value) is not int or value < 0 for value in usage.values()
+            )):
+                raise ValueError("invalid token counts")
+        except (TypeError, KeyError, ValueError, RecursionError):
             return {"status": "model_protocol_error"}, ""
-        reply = messages[-1] if messages else ""
         metadata = {"usage": usage, "item_types": sorted(seen_items)}
         if result.returncode != 0:
             return {"status": "model_error", "exit_code": result.returncode, **metadata}, reply
         if not seen_items <= {"agent_message", "reasoning"}:
             return {"status": "model_used_tools", **metadata}, reply
-        if not reply:
-            return {"status": "model_empty", **metadata}, ""
+        if not completed:
+            return {"status": "model_incomplete", **metadata}, reply
+        if not reply.strip():
+            return {"status": "model_empty", **metadata}, reply
         return {"status": "ok", **metadata}, reply
 
 
@@ -241,11 +252,17 @@ def collect_task(model, root, task_id, order, sandbox, patch_policy, submission_
                 write_json(prefix / "request.json", {**metadata, "public_feedback_sha256": text_digest(content)})
 
 
-def rescore(root, sandbox, *, patch_policy=None):
-    with run_lock(root, exclusive=False):
+def rescore(root, sandbox, *, patch_policy=None, output=None, summary=None):
+    with run_lock(root, exclusive=output is not None or summary is not None):
         manifest = load_manifest(root)
         verify_attempts(root, manifest)
-        return score_run(root, manifest, sandbox, patch_policy=patch_policy)
+        report = score_run(root, manifest, sandbox, patch_policy=patch_policy)
+        rendered = markdown(report) if summary is not None else None
+        if output is not None:
+            write_json(output, report)
+        if summary is not None:
+            write_text(summary, rendered)
+        return report
 
 
 def score_run(root, manifest, sandbox, *, patch_policy=None):

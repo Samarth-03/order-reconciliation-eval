@@ -40,8 +40,7 @@ def build_advanced_case(scope, accounting, scenario, seed):
 
     ledger = Ledger(scope, accounting, seed)
     if scenario == "large-installments":
-        # Both captures round in the same direction if incorrectly converted to floats.
-        # A seed must not accidentally cancel the precision loss across installments.
+        # Rounding both captures in the same direction prevents canceled errors.
         exact_multiple = 2**57 + 64 * ledger.rng.randint(1, 100)
         order = ledger.order(2 * exact_multiple + 4)
         ledger.post(order, "capture", exact_multiple + 1)

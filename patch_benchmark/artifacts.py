@@ -10,8 +10,8 @@ import tempfile
 
 from patch_benchmark.bundles import bundle, task_digest
 from patch_benchmark.fixtures import SUITES, TASKS
-from patch_benchmark.score_records import validate_score
-from patch_benchmark.study import CONTROLLED_PROTOCOL, FEEDBACK, INITIAL, attempt_order, controlled_orders
+from patch_benchmark.score_records import validate_report, validate_score
+from patch_benchmark.study import ARM_ORDER, CONTROLLED_PROTOCOL, FEEDBACK, INITIAL, attempt_order, controlled_orders
 from patch_benchmark.submission import diff_from_source, extract_patch, initial_prompt, prompt_for_arm
 
 
@@ -53,11 +53,16 @@ def text_digest(text):
 
 def load_manifest(root):
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
-    if manifest.get("schema_version") not in {1, 2}:
+    schema = manifest.get("schema_version") if isinstance(manifest, dict) else None
+    if type(schema) is not int or schema not in {1, 2}:
         raise ValueError("unsupported run schema")
     attempts = manifest.get("attempts_per_task")
-    if type(attempts) is not int or attempts not in {1, 2, 3} or not manifest.get("tasks"):
+    tasks = manifest.get("tasks")
+    if type(attempts) is not int or attempts not in {1, 2, 3} or not isinstance(tasks, dict) or not tasks:
         raise ValueError("run manifest must have tasks and one, two, or three attempts per task")
+    suite = manifest_suite(manifest)
+    if type(suite) is not str or suite not in SUITES or tasks.keys() - set(SUITES[suite]):
+        raise ValueError("run manifest contains tasks outside its suite")
     protocol = manifest.get("experiment_protocol")
     if (attempts == 3 and (protocol != CONTROLLED_PROTOCOL or manifest.get("suite") not in SUITES
                            or manifest["schema_version"] < 2)) or (
@@ -65,9 +70,11 @@ def load_manifest(root):
     ):
         raise ValueError("invalid controlled experiment settings in run manifest")
     orders = controlled_orders(manifest["suite"]) if attempts == 3 else {}
-    for task_id, metadata in manifest["tasks"].items():
-        if task_id not in TASKS or metadata["digest"] != task_digest(task_id):
+    for task_id, metadata in tasks.items():
+        if not isinstance(metadata, dict) or metadata.get("digest") != task_digest(task_id):
             raise ValueError(f"task bundle or evaluation cases changed for {task_id}")
+        if metadata.get("cohort", TASKS[task_id].cohort) != TASKS[task_id].cohort:
+            raise ValueError(f"invalid task cohort for {task_id}")
         if (attempts == 3 and task_id not in orders) or metadata.get("attempt_order") != orders.get(task_id):
             raise ValueError(f"invalid attempt order for {task_id}")
     return manifest
@@ -97,6 +104,8 @@ def read_attempt(root, task_id, attempt, schema):
     if not metadata_path.is_file():
         return {"status": "missing_attempt"}, "", ""
     request = json.loads(metadata_path.read_text(encoding="utf-8"))
+    if not isinstance(request, dict) or type(request.get("status")) is not str or not request["status"]:
+        raise ValueError(f"invalid request status for {task_id}, attempt {attempt}")
     if request["status"] in {"in_progress", "interrupted_attempt"}:
         prompt = (prefix / "prompt.txt").read_bytes().decode("utf-8")
         if request.get("prompt_sha256") != text_digest(prompt):
@@ -176,10 +185,44 @@ def verify_attempts(root, manifest):
     return counts
 
 
+def verify_saved_report(root, manifest, report):
+    validate_report(report)
+    suite = manifest_suite(manifest)
+    attempts = manifest["attempts_per_task"]
+    patch_policy = manifest.get("patch_policy", "strict")
+    expected = {
+        key: manifest.get(key) for key in (
+            "model", "model_cli", "model_command", "model_timeout_seconds", "shard", "experiment_protocol",
+            "submission_format", "public_feedback_image_id", "public_feedback_timeout_seconds",
+            "public_feedback_scorer_sha256",
+        )
+    }
+    expected.update(
+        suite=suite, suite_task_count=len(SUITES[suite]), patch_policy=patch_policy,
+        public_feedback_patch_policy=patch_policy if attempts > 1 else None,
+        model_provider=manifest.get("model_provider", "codex-cli"),
+        model_settings=manifest.get("model_settings", {}),
+        task_digests={task_id: item["digest"] for task_id, item in manifest["tasks"].items()},
+    )
+    for field, value in expected.items():
+        if report.get(field) != value:
+            raise ValueError(f"saved report {field} differs from the run manifest in {root}")
+    if report["arms"].keys() != set(ARM_ORDER[:attempts]):
+        raise ValueError(f"saved report has the wrong attempt arms in {root}")
+    for task_id in expected["task_digests"]:
+        for index, arm in enumerate(attempt_order(manifest, task_id), 1):
+            request, _, _ = read_attempt(root, task_id, index, manifest["schema_version"])
+            if report["arms"][arm]["tasks"][task_id]["model_request"] != request:
+                raise ValueError(f"scored request differs from the saved request for {task_id} in {arm}")
+
+
 def verify_run(root):
     with run_lock(root, exclusive=False):
         manifest = load_manifest(root)
         counts = verify_attempts(root, manifest)
+        report_path = root / "report.json"
+        if report_path.is_file():
+            verify_saved_report(root, manifest, json.loads(report_path.read_bytes()))
         return {
             "model": manifest["model"],
             "suite": manifest_suite(manifest),

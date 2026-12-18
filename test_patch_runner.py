@@ -91,12 +91,16 @@ class RunnerTests(unittest.TestCase):
         mode = subprocess.CompletedProcess(["codex", "login", "status"], 0, "", "Logged in using ChatGPT\n")
         api_mode = subprocess.CompletedProcess(mode.args, 0, "", "Logged in using an API key\n")
         version = subprocess.CompletedProcess(["codex", "--version"], 0, "codex-cli test\n", "")
-        reply = subprocess.CompletedProcess(["codex", "exec"], 0, event, "")
+        completed = json.dumps({"type": "turn.completed", "usage": {"input_tokens": 5, "output_tokens": 2}})
+        reply = subprocess.CompletedProcess(["codex", "exec"], 0, event + "\n" + completed, "")
+        partial = subprocess.CompletedProcess(reply.args, 0, event, "")
         overrides = {name: "unit-test-placeholder" for name in ("OPENAI_API_KEY", "CODEX_API_KEY", "CODEX_ACCESS_TOKEN")}
         with patch.dict(os.environ, overrides), patch("patch_benchmark.experiment.shutil.which", return_value="codex"):
             with patch("patch_benchmark.experiment.subprocess.run", side_effect=[mode, version, reply]) as run:
                 model = CodexModel("unit-test-model", require_chatgpt=True)
                 request, text = model.request("synthetic public prompt")
+            with patch("patch_benchmark.experiment.subprocess.run", return_value=partial):
+                incomplete, partial_text = model.request("synthetic public prompt")
             with patch("patch_benchmark.experiment.subprocess.run", return_value=api_mode):
                 with self.assertRaisesRegex(RuntimeError, "ChatGPT sign-in is required"):
                     CodexModel("unit-test-model", require_chatgpt=True)
@@ -104,6 +108,42 @@ class RunnerTests(unittest.TestCase):
         self.assertTrue(all(not (overrides.keys() & call.kwargs["env"].keys()) for call in run.call_args_list))
         self.assertEqual(model.settings, {"authentication": "chatgpt"})
         self.assertEqual((request["status"], text), ("ok", "authored reply"))
+        self.assertEqual((incomplete["status"], partial_text), ("model_incomplete", "authored reply"))
+
+    def test_worker_preserves_type_errors_across_json_transport(self):
+        inputs = {"orders": {"a": 1}, "events": []}
+        source = """
+from enum import IntEnum
+
+class Amount(IntEnum):
+    one = 1
+
+def reconcile(orders, events):
+    orders["a"] = True
+    return [{"order_id": "a", "paid_cents": Amount.one, "status": "paid"}]
+"""
+        result = subprocess.run(
+            [sys.executable, str(PACKAGE / "worker.py")],
+            input=json.dumps({"source": source, "inputs": inputs}),
+            capture_output=True, encoding="utf-8", timeout=5, check=True,
+        )
+        output = json.loads(result.stdout)
+        self.assertTrue(output["mutated_inputs"])
+        self.assertIsNone(output["report"][0]["paid_cents"])
+
+    def test_verify_run_checks_saved_report_against_collection(self):
+        model, sandbox = ScriptedTestModel(), AuthoredTestSandbox()
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / "run"
+            collect(model, root, [TASK], 1, None)
+            report = rescore(root, sandbox)
+            path = root / "report.json"
+            path.write_text(json.dumps(report), encoding="utf-8")
+            self.assertEqual(verify_run(root)["attempt_status_counts"], {"ok": 1})
+            report["arms"][INITIAL]["tasks"][TASK]["model_request"]["usage"] = {"input_tokens": 0}
+            path.write_text(json.dumps(report), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "scored request differs from the saved request"):
+                verify_run(root)
 
     def test_run_codex_grades_and_saves_a_verified_report(self):
         model = ScriptedTestModel()

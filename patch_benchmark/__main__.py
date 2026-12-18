@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from patch_benchmark.artifacts import verify_run, write_json, write_text
+from patch_benchmark.artifacts import verify_run
 from patch_benchmark.bundles import case_data, write_bundle
 from patch_benchmark.calibration import calibrate
 from patch_benchmark.execution import BATCH_TIMEOUT, IMAGE, PATCH_POLICIES, DockerSandbox
@@ -122,11 +122,11 @@ def main():
                 submission_format=args.submission_format,
             )
             if bridge:
-                result = rescore(args.directory, sandbox)
-                summary = markdown(result)
-                write_json(report_path(args.directory, None), result)
-                write_text(args.directory / "summary.md", summary)
-                print(summary, end="")
+                result = rescore(
+                    args.directory, sandbox, output=report_path(args.directory, None),
+                    summary=args.directory / "summary.md",
+                )
+                print(markdown(result), end="")
             else:
                 print(json.dumps(manifest, indent=2))
             if not any(
@@ -148,8 +148,10 @@ def main():
             print(markdown(report_data), end="")
         else:
             sandbox = DockerSandbox(args.image, args.batch_timeout)
-            report = rescore(args.directory, sandbox, patch_policy=args.patch_policy)
-            write_json(report_path(args.directory, args.patch_policy), report)
+            report = rescore(
+                args.directory, sandbox, patch_policy=args.patch_policy,
+                output=report_path(args.directory, args.patch_policy),
+            )
             print(json.dumps(report, indent=2))
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")

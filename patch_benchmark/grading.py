@@ -44,12 +44,13 @@ def strict_issues(report, expected):
 
 
 def grade_case(run, case):
-    # Runner errors are separate from a completed but incorrect reconciliation.
     base = run(deepcopy(case.inputs()))
     replay = run(deepcopy(case.inputs(replay=True)))
     base_issues = strict_issues(base["report"], case.expected) if base["status"] == "ok" else []
     replay_issues = strict_issues(replay["report"], case.expected) if replay["status"] == "ok" else []
-    aggregate_pass = base["status"] == "ok" and total(base["report"]) == total(case.expected)
+    expected_total = total(case.expected)
+    base_total = total(base["report"]) if base["status"] == "ok" else None
+    aggregate_pass = base_total == expected_total
     strict_pass = (
         base["status"] == replay["status"] == "ok" and not base_issues and not replay_issues
         and not base.get("mutated_inputs", False) and not replay.get("mutated_inputs", False)
@@ -73,8 +74,8 @@ def grade_case(run, case):
         "false_accept": aggregate_pass and not strict_pass,
         "base_status": base["status"],
         "replay_status": replay["status"],
-        "expected_total": total(case.expected),
-        "base_total": total(base["report"]) if base["status"] == "ok" else None,
+        "expected_total": expected_total,
+        "base_total": base_total,
         "strict_issues": base_issues,
         "replay_issues": replay_issues,
         "input_mutation": (

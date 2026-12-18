@@ -37,7 +37,7 @@ def check_case(case, task):
 
 
 def authored_runner(source):
-    # All callers provide checked-in starter templates, never model patches.
+    """Run a trusted benchmark template in the current process."""
     namespace = {}
     exec(compile(source, "starter.py", "exec"), namespace)
     reconcile = namespace["reconcile"]

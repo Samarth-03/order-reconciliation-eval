@@ -2,7 +2,7 @@ import argparse
 import json
 import random
 
-from benchmark import grade_response
+from patch_benchmark.grading import strict_issues
 from repair_eval.starter import reconcile, payment_status
 
 
@@ -90,9 +90,7 @@ def run_audit(seeds):
             if sum(row["paid_cents"] for row in report) == sum(row["paid_cents"] for row in expected):
                 total_only_passes += 1
             replayed_report = candidate(orders, events + list(reversed(events)))
-            if not grade_response(json.dumps(report), expected) and not grade_response(
-                json.dumps(replayed_report), expected
-            ):
+            if not strict_issues(report, expected) and not strict_issues(replayed_report, expected):
                 strict_passes += 1
         results[name] = {
             "known_correct": correct,

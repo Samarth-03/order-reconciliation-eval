@@ -5,39 +5,25 @@ from collections import Counter
 import json
 from pathlib import Path
 
-from patch_benchmark.artifacts import load_manifest, read_attempt, verify_run, write_text
+from patch_benchmark.artifacts import load_manifest, run_lock, verify_attempts, verify_saved_report, write_text
 from patch_benchmark.partitions import merge_reports
 from patch_benchmark.reporting import ARM_LABELS, feedback_comparison, strict_task_pass, transitions
-from patch_benchmark.score_records import validate_report
-from patch_benchmark.study import ARM_ORDER, CONTROLLED_PROTOCOL, FEEDBACK, INITIAL, NO_FEEDBACK, attempt_order
+from patch_benchmark.study import ARM_ORDER, CONTROLLED_PROTOCOL, FEEDBACK, INITIAL, NO_FEEDBACK
 
 
 def verify_scored_run(directory):
-    manifest = load_manifest(directory)
-    counts = verify_run(directory)["attempt_status_counts"]
-    if manifest.get("experiment_protocol") != CONTROLLED_PROTOCOL or counts.get("missing_attempt"):
-        raise ValueError(f"Expected a complete controlled run in {directory}")
-    report = json.loads((directory / "report.json").read_bytes())
-    validate_report(report)
-    metadata = (
-        "experiment_protocol", "model", "model_provider", "model_settings", "model_cli",
-        "model_command", "suite", "shard", "submission_format", "patch_policy",
-    )
-    if any(report.get(key) != manifest.get(key) for key in metadata):
-        raise ValueError(f"Scored run metadata differs from the manifest in {directory}")
-    digests = {task_id: item["digest"] for task_id, item in manifest["tasks"].items()}
-    if report["task_digests"] != digests:
-        raise ValueError(f"Scored tasks differ from the manifest in {directory}")
-    if (report["scoring_image_id"], report["scoring_timeout_seconds"], report["scorer_sha256"]) != (
-        manifest["public_feedback_image_id"], manifest["public_feedback_timeout_seconds"],
-        manifest["public_feedback_scorer_sha256"],
-    ) or report["public_feedback_patch_policy"] != manifest["patch_policy"]:
-        raise ValueError(f"Evaluation and public feedback used different grading settings in {directory}")
-    for task_id in digests:
-        for index, arm in enumerate(attempt_order(manifest, task_id), 1):
-            request, _, _ = read_attempt(directory, task_id, index, manifest["schema_version"])
-            if report["arms"][arm]["tasks"][task_id]["model_request"] != request:
-                raise ValueError(f"Scored request does not match the saved request for {task_id} in {arm}")
+    with run_lock(directory, exclusive=False):
+        manifest = load_manifest(directory)
+        counts = verify_attempts(directory, manifest)
+        if manifest.get("experiment_protocol") != CONTROLLED_PROTOCOL or counts.get("missing_attempt"):
+            raise ValueError(f"Expected a complete controlled run in {directory}")
+        report = json.loads((directory / "report.json").read_bytes())
+        verify_saved_report(directory, manifest, report)
+        if (report["scoring_image_id"], report["scoring_timeout_seconds"], report["scorer_sha256"]) != (
+            manifest["public_feedback_image_id"], manifest["public_feedback_timeout_seconds"],
+            manifest["public_feedback_scorer_sha256"],
+        ):
+            raise ValueError(f"Evaluation and public feedback used different grading settings in {directory}")
     return report
 
 

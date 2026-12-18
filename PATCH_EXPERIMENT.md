@@ -80,7 +80,7 @@ python3 -m patch_benchmark rescore runs/paired-study
 python3 -m patch_benchmark report runs/paired-study
 ```
 
-Add `--resume` to the original collection command to fill remaining slots with the same model, tasks, and feedback settings. Completed attempts are reused. If collection stops after starting a request and before saving its response, that slot is recorded as interrupted and excluded from model scoring. This avoids sending the same billed request again when its outcome is unknown. `verify-run` checks task fingerprints, saved artifact hashes, and how the prompts and patches were built. It rebuilds each saved revision prompt from the first reply and public feedback. New runs also record a checksum for the feedback file. `rescore` runs these checks and grades the stored patches in Docker without model access.
+Add `--resume` to the original collection command to fill remaining slots with the same model, tasks, and feedback settings. Completed attempts are reused. If collection stops after starting a request and before saving its response, that slot is recorded as interrupted and excluded from model scoring. This avoids sending the same billed request again when its outcome is unknown. `verify-run` checks task fingerprints, saved artifact hashes, and how the prompts and patches were built. It rebuilds each revision prompt from the first reply and public feedback. When a saved report is present, it also checks that the report matches the manifest and the original request records. `rescore` verifies the collection records and grades the stored patches in Docker without model access.
 
 ## Split a large study into independent shards
 
@@ -146,4 +146,4 @@ Across the 100 pairs, 27 tasks went from fail to pass, two went from pass to fai
 - **Wrong order.** On `advanced-peraccount-refunds-fees-02/evaluation/shared-sequence`, the first patch reported the correct total of 573 cents while assigning zero to an order that received 77 cents.
 - **Invalid diff.** On `advanced-global-refunds-02`, the first reply used bare `@@` lines without hunk ranges. Git's recount option still requires valid hunk headers, so that patch failed before execution.
 
-The evidence package contains the original prompts, replies, patches, and scores for all ten shards. Its reproduction commands verify the stored attempt files and regenerate the combined report from the saved Docker scores without making model calls. [Evidence package and commands](results/live-model-study/README.md) · [One-task pilot](info.md#first-live-paired-pilot)
+The evidence package contains the original prompts, replies, patches, and scores for all ten shards. Its reproduction commands verify the stored attempt files and regenerate the combined report from the saved Docker scores without making model calls. [Evidence package and commands](results/live-model-study/README.md)

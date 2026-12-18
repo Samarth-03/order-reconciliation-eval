@@ -5,17 +5,22 @@ on: [push, pull_request]
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Verify unit tests and saved results
         run: |
-          set -o pipefail
           python -m unittest -v
           python -m repair_eval.audit --seed 100 | diff -u results/baseline-verifier-audit.json -
           python -m repair_eval.reward_study | diff -u results/baseline-reward-study.json -
@@ -29,7 +34,6 @@ jobs:
         run: bash scripts/verify-evidence.sh
       - name: Verify the installed command
         run: |
-          set -o pipefail
           python -m pip install --no-deps .
           package_check_dir="$(mktemp -d)"
           cd "$package_check_dir"

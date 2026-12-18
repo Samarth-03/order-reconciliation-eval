@@ -20,7 +20,7 @@ python3 -m patch_benchmark validate --suite full
 python3 -m patch_benchmark bundle advanced-global-refunds-fees-01 runs/example
 ```
 
-Install the `ledger-benchmark` command with `python3 -m pip install .`. Start with the [beginner guide](info.md) for a walkthrough. Use the [experiment guide](PATCH_EXPERIMENT.md) to collect patches, run a paired study, verify saved artifacts, or rescore with Docker.
+Install the `ledger-benchmark` command with `python3 -m pip install .`. The [project guide](info.md) walks through the implementation and experiments. The [experiment guide](PATCH_EXPERIMENT.md) covers collection, evidence verification, and Docker rescoring.
 
 ## Benchmark suites
 
@@ -67,9 +67,18 @@ python3 -m patch_benchmark validate --suite v2 | diff -u results/v2-suite-valida
 python3 -m patch_benchmark calibrate | diff -u patch_benchmark/advanced_tasks.json -
 python3 -m patch_benchmark validate --suite full | diff -u results/full-suite-validation.json -
 python3 -m patch_benchmark verify-grader | diff -u results/verifier-audit.json -
+bash scripts/verify-evidence.sh
 ```
 
-The repository also includes the [original duplicate-payment coding task](repair_eval/TASK.md) and the earlier [CSV answer-grading exercise](benchmark.py). Run `python3 benchmark.py grade examples/hand-written` to score the hand-written responses.
+The Docker check replays an archived patch and compares every case record. It uses an installed `python:3.12-slim` image. [Replay instructions](results/live-model-study/README.md#execute-a-saved-submission-again)
+
+```sh
+bash scripts/verify-evidence.sh --docker
+```
+
+## Release notes
+
+Version 0.4.0 includes both full live studies, their raw submissions and scores, the controlled analysis, and the offline reward study. It also verifies saved reports against collection records and preserves strict type checks across the Docker worker's JSON transport. The archived results retain the original scorer identifiers.
 
 ## License
 
